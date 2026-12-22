@@ -51,7 +51,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
               href={`${EXPLORER}/contract/${contractId}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-[#FA5D19] no-underline hover:underline"
+              className="inline-flex items-center gap-1 font-mono text-[#0070F3] no-underline hover:underline"
             >
               <span>{contractId}</span>
               <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -94,7 +94,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
                     href={`${EXPLORER}/tx/${s.txHash}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="mono text-xs text-[#FA5D19] no-underline hover:underline"
+                    className="mono text-xs text-[#0070F3] no-underline hover:underline"
                   >
                     {middleTruncate(String(s.txHash), 8)}
                     <span className="visually-hidden"> (opens Stellar Expert)</span>
@@ -156,7 +156,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#FA5D19] hover:text-[#FA5D19] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
               onClick={() =>
                 openInVerify({
                   claimJSON: prettyJSON(check.claimJSON),
@@ -174,7 +174,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
             {sign?.preimageHex ? (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#FA5D19] hover:text-[#FA5D19] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
                 onClick={() =>
                   openInInspect({
                     preimageHex: sign.preimageHex!,
@@ -249,7 +249,7 @@ export function Evidence() {
           href={repoLink('examples/marketplace-hold')}
           target="_blank"
           rel="noreferrer"
-          className="font-semibold text-[#FA5D19] underline"
+          className="font-semibold text-[#0070F3] underline"
         >
           examples/marketplace-hold
         </a>{' '}

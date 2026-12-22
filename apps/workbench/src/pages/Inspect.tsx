@@ -150,7 +150,7 @@ export function Inspect() {
         <section className="wb-card grid gap-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
-              <Binary className="h-4 w-4 text-[#FA5D19]" aria-hidden="true" />
+              <Binary className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
               Claim Preimage &amp; Signature
             </h2>
             <span className="font-mono text-[11px] text-[var(--text-muted)]">256 bytes = 512 hex chars</span>
@@ -210,18 +210,18 @@ export function Inspect() {
         <div className="grid gap-5">
           <section
             ref={diffSectionRef}
-            className={`wb-card grid gap-3 ${inspectFocus === 'diff' ? 'ring-2 ring-[#FA5D19]/35' : ''}`}
+            className={`wb-card grid gap-3 ${inspectFocus === 'diff' ? 'ring-2 ring-[#0070F3]/35' : ''}`}
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
-                <GitCompareArrows className="h-4 w-4 text-[#FA5D19]" aria-hidden="true" />
+                <GitCompareArrows className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
                 Byte-by-Byte Diff
               </h2>
               {firstDiff ? (
                 <button
                   type="button"
                   onClick={jumpToFirstDiff}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#FFF3ED] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#C2410C] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0052CC] cursor-pointer"
                 >
                   Jump to {firstDiff.name} (byte {firstDiff.offset})
                   <ArrowDownRight className="h-3 w-3" aria-hidden="true" />

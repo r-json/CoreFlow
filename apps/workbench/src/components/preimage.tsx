@@ -113,7 +113,7 @@ export function ByteMap({
                   : isSelected
                     ? dark
                       ? 'border-white/30 bg-white/15 text-white'
-                      : 'border-[#FA5D19] bg-[#FFF3ED] text-[#0A0A0A]'
+                      : 'border-[#0070F3] bg-[#EFF6FF] text-[#0A0A0A]'
                     : dark
                       ? 'border-white/10 bg-white/[0.03] text-neutral-300 hover:border-white/25'
                       : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'

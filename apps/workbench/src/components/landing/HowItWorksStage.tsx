@@ -146,7 +146,7 @@ export function HowItWorksStage() {
   return (
     <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6 md:py-24">
       <div className="mx-auto max-w-2xl text-center">
-        <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FA5D19]">How It Works</p>
+        <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0070F3]">How It Works</p>
         <h2 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[var(--text)] md:text-4xl">
           From scaffold to verified on-chain action in 4 steps.
         </h2>
@@ -187,7 +187,7 @@ export function HowItWorksStage() {
                 ) : null}
                 <span
                   className={`relative z-10 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-bold ${
-                    isSelected ? 'bg-[#FFF3ED] text-[#FA5D19]' : 'bg-[var(--surface)]/70 text-[var(--text-muted)]'
+                    isSelected ? 'bg-[#EFF6FF] text-[#0070F3]' : 'bg-[var(--surface)]/70 text-[var(--text-muted)]'
                   }`}
                 >
                   {step.num}
@@ -216,7 +216,7 @@ export function HowItWorksStage() {
             >
               {/* Left: Plain-English Outcome */}
               <div className="grid gap-4 lg:col-span-5">
-                <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#FA5D19]/30 bg-[#FFF3ED] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#C2410C]">
+                <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#0070F3]/30 bg-[#EFF6FF] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#0052CC]">
                   Step {current.num} · {current.title}
                 </div>
                 <h3 className="text-xl font-bold tracking-[-0.025em] text-[var(--text)]">{current.headline}</h3>
@@ -224,7 +224,7 @@ export function HowItWorksStage() {
                 <ul className="grid list-none gap-2 p-0 text-xs text-[var(--text)]">
                   {current.highlights.map((h) => (
                     <li key={h} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FA5D19]" aria-hidden="true" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0070F3]" aria-hidden="true" />
                       <span>{h}</span>
                     </li>
                   ))}
@@ -232,7 +232,7 @@ export function HowItWorksStage() {
                 <div className="pt-1">
                   <a
                     href={hrefFor('compose')}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FA5D19] no-underline hover:text-[#E04D0E]"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0070F3] no-underline hover:text-[#0058CC]"
                   >
                     Try step {current.num} live in the Offline Workbench
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

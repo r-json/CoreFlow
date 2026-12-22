@@ -40,7 +40,7 @@ export function SiteFooter({
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
           <div className="grid gap-2">
             <div className="flex flex-wrap items-center gap-2.5">
-              <CoreFlowMark className="h-6 w-6" />
+              <CoreFlowMark className={darkSurface ? 'h-6' : 'h-4.5'} onDark={darkSurface} />
               <span
                 className={`text-sm font-bold tracking-[-0.02em] ${darkSurface ? 'text-white' : 'text-[var(--text)]'}`}
               >
@@ -68,7 +68,7 @@ export function SiteFooter({
               target="_blank"
               rel="noreferrer"
               className={`inline-flex items-center gap-1 font-mono text-xs font-medium no-underline transition ${
-                darkSurface ? 'text-neutral-300 hover:text-white' : 'text-[var(--text)] hover:text-[#FA5D19]'
+                darkSurface ? 'text-neutral-300 hover:text-white' : 'text-[var(--text)] hover:text-[#0070F3]'
               }`}
             >
               github.com/r-json/CoreFlow
@@ -113,7 +113,7 @@ export function SiteFooter({
                     onClick={() => onThemeChange(t)}
                     className={`rounded-md px-2 py-1 text-[11px] font-semibold transition cursor-pointer ${
                       active
-                        ? 'bg-[#FA5D19] text-white'
+                        ? 'bg-[#0070F3] text-white'
                         : darkSurface
                           ? 'text-neutral-400 hover:text-white'
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
@@ -143,7 +143,7 @@ export function SiteFooter({
                 aria-current={route === item.route ? 'page' : undefined}
                 className={`rounded-md px-2.5 py-1 font-medium no-underline transition ${
                   route === item.route
-                    ? 'bg-[#FA5D19]/15 font-semibold text-[#FA5D19]'
+                    ? 'bg-[#0070F3]/15 font-semibold text-[#0070F3]'
                     : darkSurface
                       ? 'text-neutral-400 hover:bg-white/5 hover:text-white'
                       : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'

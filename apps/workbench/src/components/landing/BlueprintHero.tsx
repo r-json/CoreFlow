@@ -67,7 +67,7 @@ export function BlueprintHero() {
         <span>[ ED25519 ]</span>
       </div>
 
-      {/* Two Gentle Pulsing #FA5D19 Star Sparkles on Symmetric Grid Intersections */}
+      {/* Two Gentle Pulsing #0070F3 Star Sparkles on Symmetric Grid Intersections */}
       <div className="pointer-events-none absolute left-[11%] top-32 hidden lg:block" aria-hidden="true">
         <SparkleStar className="h-4 w-4" />
       </div>
@@ -85,14 +85,18 @@ export function BlueprintHero() {
           }}
           className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/95 px-3.5 py-1 text-xs font-medium text-[var(--text-muted)] no-underline shadow-xs transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
         >
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FA5D19]" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0070F3]" aria-hidden="true" />
           <span>Built for Soroban developers · Rust + TypeScript byte-identical</span>
-          <ArrowRight className="h-3 w-3 shrink-0 text-[#FA5D19]" aria-hidden="true" />
+          <ArrowRight className="h-3 w-3 shrink-0 text-[#0070F3]" aria-hidden="true" />
         </a>
 
         {/* Massive Centered Headline */}
         <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-bold tracking-[-0.04em] leading-[1.05] text-[var(--text)] sm:text-5xl md:text-6xl">
-          Let your Soroban contract trust <span className="whitespace-nowrap text-[#FA5D19]">off-chain</span> facts.
+          Let your Soroban contract trust{' '}
+          <span className="whitespace-nowrap bg-gradient-to-r from-[#0070F3] via-[#5B3DF5] to-[#B000C0] bg-clip-text text-transparent">
+            off-chain
+          </span>{' '}
+          facts.
         </h1>
 
         {/* Plain-English Subtitle */}
@@ -111,7 +115,7 @@ export function BlueprintHero() {
         <div className="mt-5 flex justify-center">
           <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5 pl-4 shadow-sm">
             <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-[var(--text)] sm:text-[13px]">
-              <Terminal className="h-3.5 w-3.5 shrink-0 text-[#FA5D19]" aria-hidden="true" />
+              <Terminal className="h-3.5 w-3.5 shrink-0 text-[#0070F3]" aria-hidden="true" />
               <code>{SCAFFOLD_CMD}</code>
             </span>
             <button
@@ -131,7 +135,7 @@ export function BlueprintHero() {
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-3.5">
             <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text)]">
-                <ActiveIcon className="h-3.5 w-3.5 text-[#FA5D19]" aria-hidden="true" />
+                <ActiveIcon className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
                 LIVE CLAIM PREVIEW
               </span>
               <span className="rounded bg-emerald-500/12 px-2 py-0.5 font-semibold text-emerald-700">
@@ -177,7 +181,7 @@ export function BlueprintHero() {
                     onClick={() => setSelectedId(preset.id)}
                     className={`rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
                       isSelected
-                        ? 'border-[#FA5D19]/45 bg-[#FFF3ED] font-semibold text-[#C2410C]'
+                        ? 'border-[#0070F3]/45 bg-[#EFF6FF] font-semibold text-[#0052CC]'
                         : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
                     }`}
                   >
@@ -190,7 +194,7 @@ export function BlueprintHero() {
             <button
               type="button"
               onClick={() => openInCompose(activePreset.id)}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FA5D19] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#E04D0E] cursor-pointer"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0058CC] cursor-pointer"
             >
               Inspect &amp; Verify
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

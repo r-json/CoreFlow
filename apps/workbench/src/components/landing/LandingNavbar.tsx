@@ -37,7 +37,7 @@ export function LandingNavbar() {
         </span>
         <a
           href={hrefFor('compose')}
-          className="inline-flex items-center gap-1 font-semibold text-white no-underline transition hover:text-[#FA5D19]"
+          className="inline-flex items-center gap-1 font-semibold text-white no-underline transition hover:text-[#0070F3]"
         >
           Try Offline Claim Workbench
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -45,23 +45,23 @@ export function LandingNavbar() {
       </div>
 
       {/* Floating Centered Clerk-style Pill Navbar */}
-      <div className="sticky top-4 z-50 mx-auto mt-4 w-full max-w-5xl px-4">
-        <header className="flex h-14 items-center justify-between gap-2 rounded-2xl border border-neutral-200/80 bg-[var(--surface)]/88 px-3 shadow-[0_2px_12px_rgba(0,0,0,0.06)] backdrop-blur-md sm:gap-4 sm:px-3.5">
+      <div className="sticky top-4 z-50 mx-auto mt-4 w-full max-w-[1080px] px-4">
+        <header className="flex h-14 items-center justify-between gap-2 rounded-2xl border border-neutral-200/80 bg-[var(--surface)]/88 px-3 shadow-[0_2px_12px_rgba(0,0,0,0.06)] backdrop-blur-md sm:gap-3 sm:px-3.5">
           {/* Left: Geometric Mark + Wordmark + Version Pill */}
           <a
             href={hrefFor('overview')}
             className="flex shrink-0 items-center gap-2 text-[var(--text)] no-underline sm:gap-2.5"
           >
-            <CoreFlowMark className="h-7 w-7 shrink-0" />
+            <CoreFlowMark className="h-5" />
             <span className="whitespace-nowrap text-sm font-bold tracking-[-0.025em]">CoreFlow Kit</span>
-            <span className="hidden items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)] sm:inline-flex">
+            <span className="hidden items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)] lg:inline-flex">
               <span>v0.2</span>
-              <span className="text-[#FA5D19]">alpha</span>
+              <span className="text-[#0070F3]">alpha</span>
             </span>
           </a>
 
           {/* Center: Section & GitHub Links */}
-          <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Primary" className="hidden items-center gap-0.5 md:flex lg:gap-1">
             {NAV_LINKS.map((item) =>
               item.external ? (
                 <a
@@ -69,7 +69,7 @@ export function LandingNavbar() {
                   href={item.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[var(--text-muted)] no-underline transition hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] font-medium text-[var(--text-muted)] no-underline transition hover:bg-[var(--surface-2)] hover:text-[var(--text)] lg:px-2.5"
                 >
                   {item.label}
                   <ExternalLink className="h-3 w-3 opacity-60" aria-hidden="true" />
@@ -79,7 +79,7 @@ export function LandingNavbar() {
                   key={item.label}
                   href={item.href}
                   onClick={(e) => jumpToSection(e, item.href)}
-                  className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[var(--text-muted)] no-underline transition hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                  className="shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 text-[13px] font-medium text-[var(--text-muted)] no-underline transition hover:bg-[var(--surface-2)] hover:text-[var(--text)] lg:px-2.5"
                 >
                   {item.label}
                 </a>
@@ -102,7 +102,7 @@ export function LandingNavbar() {
               className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0A0A0A] px-3 py-1.5 text-xs font-semibold text-white no-underline shadow-xs transition hover:bg-[#27272A] sm:px-3.5"
             >
               Open Workbench
-              <ArrowRight className="h-3.5 w-3.5 text-[#FA5D19]" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
             </a>
             <button
               type="button"

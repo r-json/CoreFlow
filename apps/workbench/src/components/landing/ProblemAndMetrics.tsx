@@ -87,7 +87,7 @@ export function ProblemAndMetrics() {
       {/* 3 Relatable Real-World Use Cases */}
       <section id="use-cases" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FA5D19]">
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0070F3]">
             Real-World Use Cases
           </p>
           <h2 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[var(--text)] md:text-4xl">
@@ -109,7 +109,7 @@ export function ProblemAndMetrics() {
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#FA5D19]/25 bg-[#FFF3ED] text-[#FA5D19]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#0070F3]/25 bg-[#EFF6FF] text-[#0070F3]">
                       <IconComp className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text-muted)]">
@@ -123,7 +123,7 @@ export function ProblemAndMetrics() {
                         ? 'Parametric Typhoon Relief'
                         : 'Milestone Approval'}
                   </h3>
-                  <p className="mt-1 font-mono text-[11.5px] text-[#FA5D19]">
+                  <p className="mt-1 font-mono text-[11.5px] text-[#0070F3]">
                     {preset.id === 'delivery'
                       ? 'examples/marketplace-hold'
                       : preset.id === 'typhoon'
@@ -137,10 +137,10 @@ export function ProblemAndMetrics() {
                   <button
                     type="button"
                     onClick={() => openInCompose(preset.id)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text)] transition hover:text-[#FA5D19] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text)] transition hover:text-[#0070F3] cursor-pointer"
                   >
                     Try this claim in Workbench
-                    <ArrowRight className="h-3.5 w-3.5 text-[#FA5D19]" aria-hidden="true" />
+                    <ArrowRight className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
                   </button>
                 </div>
               </article>
@@ -152,7 +152,7 @@ export function ProblemAndMetrics() {
       {/* Before vs. After — Why Not Hand-Roll ed25519_verify? */}
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FA5D19]">Why CoreFlow Kit</p>
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0070F3]">Why CoreFlow Kit</p>
           <h2 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[var(--text)] md:text-4xl">
             Why not hand-roll{' '}
             <code className="rounded-lg bg-[var(--surface-2)] px-2 py-0.5 text-[0.86em]">ed25519_verify</code>?
@@ -191,7 +191,7 @@ export function ProblemAndMetrics() {
           </div>
 
           {/* Right: With CoreFlow Kit */}
-          <div className="rounded-2xl border border-[#FA5D19]/30 bg-[var(--surface)] p-6 shadow-xs">
+          <div className="rounded-2xl border border-[#0070F3]/30 bg-[var(--surface)] p-6 shadow-xs">
             <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--border)] pb-4">
               <div>
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
@@ -239,7 +239,7 @@ export function ProblemAndMetrics() {
                 <p className="font-mono text-2xl font-bold tracking-[-0.04em] text-[var(--text)] sm:text-3xl">
                   {cell.value}
                 </p>
-                <p className="mt-1 text-xs font-semibold text-[#FA5D19]">{cell.label}</p>
+                <p className="mt-1 text-xs font-semibold text-[#0070F3]">{cell.label}</p>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{cell.detail}</p>
               </div>
             ))}
