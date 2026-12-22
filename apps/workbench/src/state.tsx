@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import type { PresetId } from './lib/presets';
 import { navigate } from './lib/router';
 
 /** What one page hands to Verify. */
@@ -19,12 +20,22 @@ export interface InspectDraft {
   passphrase?: string;
   contractId?: string;
   compareHex?: string;
+  focusTab?: 'xray' | 'diff';
   source: string;
+}
+
+export interface ComposePresetRequest {
+  presetId: PresetId;
+  nonce: number;
 }
 
 interface Handoff {
   verifyDraft?: VerifyDraft;
   inspectDraft?: InspectDraft;
+  composePreset?: ComposePresetRequest;
+  inspectFocus: 'xray' | 'diff';
+  setInspectFocus: (tab: 'xray' | 'diff') => void;
+  openInCompose: (presetId?: PresetId) => void;
   openInVerify: (draft: VerifyDraft) => void;
   openInInspect: (draft: InspectDraft) => void;
 }
@@ -38,20 +49,33 @@ const HandoffContext = createContext<Handoff | null>(null);
 export function HandoffProvider({ children }: { children: ReactNode }) {
   const [verifyDraft, setVerifyDraft] = useState<VerifyDraft>();
   const [inspectDraft, setInspectDraft] = useState<InspectDraft>();
+  const [composePreset, setComposePreset] = useState<ComposePresetRequest>();
+  const [inspectFocus, setInspectFocus] = useState<'xray' | 'diff'>('xray');
+
   const value = useMemo<Handoff>(
     () => ({
       verifyDraft,
       inspectDraft,
+      composePreset,
+      inspectFocus,
+      setInspectFocus,
+      openInCompose: (presetId) => {
+        if (presetId) {
+          setComposePreset((prev) => ({ presetId, nonce: (prev?.nonce ?? 0) + 1 }));
+        }
+        navigate('compose');
+      },
       openInVerify: (draft) => {
         setVerifyDraft(draft);
         navigate('verify');
       },
       openInInspect: (draft) => {
         setInspectDraft(draft);
+        setInspectFocus(draft.focusTab ?? (draft.compareHex ? 'diff' : 'xray'));
         navigate('inspect');
       },
     }),
-    [verifyDraft, inspectDraft],
+    [verifyDraft, inspectDraft, composePreset, inspectFocus],
   );
   return <HandoffContext.Provider value={value}>{children}</HandoffContext.Provider>;
 }

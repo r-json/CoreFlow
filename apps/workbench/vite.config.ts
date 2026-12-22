@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
@@ -9,7 +10,7 @@ const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 export default defineConfig({
   // Relative asset paths: the build works from any folder or static file host.
   base: './',
-  plugins: [react()],
+  plugins: [tailwindcss(), react()],
   resolve: {
     alias: { '@repo': repoRoot },
   },
@@ -24,14 +25,17 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
-    // The vendor chunk is React plus @stellar/stellar-base's browser bundle
-    // (about 680 kB, 190 kB gzipped). Every page needs both, so splitting
-    // further would not reduce what a visitor downloads.
+    // Keep separate cached vendor chunks for crypto/stellar, motion, and React.
     chunkSizeWarningLimit: 720,
     rollupOptions: {
       output: {
-        // Third-party code changes rarely; a separate chunk caches well.
-        manualChunks: (id) => (id.includes('node_modules') ? 'vendor' : undefined),
+        manualChunks: (id) => {
+          if (!id.includes('node_modules')) return undefined;
+          if (id.includes('framer-motion') || id.includes('motion-')) return 'motion';
+          if (id.includes('lucide-react')) return 'icons';
+          if (id.includes('@stellar') || id.includes('@noble') || id.includes('sodium')) return 'stellar';
+          return 'vendor';
+        },
       },
     },
   },

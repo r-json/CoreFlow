@@ -1,0 +1,201 @@
+import { motion } from 'framer-motion';
+import {
+  ArrowLeft,
+  Binary,
+  BookCheck,
+  CheckSquare,
+  FileWarning,
+  GitCompareArrows,
+  Layers,
+  ShieldCheck,
+  WifiOff,
+} from 'lucide-react';
+import { REAL_WORLD_PRESETS, type PresetId } from '../lib/presets';
+import { hrefFor, navigate, type Route } from '../lib/router';
+import { useHandoff } from '../state';
+import { CoreFlowMark } from './BrandMark';
+
+type ModeKey = 'sign-verify' | 'xray' | 'diff' | 'vectors';
+
+const MODES: { key: ModeKey; label: string; route: Route; focus?: 'xray' | 'diff'; icon: typeof ShieldCheck }[] = [
+  { key: 'sign-verify', label: '1. Sign & Verify', route: 'compose', icon: ShieldCheck },
+  { key: 'xray', label: '2. 256-Byte X-Ray', route: 'inspect', focus: 'xray', icon: Binary },
+  { key: 'diff', label: '3. Byte-by-Byte Diff', route: 'inspect', focus: 'diff', icon: GitCompareArrows },
+  { key: 'vectors', label: '4. 16 Canonical Vectors', route: 'vectors', icon: CheckSquare },
+];
+
+export function WorkbenchChrome({ route }: { route: Route }) {
+  const { composePreset, inspectFocus, setInspectFocus, openInCompose } = useHandoff();
+
+  const activeMode: ModeKey | null =
+    route === 'compose'
+      ? 'sign-verify'
+      : route === 'inspect'
+        ? inspectFocus === 'diff'
+          ? 'diff'
+          : 'xray'
+        : route === 'vectors'
+          ? 'vectors'
+          : null;
+
+  const activePresetId: PresetId | null = route === 'compose' ? (composePreset?.presetId ?? 'delivery') : null;
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/92 backdrop-blur-md">
+      {/* Honest Alpha Strip */}
+      <div className="bg-black px-4 py-1.5 text-center font-mono text-[11px] font-medium tracking-tight text-neutral-300">
+        <span className="text-white">Offline Browser Workbench</span>
+        <span className="mx-2 text-neutral-600">·</span>
+        <span>0.x Alpha</span>
+        <span className="mx-2 text-neutral-600">·</span>
+        <span className="text-amber-400">Unaudited</span>
+        <span className="mx-2 text-neutral-600">·</span>
+        <span>Stellar Testnet Only</span>
+      </div>
+
+      <div className="mx-auto max-w-[1360px] px-4 py-3 sm:px-6">
+        {/* Top Row: Overview link + Brand + Offline badge + Quick Real-World Presets */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <a
+              href={hrefFor('overview')}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text)] no-underline transition hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Overview</span>
+            </a>
+            <span className="hidden h-4 w-px bg-[var(--border)] sm:inline-block" aria-hidden="true" />
+            <div className="flex items-center gap-2">
+              <CoreFlowMark className="h-6 w-6" />
+              <span className="text-sm font-bold tracking-[-0.02em] text-[var(--text)]">CoreFlow Workbench</span>
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold tracking-tight text-emerald-700">
+              <WifiOff className="h-3 w-3" aria-hidden="true" />
+              OFFLINE MODE · ZERO NETWORK CALLS
+            </span>
+          </div>
+
+          {/* Quick Real-World Preset Selector */}
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Quick real-world presets">
+            <span className="mr-1 hidden font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-muted)] xl:inline">
+              Presets:
+            </span>
+            {REAL_WORLD_PRESETS.map((preset) => {
+              const selected = activePresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => openInCompose(preset.id)}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                    selected
+                      ? 'border-[#FA5D19]/50 bg-[#FFF3ED] text-[#C2410C] font-semibold'
+                      : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+            <a
+              href={hrefFor('vectors')}
+              className={`rounded-full border px-2.5 py-1 text-xs font-medium no-underline transition ${
+                route === 'vectors'
+                  ? 'border-[#FA5D19]/50 bg-[#FFF3ED] text-[#C2410C] font-semibold'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
+              }`}
+            >
+              16 Canonical Vectors
+            </a>
+          </div>
+        </div>
+
+        {/* Bottom Row: Framer Motion Mode Switcher + Secondary Reference Routes */}
+        <nav
+          id="primary-nav"
+          aria-label="Workbench"
+          className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-[var(--border)] pt-3"
+        >
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-1">
+            {MODES.map((m) => {
+              const IconComp = m.icon;
+              const isActive = activeMode === m.key;
+              return (
+                <a
+                  key={m.key}
+                  href={hrefFor(m.route)}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={(e) => {
+                    if (m.focus) {
+                      e.preventDefault();
+                      setInspectFocus(m.focus);
+                      navigate('inspect');
+                    }
+                  }}
+                  className={`relative inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold no-underline transition ${
+                    isActive ? 'text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {isActive ? (
+                    <motion.span
+                      layoutId="wb-mode-pill"
+                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-xs"
+                    />
+                  ) : null}
+                  <IconComp
+                    className={`relative z-10 h-3.5 w-3.5 ${isActive ? 'text-[#FA5D19]' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span className="relative z-10">{m.label}</span>
+                </a>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1 text-xs">
+            <a href={hrefFor('overview')} aria-current={route === 'overview' ? 'page' : undefined} className="sr-only">
+              Overview
+            </a>
+            <a
+              href={hrefFor('verify')}
+              aria-current={route === 'verify' ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
+                route === 'verify'
+                  ? 'bg-[#FFF3ED] font-semibold text-[#FA5D19]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              Verify
+            </a>
+            <a
+              href={hrefFor('errors')}
+              aria-current={route === 'errors' ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
+                route === 'errors'
+                  ? 'bg-[#FFF3ED] font-semibold text-[#FA5D19]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
+              }`}
+            >
+              <FileWarning className="h-3.5 w-3.5" aria-hidden="true" />
+              Error codes
+            </a>
+            <a
+              href={hrefFor('evidence')}
+              aria-current={route === 'evidence' ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
+                route === 'evidence'
+                  ? 'bg-[#FFF3ED] font-semibold text-[#FA5D19]'
+                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
+              }`}
+            >
+              <BookCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Testnet evidence
+            </a>
+          </div>
+        </nav>
+      </div>
+    </header>
+  );
+}
