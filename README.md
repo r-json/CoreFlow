@@ -1,78 +1,188 @@
+<div align="center">
+
+<p>
+  <a href="https://coreflow.asia">
+    <img src="public/logo-readme.png" alt="CoreFlow Kit logo" width="240" />
+  </a>
+</p>
+
 # CoreFlow Kit
 
-**Verify signed off-chain claims in Soroban contracts — with replay protection, expiry and key rotation, plus shared Rust/TypeScript test vectors that keep your signer and your contract byte-identical.**
+### Let your Soroban contract trust off-chain facts — without running an oracle or funding a backend wallet.
+
+Your backend signs a **256-byte** event — *"Order #42 delivered"*, *"PAGASA Signal No. 3 raised"*, or *"Milestone 2 passed"* — with Ed25519 (**0 XLM gas**). Your Soroban contract verifies issuer, contract binding, signed expiry, and replay protection in one call.
 
 [![Kit CI](https://github.com/r-json/CoreFlow/actions/workflows/kit.yml/badge.svg?branch=main)](https://github.com/r-json/CoreFlow/actions/workflows/kit.yml)
-[![npm](https://img.shields.io/badge/npm-0.1.0--alpha%20%C2%B7%20not%20yet%20published-lightgrey)](packages/sdk)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Network: Stellar Testnet](https://img.shields.io/badge/network-Stellar%20Testnet-7B2FBE)](examples/marketplace-hold)
-[![Status: alpha, unaudited](https://img.shields.io/badge/status-alpha%20%C2%B7%20unaudited-orange)](docs/kit/security-model.md#audit-status)
-[![Stellar Monthly Builder Program: winner](https://img.shields.io/badge/Stellar%20Monthly%20Builder%20Program-winner-FDDA24)](#track-record)
+[![crates.io](https://img.shields.io/badge/crates.io-coreflow--attest%200.1.1-0070F3)](https://crates.io/crates/coreflow-attest)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0A0A0A)](LICENSE)
+[![Network: Stellar Testnet](https://img.shields.io/badge/network-Stellar%20Testnet-10B981)](examples/marketplace-hold)
+[![Status: 0.x Alpha · Unaudited](https://img.shields.io/badge/status-0.x%20Alpha%20%C2%B7%20Unaudited-F59E0B)](docs/kit/security-model.md#audit-status)
+[![Workbench: coreflow.asia](https://img.shields.io/badge/offline%20workbench-coreflow.asia-9333EA)](https://coreflow.asia)
 
-**[Quickstart](#quickstart) · [Workbench](apps/workbench) · [Claim format](docs/kit/claim-format.md) · [Security model](docs/kit/security-model.md) · [Evidence](docs/kit/evidence.md) · [Track record](#track-record) · [Roadmap](docs/kit/roadmap.md) · [Contributing](CONTRIBUTING.md)**
+**[Try Offline Workbench](https://coreflow.asia)** · **[Quickstart](#quickstart)** · **[How It Works](#how-it-works-in-4-steps)** · **[Claim Format](docs/kit/claim-format.md)** · **[Security Model](#honest-security-model)** · **[Evidence](docs/kit/evidence.md)** · **[Roadmap](#roadmap)**
 
-> **0.1.0-alpha — unaudited, Testnet only.** The API and the claim format may
-> change before 1.0. Do not use it to protect real value.
+</div>
 
-**Who it is for:** Soroban developers whose contract must act on a fact that an
-off-chain service or device knows (a delivery, an inspection, a sensor reading)
-and who would otherwise write, test and maintain their own Ed25519 verification,
-replay protection and key rotation.
+> **Status: 0.x Alpha · Unaudited · Stellar Testnet Only.**
+> CoreFlow Kit has not had an external security audit. The API and wire format may change before `1.0`. Do not use it to protect real Mainnet value.
 
-## Track record
-
-CoreFlow is built by [Arjay Rosel](https://github.com/r-json), a computer
-science student at the Polytechnic University of the Philippines and a member
-of the Stellar Philippines Ambassador Chapter. Every item below links to
-something you can check.
-
-| Milestone | Proof |
-|---|---|
-| **Stellar Monthly Builder Program winner**, for the CoreFlow payroll and escrow app | The app, its contract and its evidence are in this repository ([developer guide](docs/DEVELOPER_GUIDE.md)) |
-| CoreFlow v1 escrow contract deployed on **Stellar Mainnet** | [`CCTF5WBO…RFFW`](https://stellar.expert/explorer/public/contract/CCTF5WBOQR7JP2KPLQT372X7JCGCINHDFRSAPF4YTYRKZXZ3J2XPRFFW) · historical; the hardened v2 runs on Testnet ([deployments](docs/DEPLOYMENTS.md)) |
-| CoreFlow v2 hardened on Testnet (9 Sep 2026): domain-separated oracle proofs, dual approval by distinct signers, multi-asset settlement. Replay and double settlement refused on-chain. | [Golden-path run](docs/evidence/REVIEWER_EVIDENCE.md#3-live-golden-path-validation) · 873 unit, 71 integration and 70 contract tests |
-| **CoreFlow Kit v0.1.0-alpha** released (18 Oct 2026): verifier crate, TypeScript SDK and shared vectors. Every check is covered by a mutation test (36 of 36 mutants killed). | [Tag](https://github.com/r-json/CoreFlow/tree/v0.1.0-alpha) · [Testnet run](examples/marketplace-hold/evidence/testnet-e2e-20261018T020314Z.json) |
-| CoreFlow Kit Workbench: compose, verify, inspect and diff claims in the browser, with nothing sent to a server | [apps/workbench](apps/workbench) · 52 unit and page tests, 11 browser tests |
+<p align="center">
+  <a href="https://coreflow.asia">
+    <img src="docs/assets/landing-hero.png" alt="CoreFlow Kit landing page and interactive live claim preview at coreflow.asia" width="100%" />
+  </a>
+</p>
 
 ---
 
-## The problem
+## Real-World Use Cases
 
-Some Soroban contracts need to act on a fact that happens off-chain: a parcel was
-delivered, an inspection passed, a sensor crossed a threshold. The party that
-knows the fact is usually a backend service or a device — not a Stellar account
-that can sign transactions. Without a library, each team writes its own
-`ed25519_verify` code, and each has to avoid the same traps (all described in
-the [security model](docs/kit/security-model.md)):
+Whenever a real-world event happens off-chain, your backend signs a deterministic 256-byte receipt and lets anyone — buyer, beneficiary, or relayer — submit it on-chain:
 
-- **The signed bytes drift.** The TypeScript signer and the Rust contract serialize the message differently, and every signature fails — or worse, a field silently drops out of what is signed.
-- **Replays.** A claim accepted once is accepted again, on the same contract, on another deployment, or on another network.
-- **TTL used as an expiry.** Anyone can extend a storage entry's TTL, so it never bounds a claim's lifetime.
-- **Replay markers in temporary storage**, which disappear and let a used claim verify again.
-- **`ed25519_verify` traps** instead of returning `false`, so "return false on a bad signature" wrappers enforce nothing.
-- **Tests that cannot fail.** `mock_all_auths` approves every check, so deleting an admin guard leaves the suite green.
+| Scenario | Off-Chain Event | On-Chain Soroban Action | Replay Mode |
+| --- | --- | --- | --- |
+| **Delivery-Gated Release** ([`examples/marketplace-hold`](examples/marketplace-hold)) | Courier backend signs `"Order #42 delivered"` (`marketplace.delivery.v1`) | Releases the buyer's held payment to the seller | `unique-id` |
+| **Parametric Typhoon Relief** (`PAGASA Signal No. 3`) | Relief operator signs `"Signal No. 3 raised over municipality"` (`relief.pagasa.signal.v1`) | Unlocks pre-funded relief payouts to registered farmers | `unique-id` |
+| **Milestone Approval** | Reviewer backend signs `"Milestone 2 passed"` (`grant.milestone.approved.v1`) | Records milestone completion or unlocks the next escrow tranche | `sequence` |
 
-CoreFlow Kit is one tested implementation of that check, with a written spec and
-shared test vectors, so you can stop re-deriving it.
+---
 
-## What's in the kit
+## Why Not Hand-Roll `ed25519_verify`?
 
-| Package | What it is |
-|---|---|
-| [`coreflow-attest`](packages/attest) | Rust crate for your Soroban contract: `verify_claim`, the issuer registry (register, revoke, rotate) and replay protection in two modes (sequence and unique-id). soroban-sdk 29. |
-| [`@coreflow/sdk`](packages/sdk) | TypeScript, Node and browser: build the 256-byte claim, sign it on the issuer backend, pre-verify it before submitting, and turn contract error codes into readable errors. |
-| [`@coreflow/test-vectors`](packages/test-vectors) | Shared vectors (6 valid, 10 invalid) from an independent implementation, plus a mock issuer for TypeScript tests. The Rust mock issuer is `coreflow-attest`'s `testutils` feature. |
-| [`apps/workbench`](apps/workbench) | A browser tool: compose and sign claims with test keys, inspect and diff the signed bytes, verify step by step with the on-chain error codes, run the shared vectors, look up errors and re-verify the recorded Testnet claims. Runs locally, makes no network requests. |
-| [`examples/marketplace-hold`](examples/marketplace-hold) | A complete contract built with the kit: a buyer's payment is held until a signed delivery claim verifies, with an end-to-end Testnet script. |
-| [`docs/kit`](docs/kit) | [Claim format spec](docs/kit/claim-format.md) · [security model](docs/kit/security-model.md) · [key rotation runbook](docs/kit/key-rotation.md) · [when not to use this](docs/kit/when-not-to-use.md) |
+Calling Ed25519 takes one line. Getting cross-language byte layout, contract/network binding, persistent replay protection, and key rotation right takes weeks — and subtle bugs fail silently.
 
-## Try it in the browser (no Rust, no deployment)
+| Hand-Rolled Verification (Before) | With CoreFlow Kit (After) |
+| --- | --- |
+| **Signed bytes drift** between your TypeScript signer and Rust contract, causing opaque host traps or silently dropped fields. | **Signed Off-Chain Receipts for Soroban** — one strict 256-byte wire layout (`CFCL` v1) verified byte-identical across Rust and TypeScript (0 XLM backend gas). |
+| **Replayed claims** get submitted twice on the same contract, or replayed across deployments and networks. | **One-Time Use (Replay-Proof)** — built-in issuer registry (`register` / `revoke` / atomic `rotate`) plus Persistent storage markers (`CfaSeq`, `CfaUsed`) reject duplicates immediately (`1106 · ClaimAlreadyUsed`). |
+| **Cross-contract replay** when the verifier trusts caller-supplied context instead of rebuilding digests on-chain. | **Locked to One Contract & Network** — `verify_claim` rebuilds `network_id` and the contract digest inside Soroban, so a claim signed for Contract A never verifies on Contract B. |
+| **Storage TTL misused as expiry**, temporary replay markers disappearing on rent lapse, and `mock_all_auths` tests staying green even if an admin check is deleted. | **Real Expiry (Not Storage TTL)** — claims expire strictly by signed `issued_at`/`expires_at`, verified by exact-auth tests (`env.mock_auths`) and automated mutation suites. |
 
-**Live:** [r-json.github.io/CoreFlow](https://r-json.github.io/CoreFlow/), built
-from `main`. Nothing to install.
+### Engineering Proof at a Glance
 
-To run it yourself you need only Node.js 20+. The Workbench is newer than the
-`v0.1.0-alpha` tag, so run it from a clone of the repository rather than the tag:
+| `256 B` | `16 / 16` | `8 / 8` | `16` |
+| --- | --- | --- | --- |
+| **Fixed claim layout** — zero variable-length serialization drift | **Rust mutants killed** in `coreflow-attest` (+ `12/12` in `marketplace-hold`) | **TypeScript mutants killed** in `@coreflow/sdk` | **Shared canonical vectors** (6 valid, 10 invalid) across Rust, TS, CLI & Workbench |
+
+---
+
+## How It Works in 4 Steps
+
+### 01. Scaffold
+
+Generate a hardened Soroban workspace (`__constructor`, `add_issuer`, `act`), exact-auth unit tests (zero `mock_all_auths`), a 6-mutant check script, TypeScript bindings, and a SEP-55 release provenance workflow:
+
+```bash
+npx @coreflow/cli create my-app --replay unique-id
+```
+
+### 02. Sign Off-Chain (`@coreflow/sdk` or `coreflow sign`)
+
+Your backend signs the 256-byte fact with a standard Ed25519 key — never holding XLM or submitting a transaction:
+
+```ts
+import { Networks } from '@stellar/stellar-base';
+import {
+  claimType,
+  issuerPublicKey,
+  randomClaimId,
+  sha256,
+  signClaim,
+  verifyClaim,
+  type Claim,
+} from '@coreflow/sdk';
+
+const ctx = {
+  networkPassphrase: Networks.TESTNET,
+  contractId: 'CBZZ4ATLYUNXXGQHIBYRJK7ZONFWXI5RDOYMXQGDPAHR6HGHFKKL7H6K',
+};
+
+const secret = process.env.ISSUER_SECRET!;
+const now = BigInt(Math.floor(Date.now() / 1000));
+
+const claim: Claim = {
+  issuer: issuerPublicKey(secret),
+  claimType: claimType('marketplace.delivery.v1'),
+  subject: sha256('order:42'),
+  payloadHash: sha256('{"order":42,"status":"delivered"}'),
+  payloadEncoding: 'raw',
+  replay: { mode: 'unique-id', claimId: randomClaimId() },
+  issuedAt: now,
+  expiresAt: now + 900n,
+};
+
+const { signature } = signClaim(claim, ctx, secret);
+verifyClaim(claim, ctx, signature); // Same off-chain pre-check as the Workbench & CLI
+```
+
+### 03. Verify On-Chain (`coreflow-attest`)
+
+Anyone submits the claim and signature. One call enforces Issuer Registry → Network & Contract Binding → Signed Time Window → Persistent Replay Marker → Ed25519 Signature:
+
+```rust
+use coreflow_attest::{verify_claim, Claim};
+use soroban_sdk::{BytesN, Env};
+
+pub fn release(
+    env: Env,
+    hold_id: u32,
+    claim: Claim,
+    signature: BytesN<64>,
+) -> Result<(), HoldError> {
+    let mut hold = Self::load_hold(&env, hold_id)?;
+    if claim.claim_type != Self::delivery_claim_type(&env) {
+        return Err(HoldError::WrongClaimType);
+    }
+    if claim.subject != hold.order {
+        return Err(HoldError::WrongSubject);
+    }
+
+    // 1. Issuer  2. Window  3. Expiry  4. Replay fields & Persistent state  5. Ed25519
+    verify_claim(&env, &claim, &signature)?;
+
+    hold.status = HoldStatus::Released;
+    Self::transfer_to_seller(&env, &hold);
+    Ok(())
+}
+```
+
+### 04. Inspect & Debug (`@coreflow/cli`)
+
+Catch `1106 · ClaimAlreadyUsed` replays, exact byte diffs, and toolchain mismatches before paying a fee — with deterministic `--json` output across all exit codes (`0`/`1`/`2`/`3`):
+
+```bash
+# Explain any Soroban contract error code (1101-1109) or host abort
+npx coreflow explain 1106 --json
+
+# Pre-verify a claim in exact Soroban contract order
+npx coreflow verify --claim claim.json --signature <SIG_HEX> --network testnet --contract <CONTRACT_ID> --json
+
+# Pinpoint the exact differing field and byte offset between two 256-byte preimages
+npx coreflow diff --a signer.hex --b contract.hex
+
+# Check Node.js, pinned Rust toolchain, wasm32v1-none, and Stellar CLI 30.0+
+npx coreflow doctor --json
+```
+
+---
+
+## Offline Browser Workbench
+
+**Live:** [coreflow.asia](https://coreflow.asia) (also mirrored on [r-json.github.io/CoreFlow](https://r-json.github.io/CoreFlow/)). Everything runs deterministically in your browser tab — **zero network calls, never asks for a real secret key.**
+
+<p align="center">
+  <a href="https://coreflow.asia/#/compose">
+    <img src="docs/assets/workbench-sign-verify.png" alt="CoreFlow Offline Browser Workbench showing the 5-check verification pipeline, Break It on Purpose simulator, and pure-black 256-byte Live Inspector" width="100%" />
+  </a>
+</p>
+
+Four guided modes built for instant understanding:
+
+1. **Sign & Verify** — Load a real-world preset (`Order #42 Delivery`, `PAGASA Signal #3 Relief`, `Milestone Approval`), inspect the live 5-check pipeline, click **Break It on Purpose** (`Simulate Replay (1106)`, `Tamper 1 Byte`, `Wrong Contract Binding`, `Expire Window`), and copy the matching `@coreflow/cli` command or `--json` output from the pure-black Live Inspector.
+2. **256-Byte X-Ray** — Hover any field or byte cell to inspect exact byte offsets (`0..255`), hex slices, and plain-English meanings synchronized with the 14-field table.
+3. **Byte-by-Byte Diff** — Compare two 256-byte preimages and jump straight to the first differing field.
+4. **16 Canonical Vectors** — Run all 6 valid + 10 invalid cross-language vectors live in your browser, plus look up `1101–1109` error codes and re-verify recorded Testnet runs offline.
+
+Run locally with Node.js 20+:
 
 ```bash
 git clone https://github.com/r-json/CoreFlow.git
@@ -81,218 +191,157 @@ npm run setup   # builds packages/sdk, then installs the Workbench
 npm run dev     # open http://localhost:5173
 ```
 
-Then follow the five-minute tour on its first page: sign a delivery claim with
-a throwaway key, watch it fail with `ClaimExpired` (1103) when you move the
-clock, flip one byte and see the diff point at the field, and re-verify a claim
-from a recorded Testnet run. Details: [apps/workbench](apps/workbench).
+---
 
-![The Workbench's Verify page: each check in the contract's order, with the two checks only the contract can make marked "Contract only"](docs/assets/workbench-verify.png)
+## What's in the Kit
+
+| Package | Role | Status |
+| --- | --- | --- |
+| [`coreflow-attest`](packages/attest) | Rust verifier crate (`verify_claim`, `CfaIssuer` registry with atomic `rotate`, `CfaSeq`/`CfaUsed` Persistent replay protection, `MockIssuer` `testutils`, `soroban-sdk = "=29.0.1"`, `wasm32v1-none`) | Live on [crates.io `0.1.1`](https://crates.io/crates/coreflow-attest) |
+| [`@coreflow/sdk`](packages/sdk) | TypeScript SDK (Node & browser): 256-byte encode/decode, Ed25519 sign, pre-verify, preimage diff, and contract error mapping (`1101–1109`) | [`0.1.0-alpha` on npm](https://www.npmjs.com/package/@coreflow/sdk) (`0.1.1` / `0.2.0-alpha` OIDC pipeline ready) |
+| [`@coreflow/cli`](packages/cli) | Deterministic CLI (`sign`, `verify`, `inspect`, `diff`, `explain`, `doctor`, `create`) with `--json`, strict secret hygiene, Workbench golden-file parity, and SEP-55 scaffold | Shipped on `main` (CI tarball; npm publish with `v0.2.0-alpha`) |
+| [`@coreflow/test-vectors`](packages/test-vectors) | Independent reference encoder and 16 canonical vectors (6 valid, 10 invalid) | [`0.1.0-alpha` on npm](https://www.npmjs.com/package/@coreflow/test-vectors) |
+| [`apps/workbench`](apps/workbench) | Offline React/Vite Workbench (`coreflow.asia`) with 55 unit/page tests and 14 Playwright E2E tests | Live & CI-verified |
+| [`examples/marketplace-hold`](examples/marketplace-hold) | Complete delivery-gated payment hold contract + Testnet E2E harness + archived Horizon evidence | CI-verified (`23` contract tests, `12/12` mutants killed) |
+| [`docs/kit`](docs/kit) | [Claim format spec](docs/kit/claim-format.md) · [Security model](docs/kit/security-model.md) · [Key rotation runbook](docs/kit/key-rotation.md) · [When not to use this](docs/kit/when-not-to-use.md) · [Releasing](docs/kit/releasing.md) | Normative |
+
+---
 
 ## Quickstart
 
-Run the marketplace example end to end on Testnet: it deploys a fresh contract
-with throwaway keys, funds a hold, signs a delivery claim, verifies it on-chain,
-releases the funds and shows the same claim being refused a second time.
+### Add `coreflow-attest` to a Soroban Contract
 
-**Prerequisites:** Node.js 22+, Rust with the `wasm32v1-none` target (the
-toolchain is pinned by `rust-toolchain.toml`), and
-[stellar-cli](https://developers.stellar.org/docs/tools/cli) 25.2 or later.
+```toml
+# Cargo.toml
+[dependencies]
+coreflow-attest = "0.1.1"
+soroban-sdk = "=29.0.1"
+
+[profile.release]
+overflow-checks = true   # required for safe Soroban contract builds
+```
+
+### Run the Worked Testnet Example End-to-End
+
+Deploys a fresh [`marketplace-hold`](examples/marketplace-hold) contract on Stellar Testnet with throwaway keys, funds a hold, signs an `"order:42"` delivery claim off-chain, verifies it on-chain to release funds, and proves a duplicate submission is refused with `1106 ClaimAlreadyUsed`:
+
+**Prerequisites:** Node.js `22+`, pinned Rust toolchain (`wasm32v1-none`), and [Stellar CLI](https://developers.stellar.org/docs/tools/cli) `30.0+`.
 
 ```bash
-git clone --branch v0.1.0-alpha https://github.com/r-json/CoreFlow.git
+git clone https://github.com/r-json/CoreFlow.git
 cd CoreFlow
 
-# 1. Build the TypeScript SDK the example uses
+# 1. Build @coreflow/sdk locally
 (cd packages/sdk && npm ci && npm run build)
 
-# 2. Install, test and run the example (Testnet only, throwaway keys)
+# 2. Test and run examples/marketplace-hold on Stellar Testnet (throwaway keys)
 cd examples/marketplace-hold
 npm install
 (cd contracts/marketplace-hold && cargo test)
 npm run e2e
 ```
 
-The script writes its evidence — every transaction hash with a Stellar Expert
-link — to `examples/marketplace-hold/evidence/`. A reference run is committed
-there: [`testnet-e2e-20261018T020314Z.json`](examples/marketplace-hold/evidence/testnet-e2e-20261018T020314Z.json)
-(contract `CBZZ4ATLYUNXXGQHIBYRJK7ZONFWXI5RDOYMXQGDPAHR6HGHFKKL7H6K`, release
-transaction [`41b4813a…`](https://stellar.expert/explorer/testnet/tx/41b4813a0e2e5b6ecc479300a9c83d53758497f85d3f70c45da8db45c45eb072)),
-and a second passing run made from a fresh clone by following this quickstart,
-alongside a record of earlier attempts that aborted before completing.
-Testnet is reset periodically, after which explorer links stop resolving. The
-raw Horizon responses for every one of these transactions are archived in
-[`docs/evidence/testnet-archive/kit-e2e/`](docs/evidence/testnet-archive/kit-e2e/manifest.json),
-with a SHA-256 per file, so the record survives a reset.
+Recorded passing runs and archived Horizon responses (with SHA-256 manifests so records survive Testnet resets) live in [`examples/marketplace-hold/evidence/`](examples/marketplace-hold/evidence/testnet-e2e-20261018T020314Z.json) and [`docs/evidence/testnet-archive/kit-e2e/`](docs/evidence/testnet-archive/kit-e2e/manifest.json).
 
-### Use it in your own contract
-
-```toml
-# Cargo.toml — not on crates.io yet, so depend on the tagged repository
-[dependencies]
-coreflow-attest = { git = "https://github.com/r-json/CoreFlow", tag = "v0.1.0-alpha", package = "coreflow-attest" }
-soroban-sdk = "=29.0.1"
-
-[profile.release]
-overflow-checks = true   # required by stellar-cli for contract builds
-```
-
-The TypeScript SDK is not on npm yet either; [packages/sdk](packages/sdk#install)
-shows how to install it from the tagged repository.
-
-## Code example
-
-**Issuer backend (TypeScript)** — sign that order 42 was delivered:
-
-```ts
-import { Networks } from '@stellar/stellar-base';
-import { claimType, issuerPublicKey, randomClaimId, sha256, signClaim, type Claim } from '@coreflow/sdk';
-
-const ctx = { networkPassphrase: Networks.TESTNET, contractId: 'C…' }; // the verifying contract
-const now = BigInt(Math.floor(Date.now() / 1000));
-const payload = new TextEncoder().encode(JSON.stringify({ order: 42, status: 'delivered' }));
-
-const claim: Claim = {
-  issuer: issuerPublicKey(process.env.ISSUER_SECRET!),
-  claimType: claimType('marketplace.delivery.v1'),
-  subject: sha256('order:42'),
-  payloadHash: sha256(payload),
-  payloadEncoding: 'raw',
-  replay: { mode: 'unique-id', claimId: randomClaimId() },
-  issuedAt: now,
-  expiresAt: now + 900n,
-};
-
-const { signature } = signClaim(claim, ctx, process.env.ISSUER_SECRET!);
-```
-
-**Your contract (Rust)** — release funds only for a valid claim:
-
-```rust
-use coreflow_attest::{verify_claim, Claim};
-
-pub fn release(env: Env, hold_id: u32, claim: Claim, signature: BytesN<64>) -> Result<(), HoldError> {
-    let hold = load_open_hold(&env, hold_id)?;
-    if claim.subject != hold.order { return Err(HoldError::WrongSubject); }
-    // Registered issuer, this network, this contract, not expired, not replayed, valid signature.
-    verify_claim(&env, &claim, &signature)?;
-    pay_seller(&env, &hold);
-    Ok(())
-}
-```
-
-## Examples
-
-| | Built with the kit | What it shows |
-|---|---|---|
-| [**marketplace-hold**](examples/marketplace-hold) | Yes | A buyer funds a hold in any Stellar asset; a courier backend signs a delivery claim; anyone submits it; the contract verifies it and pays the seller. Refund after a deadline. Testnet end-to-end script with recorded evidence. |
-| [**Payroll reference app**](docs/DEVELOPER_GUIDE.md) | Reference app | A full-stack payroll and B2B escrow application (Next.js, PostgreSQL and the `contracts/core-flow` Soroban contract) built on a related escrow and attestation design: dual approval with distinct signers, batch settlement in Stellar assets, a registry of trusted signing keys with rotation, and reconciliation against chain events. It uses its own claim layout and its contract targets soroban-sdk 20.5.0. |
+---
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    subgraph offchain[Off-chain]
-        ISS["Issuer backend<br/>@coreflow/sdk · signClaim"]
-        REL["Relayer or client<br/>@coreflow/sdk · verifyClaim"]
+    subgraph offchain[Off-Chain · 0 XLM Gas]
+        ISS["Issuer Backend<br/>@coreflow/sdk · signClaim"]
+        REL["Relayer / Client<br/>@coreflow/sdk · verifyClaim"]
     end
-    subgraph soroban[Soroban]
-        HOST["Your contract<br/>e.g. marketplace-hold"]
+    subgraph soroban[Soroban · Stellar Testnet]
+        HOST["Your Contract<br/>e.g. marketplace-hold"]
         ATT["coreflow-attest<br/>verify_claim"]
-        REG[("Issuer registry")]
-        RPL[("Replay state<br/>persistent storage")]
+        REG[("CfaIssuer<br/>Persistent Storage")]
+        RPL[("CfaSeq / CfaUsed<br/>Persistent Storage")]
         SAC["Stellar Asset Contract"]
     end
-    ADMIN["Contract admin"]
+    ADMIN["Contract Admin"]
 
-    ISS -- "claim + signature" --> REL
+    ISS -- "256-byte claim + 64-byte Ed25519 sig" --> REL
     REL -- "invoke release(claim, signature)" --> HOST
     HOST --> ATT
     ATT --> REG
     ATT --> RPL
-    HOST -- "transfer on success" --> SAC
-    ADMIN -- "register / rotate / revoke issuer" --> HOST
+    HOST -- "transfer on Ok(())" --> SAC
+    ADMIN -- "register / rotate / revoke" --> HOST
 ```
 
-The issuer never touches the chain. The claim binds itself to one network and
-one contract, so the relayer — or anyone — can submit it without being trusted.
+The signing backend never touches Stellar or holds XLM. Because the 256-byte preimage binds `network_id` and the verifying contract digest, any untrusted relayer can submit the claim without being able to redirect or replay it.
 
-## Security
+---
 
-- **Replay protection.** Two modes per claim: *sequence* (exact next nonce per issuer, claim type and subject) and *unique-id* (each 32-byte claim id accepted once). Replay state lives in persistent storage only.
-- **Binding.** Every claim is bound to the network passphrase and the verifying contract's address; a claim signed for Testnet, or for another contract, fails.
-- **Expiry.** `expires_at` is inside the signed bytes and checked against the ledger timestamp.
-- **Key rotation.** Issuer keys live in an on-chain registry with `register`, `revoke` and atomic `rotate`. See the [rotation runbook](docs/kit/key-rotation.md).
-- **Tests that fail when a check is deleted.** CI runs a mutation check on every package: each check is removed in turn and the suite must fail. `coreflow-attest`: 16/16 mutants killed; `@coreflow/sdk`: 8/8; `marketplace-hold`: 12/12.
-- **Audit status: not audited.** 0.1.0-alpha has had no external security audit. Use it on Testnet only and do not use it to protect real value. Details: [security model](docs/kit/security-model.md).
+## Honest Security Model
 
-## CoreFlow Kit and the CoreFlow payroll app
+Read the full threat model in [`docs/kit/security-model.md`](docs/kit/security-model.md).
 
-This repository started as **CoreFlow**, a payroll and B2B escrow application
-(the Next.js app in `src/`, the `contracts/core-flow` Soroban contract and the
-docs under `docs/` outside `docs/kit`). Building it meant solving signed
-off-chain attestations on Soroban, and **CoreFlow Kit** is that work turned into
-a reusable, independently tested toolkit with its own claim format.
+### What `verify_claim` proves
 
-The kit does not depend on the payroll app, and the payroll app does not use the
-kit: its contract has its own claim layout and targets soroban-sdk 20.5.0. The
-payroll app stays here as a reference application. [docs/README.md](docs/README.md)
-separates the two sets of documents.
+- **Registered issuer:** The 32-byte Ed25519 public key is active in your contract's `CfaIssuer` registry.
+- **Bound to one contract & network:** `network_id` and the contract address digest are rebuilt on-chain inside `verify_claim`.
+- **Within its signed window:** `expires_at > issued_at` and ledger timestamp `<= expires_at` (never tied to Soroban storage TTL).
+- **Not replayed:** Enforced in **Persistent** storage only (`CfaSeq` exact next nonce or `CfaUsed` one-time marker), so markers survive archival and cannot silently reset.
+
+### What it does NOT independently prove
+
+- **Real-world truth:** Your contract trusts the registered issuer key for the accuracy of the off-chain event.
+- **Issuer key custody:** If your backend key leaks, revoke or atomically rotate it via `registry::revoke` / `registry::rotate` ([key rotation runbook](docs/kit/key-rotation.md)).
+- **Host-contract authorization:** Your contract must still enforce admin `require_auth` around registry mutations and check `claim.claim_type`, `claim.subject`, and `claim.payload_hash`.
+- **Mainnet audit readiness:** CoreFlow Kit `0.x` alpha is **unaudited** and supports **Stellar Testnet only**.
+
+---
+
+## Track Record
+
+CoreFlow Kit is built by [Arjay Rosel](https://github.com/r-json), a computer science student at the Polytechnic University of the Philippines and member of the Stellar Philippines Ambassador Chapter. Every claim below links to verifiable artifacts:
+
+| Milestone | Verifiable Proof |
+| --- | --- |
+| **CoreFlow Kit `v0.1.1` OIDC crates.io release** | [`coreflow-attest 0.1.1`](https://crates.io/crates/coreflow-attest/0.1.1) published automatically via GitHub OIDC (`rust-lang/crates-io-auth-action`) |
+| **`@coreflow/cli` + `coreflow create` scaffold + SEP-55 CI (PR #18)** | [PR #18](https://github.com/r-json/CoreFlow/pull/18) — 19/19 GitHub Actions checks green, 16-vector Workbench golden parity, `scaffold-e2e` matrix (`sequence` & `unique-id`, zero `mock_all_auths`) |
+| **CoreFlow Kit `v0.1.0-alpha` core verifier & SDK** | [Tag `v0.1.0-alpha`](https://github.com/r-json/CoreFlow/tree/v0.1.0-alpha) · [Testnet run](examples/marketplace-hold/evidence/testnet-e2e-20261018T020314Z.json) · 36/36 mutants killed (`16` Rust + `8` TS + `12` example) |
+| **Offline Browser Workbench (`coreflow.asia`)** | [`apps/workbench`](apps/workbench) · 55 unit/page tests + 14 Playwright desktop/mobile E2E tests · zero network requests |
+| **Stellar Monthly Builder Program winner** | Earlier reference application preserved frozen in this repository ([`docs/README.md`](docs/README.md)) |
+
+---
 
 ## Roadmap
 
-**Shipped in 0.1.0-alpha**
+- **Shipped (`v0.1.0-alpha` → `v0.1.1` & `main`):**
+  - Normative 256-byte wire v1 spec (`docs/kit/claim-format.md`) and 16 shared canonical test vectors
+  - `coreflow-attest` (`soroban-sdk 29`, `wasm32v1-none`, published on crates.io `0.1.1`)
+  - `@coreflow/sdk` (encode, sign, pre-verify, inspect, diff, error mapping)
+  - `@coreflow/cli` (`sign`, `verify`, `inspect`, `diff`, `explain`, `doctor`, `create` scaffold with exact-auth tests, mutation suite, and SEP-55 workflow)
+  - Offline Browser Workbench (`coreflow.asia`) with 5-check pipeline, Break It on Purpose simulator, and 256-byte X-Ray
+- **In Progress (`v0.2.0-alpha` — see [roadmap](docs/kit/roadmap.md)):**
+  - `@coreflow/sdk/rpc` + `coreflow state` and `coreflow simulate` read-only Testnet RPC inspection (`CfaIssuer`, `CfaSeq`, `CfaUsed`, TTLs)
+  - Cross-language property-based encoding suites (`proptest` / `fast-check`, 10,000+ generated claims per run)
+  - Full 4-package `v0.2.0-alpha` trusted publishing release (`coreflow-attest`, `@coreflow/sdk`, `@coreflow/test-vectors`, `@coreflow/cli`) with SEP-55 Testnet deployment evidence
+- **Later (Post-`0.2`):**
+  - Threshold claims (`k`-of-`n` issuers), XDR payload helpers, registry timelock & marker pruning, and an external security audit prior to any `1.0` / Mainnet guidance
 
-- Claim format spec v0.1 (wire version 1)
-- `coreflow-attest`: `verify_claim`, issuer registry with rotation, sequence and unique-id replay modes, `MockIssuer` test utilities (soroban-sdk 29)
-- `@coreflow/sdk`: encode, sign, pre-verify, contract error mapping
-- `@coreflow/test-vectors`: 16 shared vectors and a mock issuer
-- `examples/marketplace-hold` with a Testnet end-to-end run
-- Security model, key rotation runbook, "when not to use" guide
-- CI with mutation checks and a gitleaks secret scan
+---
 
-**Since 0.1.0-alpha (not yet tagged)**
+## Contributing & Verification
 
-- `apps/workbench`: the browser tool described above, with unit, page and end-to-end browser tests in CI
-- `@coreflow/sdk`: `claimToJSON` / `claimFromJSON`, `decodePreimage`, `comparePreimages`, `verifyPreimage`, `identifyNetwork`, issuer strkey helpers
-
-**Next: v0.2.0-alpha** ([plan](docs/kit/roadmap.md))
-
-- Publish to npm and crates.io from CI with trusted publishing and provenance, plus property-based encoding tests (10,000+ generated claims per language per run)
-- `@coreflow/cli`: `sign`, `verify`, `inspect`, `diff`, `explain` and `doctor`, each with `--json`
-- `coreflow create`: scaffold a claim-gated contract with exact-auth tests, a mutation check and a SEP-55 attested release workflow
-- `coreflow state` and `coreflow simulate`: read a deployed contract's issuer registry, replay state and TTL through Stellar RPC, read-only
-
-**Later**
-
-- SDK helpers to deploy, fund and release (today the example script uses stellar-cli)
-- A distinct-signer, multi-approval escrow module
-- Threshold claims (k of n issuers)
-- Helpers for XDR-encoded payloads
-- A registry timelock option and pruning of expired unique-id markers
-- A Scaffold Stellar template
-- A Workbench mode that reads a deployed Testnet contract (issuer registry, next nonce) and simulates a submission through a public RPC, without sending anything
-- An external security audit, before any 1.0 or Mainnet guidance
-
-What exists today, and how to check it, is in
-[docs/kit/evidence.md](docs/kit/evidence.md).
-
-## Contributing
-
-Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers
-setup, the checks CI runs and how to change the claim format, and everyone
-follows the [code of conduct](CODE_OF_CONDUCT.md). Before opening a PR:
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Run the full CoreFlow Kit verification suite before opening a PR:
 
 ```bash
-(cd packages/attest && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --all-features && bash scripts/mutation-check.sh)
-(cd packages/sdk && npm ci && npm run typecheck && npm test && npm run mutation)
+(cd packages/attest && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --all-features && SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo check --target wasm32v1-none --release && bash scripts/mutation-check.sh)
+(cd packages/sdk && npm ci && npm run typecheck && npm test && npm run build && npm run mutation)
 (cd packages/test-vectors && npm ci && npm run check && npm test)
+(cd packages/cli && npm run setup && npm run typecheck && npm test && npm run build)
 (cd apps/workbench && npm run setup && npm run typecheck && npm run format:check && npm test && npm run build && npm run e2e)
+(cd examples/marketplace-hold/contracts/marketplace-hold && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cd ../.. && bash scripts/mutation-check.sh)
 ```
 
-A change to the claim format needs a spec update in `docs/kit/claim-format.md`,
-regenerated vectors (`npm run generate` in `packages/test-vectors`) and passing
-tests in both languages. Please report security issues privately, as
-described in [SECURITY.md](SECURITY.md), rather than in a public issue.
+Please report security issues privately following [SECURITY.md](SECURITY.md).
+
+> **Repository note:** Legacy reference files in `src/`, `prisma/`, and `contracts/core-flow/` belong to an earlier frozen prototype and are not part of CoreFlow Kit; see [`docs/README.md`](docs/README.md) for the documentation index.
 
 ## License
 

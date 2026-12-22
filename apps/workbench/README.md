@@ -1,15 +1,10 @@
 # CoreFlow Kit Workbench
 
-A browser tool for the signed claims that [`coreflow-attest`](../../packages/attest)
-verifies inside Soroban contracts. Compose and sign a claim, see exactly which
-bytes are signed, find where a signer and a contract disagree, and run the
-shared test vectors, all without installing Rust or deploying anything.
+The flagship landing page and offline browser Workbench for **CoreFlow Kit** (`https://coreflow.asia`). Build, sign, X-ray, diff, and verify the 256-byte Ed25519 claims that [`coreflow-attest`](../../packages/attest) checks inside Soroban contracts — without installing Rust, deploying anything, or sending a single network request.
 
-> **Status: 0.1.0-alpha.** Everything runs in the browser tab. The Workbench
-> makes no network requests and never asks for a secret key. CoreFlow Kit is
-> unaudited and supports Testnet only.
+> **Status: 0.x Alpha · Unaudited · Stellar Testnet Only.** Everything runs locally in this browser tab. The Workbench makes zero network requests and never asks for a real secret key.
 
-## Run it
+## Run locally
 
 Requires Node.js 20 or later.
 
@@ -19,8 +14,7 @@ npm run setup   # builds packages/sdk, then installs the Workbench
 npm run dev     # http://localhost:5173
 ```
 
-`npm run setup` runs `npm ci` and `npm run build` in `packages/sdk`, because
-the Workbench uses the SDK from this repository rather than from npm.
+`npm run setup` builds `packages/sdk` first because the Workbench consumes the local SDK directly from this repository.
 
 To serve the production build instead:
 
@@ -29,38 +23,29 @@ npm run build
 npm run preview   # http://localhost:4173
 ```
 
-The build in `dist/` is static files with relative paths. It works from any
-folder or static file host.
+The static bundle in `dist/` uses relative paths and locally bundled fonts (`Inter` + `JetBrains Mono`), so it runs cleanly from any static file host with zero external CDN requests.
 
-## What each page does
+## Guided Workbench Modes
 
-| Page             | What you can do                                                                                                                                                                                                                                                     | Runs                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Compose & sign   | Fill in a claim; sign it with a throwaway key or a public test key; copy the claim JSON, signature, preimage, a `stellar contract invoke` command and TypeScript for an issuer backend. Or enter your own issuer's public key and paste a signature made elsewhere. | Locally                            |
-| Verify           | Check a claim JSON and signature against a network and contract at a chosen time. Each step of the spec's verification order shows passed, failed, not reached, or contract-only, with the on-chain error number and the next step.                                 | Locally                            |
-| Inspect & diff   | Decode a 256-byte preimage field by field, check a signature against exactly those bytes, compare the network and contract digests with what you expect, and diff two preimages.                                                                                    | Locally                            |
-| Test vectors     | Run all 16 shared vectors through `@coreflow/sdk`, and check another implementation's preimage and signature against a vector.                                                                                                                                      | Locally                            |
-| Error codes      | Paste `stellar-cli` or RPC output and get the error's meaning and next step: kit codes 1101–1109, the host's bad-signature abort, and the example contract's own codes.                                                                                             | Locally                            |
-| Testnet evidence | The three recorded Testnet runs of `examples/marketplace-hold`: each transaction, and an offline re-verification of the recorded claim and preimage.                                                                                                                | Recorded data, re-verified locally |
+| Mode / Route                                           | What you can do                                                                                                                                                                                                                                                                                                                             | Runs                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Overview (`#/`)                                        | Plain-English Soroban storytelling, 3 clickable real-world presets (`Order #42 Delivery`, `PAGASA Signal #3 Relief`, `Milestone Approval`), `npx @coreflow/cli create my-app` copy pill, 4-step spring stage, and pure-black DX showcase.                                                                                                   | Locally                            |
+| 1. Sign & Verify (`#/compose`)                         | Edit a real-world fact, sign off-chain with a throwaway or public test key, watch the live 5-check pipeline, trigger **Break It on Purpose** attacks (`Simulate Replay (1106)`, `Tamper 1 Byte`, `Wrong Contract Binding`, `Expire Window`), and copy the matching `@coreflow/cli` command or `--json` output from the OLED Live Inspector. | Locally                            |
+| 2. 256-Byte X-Ray & 3. Byte-by-Byte Diff (`#/inspect`) | Hover any byte or field pill to inspect exact offsets (`0..255`) synchronized with the 14-field table, verify an Ed25519 signature against those exact bytes, and jump straight to the first differing field between two preimages.                                                                                                         | Locally                            |
+| 4. 16 Canonical Vectors (`#/vectors`)                  | Run all 16 shared cross-language vectors (6 valid, 10 invalid) live through `@coreflow/sdk`, and test another implementation's preimage and signature byte-for-byte.                                                                                                                                                                        | Locally                            |
+| Verify (`#/verify`)                                    | Paste any Claim JSON + 64-byte signature and run the full 7-step contract verification order (`1101–1109`) at a chosen Unix timestamp.                                                                                                                                                                                                      | Locally                            |
+| Error codes (`#/errors`)                               | Paste `stellar-cli` or RPC output to map `1101–1109`, Soroban host signature aborts (`Error(Crypto, InvalidInput)`), or `marketplace-hold` errors (`1–7`) with a copyable `coreflow explain` command.                                                                                                                                       | Locally                            |
+| Testnet evidence (`#/evidence`)                        | Re-verify the committed `examples/marketplace-hold` Testnet runs (including `1106 ClaimAlreadyUsed` replay refusal) offline.                                                                                                                                                                                                                | Recorded data, re-verified locally |
 
 ## What it does not do
 
-- **It does not contact Stellar.** It cannot tell whether an issuer is
-  registered on your contract or whether a nonce or claim id was already used.
-  The Verify page marks those steps "contract only".
-- **It does not submit transactions.** The `stellar contract invoke` command it
-  generates is for you to run.
-- **It never handles a real secret key.** Throwaway keys are random, kept in
-  memory and discarded with the tab. The public test issuers' seeds are derived
-  from public strings. To check a real issuer, sign on your backend and paste
-  the signature.
-- **Testnet evidence is historical.** Explorer links stop working after a
-  Testnet reset; the Horizon responses are archived in
-  [`docs/evidence/testnet-archive/kit-e2e`](../../docs/evidence/testnet-archive/kit-e2e/manifest.json).
+- **Zero network requests.** It does not contact Stellar RPC or Horizon, so on-chain registry (`1101`) and replay storage (`1105`, `1106`) checks are explicitly marked contract-only (with offline simulation available in the **Break It on Purpose** lab).
+- **No wallet signing or transaction submission.** Generated `stellar contract invoke` and `@coreflow/cli` commands are for you to run locally.
+- **No real secret keys.** Throwaway keys live only in browser memory and disappear when the tab closes. To verify a backend-signed claim, enter only the issuer's public key and paste the signature.
 
 ## Data sources
 
-The Workbench imports the committed files directly, so it cannot drift from them:
+The Workbench reads committed repository sources directly at build time so it cannot drift:
 
 - `packages/test-vectors/vectors/claim-v1.json`
 - `examples/marketplace-hold/evidence/testnet-e2e-*.json`
@@ -70,23 +55,11 @@ The Workbench imports the committed files directly, so it cannot drift from them
 ```bash
 npm run typecheck
 npm run format:check
-npm test          # 52 tests: logic in Node, pages in happy-dom
-npm run e2e       # Playwright against the production build, desktop and mobile
+npm test          # 55 tests: 36 logic tests in Node + 19 page tests in happy-dom
+npm run e2e       # 14 Playwright browser tests (desktop 1280/1366/1440 + mobile 390)
 ```
 
-`npm run e2e` uses an installed Google Chrome by default. Without Chrome, run
-`npx playwright install chromium` and set `PW_CHANNEL=chromium`.
-
-The unit suite includes a test that compiles and runs the generated TypeScript
-issuer snippet and checks that it reproduces the claim. The end-to-end suite
-checks that no page logs a console error, scrolls sideways on a phone, or
-makes a network request on the Evidence page.
-
-## Bundle size
-
-The production JavaScript is about 810 kB (225 kB gzipped). Most of it is
-React plus the browser build of `@stellar/stellar-base`, which every page
-needs for hashing, strkeys and Ed25519.
+`npm run e2e` uses an installed Google Chrome by default. Without Chrome, run `npx playwright install chromium` and set `PW_CHANNEL=chromium`.
 
 ## License
 

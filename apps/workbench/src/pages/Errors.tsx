@@ -30,7 +30,7 @@ function ErrorTable({
         <tbody>
           {entries.map((e) => (
             <tr key={`${e.scope}-${e.name}`}>
-              {showCode ? <td className="mono font-semibold text-[#FA5D19]">{e.code ?? 'none'}</td> : null}
+              {showCode ? <td className="mono font-semibold text-[#0070F3]">{e.code ?? 'none'}</td> : null}
               <th scope="row" className="min-w-[160px]">
                 <code className="text-xs font-semibold text-[var(--text)]">{e.name}</code>
                 {e.step ? (
@@ -60,7 +60,7 @@ export function Errors() {
       >
         <Badge kind="local" />
         <a
-          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#FA5D19] no-underline hover:underline"
+          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#0070F3] no-underline hover:underline"
           href={repoLink('docs/kit/claim-format.md#6-error-codes')}
           target="_blank"
           rel="noreferrer"
@@ -97,7 +97,7 @@ export function Errors() {
               key={ex}
               type="button"
               onClick={() => setQuery(ex)}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-xs font-medium text-[var(--text)] transition hover:border-[#FA5D19] hover:text-[#FA5D19] cursor-pointer"
+              className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-xs font-medium text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
             >
               {ex}
             </button>

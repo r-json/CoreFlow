@@ -1,12 +1,13 @@
 @import 'tailwindcss';
 
-/* CoreFlow Kit — Unified Visual System (Firecrawl + Clerk + Resend DNA) */
+/* CoreFlow Kit — Unified Visual System harmonized with the CoreFlow Cobalt + Violet Brand Mark */
 :root {
   color-scheme: light;
-  --accent: #fa5d19;
-  --accent-hover: #e04d0e;
-  --accent-soft: #fff3ed;
+  --accent: #0070f3;
+  --accent-hover: #0058cc;
+  --accent-soft: #eff6ff;
   --accent-contrast: #ffffff;
+  --accent-violet: #a800d0;
 
   --bg: #ffffff;
   --bg-subtle: #fafafa;
@@ -26,7 +27,7 @@
   --bad: #e11d48;
   --bad-bright: #f43f5e;
   --bad-soft: #fff1f2;
-  --focus: #fa5d19;
+  --focus: #0070f3;
 
   /* Byte-map field group colors — distinct on both light & OLED dark surfaces */
   --g-header: #71717a;
@@ -51,7 +52,7 @@
   --border-strong: #3a3a42;
   --text: #fafafa;
   --text-muted: #a1a1aa;
-  --accent-soft: rgba(250, 93, 25, 0.14);
+  --accent-soft: rgba(0, 112, 243, 0.16);
 
   --ok: #34d399;
   --ok-soft: rgba(16, 185, 129, 0.14);
@@ -255,7 +256,7 @@
   .wb-textarea:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(250, 93, 25, 0.15);
+    box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.16);
   }
 
   .wb-textarea {

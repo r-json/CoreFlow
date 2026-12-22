@@ -179,14 +179,14 @@ const BADGE_TEXT: Record<BadgeKind, string> = {
 
 const BADGE_STYLES: Record<BadgeKind, string> = {
   local: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:text-emerald-400',
-  recorded: 'bg-[#FA5D19]/10 text-[#C2410C] border-[#FA5D19]/25',
+  recorded: 'bg-[#0070F3]/10 text-[#0052CC] border-[#0070F3]/25',
   contract: 'bg-[var(--surface-2)] text-[var(--text-muted)] border-[var(--border)]',
   alpha: 'bg-amber-500/10 text-amber-800 border-amber-500/25',
 };
 
 const DOT_STYLES: Record<BadgeKind, string> = {
   local: 'bg-emerald-500',
-  recorded: 'bg-[#FA5D19]',
+  recorded: 'bg-[#0070F3]',
   contract: 'bg-neutral-400',
   alpha: 'bg-amber-500',
 };
@@ -214,7 +214,7 @@ export function Callout({
   role?: 'status' | 'alert';
 }) {
   const styles = {
-    info: 'border-[var(--border)] border-l-[#FA5D19] bg-[var(--accent-soft)] text-[var(--text)]',
+    info: 'border-[var(--border)] border-l-[#0070F3] bg-[var(--accent-soft)] text-[var(--text)]',
     warn: 'border-amber-500/30 border-l-amber-500 bg-[var(--warn-soft)] text-[var(--text)]',
     bad: 'border-rose-500/30 border-l-rose-500 bg-[var(--bad-soft)] text-[var(--text)]',
     ok: 'border-emerald-500/30 border-l-emerald-500 bg-[var(--ok-soft)] text-[var(--text)]',
@@ -228,7 +228,7 @@ export function Callout({
         ? 'text-[var(--bad)]'
         : tone === 'warn'
           ? 'text-[var(--warn)]'
-          : 'text-[#FA5D19]';
+          : 'text-[#0070F3]';
 
   return (
     <div className={`grid gap-1.5 rounded-xl border border-l-4 p-3.5 text-sm ${styles}`} role={role}>
@@ -301,7 +301,7 @@ export function PageHeader({
   return (
     <header className="grid gap-2 border-b border-dashed border-[var(--border)] pb-5">
       {eyebrow ? (
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FA5D19]">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0070F3]">
           {eyebrow}
         </span>
       ) : null}

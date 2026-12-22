@@ -66,7 +66,7 @@ export function WorkbenchChrome({ route }: { route: Route }) {
             </a>
             <span className="hidden h-4 w-px bg-[var(--border)] sm:inline-block" aria-hidden="true" />
             <div className="flex items-center gap-2">
-              <CoreFlowMark className="h-6 w-6" />
+              <CoreFlowMark className="h-4.5" />
               <span className="text-sm font-bold tracking-[-0.02em] text-[var(--text)]">CoreFlow Workbench</span>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold tracking-tight text-emerald-700">
@@ -89,7 +89,7 @@ export function WorkbenchChrome({ route }: { route: Route }) {
                   onClick={() => openInCompose(preset.id)}
                   className={`rounded-full border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                     selected
-                      ? 'border-[#FA5D19]/50 bg-[#FFF3ED] text-[#C2410C] font-semibold'
+                      ? 'border-[#0070F3]/50 bg-[#EFF6FF] text-[#0052CC] font-semibold'
                       : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
                   }`}
                 >
@@ -101,7 +101,7 @@ export function WorkbenchChrome({ route }: { route: Route }) {
               href={hrefFor('vectors')}
               className={`rounded-full border px-2.5 py-1 text-xs font-medium no-underline transition ${
                 route === 'vectors'
-                  ? 'border-[#FA5D19]/50 bg-[#FFF3ED] text-[#C2410C] font-semibold'
+                  ? 'border-[#0070F3]/50 bg-[#EFF6FF] text-[#0052CC] font-semibold'
                   : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
               }`}
             >
@@ -144,7 +144,7 @@ export function WorkbenchChrome({ route }: { route: Route }) {
                     />
                   ) : null}
                   <IconComp
-                    className={`relative z-10 h-3.5 w-3.5 ${isActive ? 'text-[#FA5D19]' : ''}`}
+                    className={`relative z-10 h-3.5 w-3.5 ${isActive ? 'text-[#0070F3]' : ''}`}
                     aria-hidden="true"
                   />
                   <span className="relative z-10">{m.label}</span>
@@ -162,7 +162,7 @@ export function WorkbenchChrome({ route }: { route: Route }) {
               aria-current={route === 'verify' ? 'page' : undefined}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
                 route === 'verify'
-                  ? 'bg-[#FFF3ED] font-semibold text-[#FA5D19]'
+                  ? 'bg-[#EFF6FF] font-semibold text-[#0070F3]'
                   : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
               }`}
             >
@@ -174,7 +174,7 @@ export function WorkbenchChrome({ route }: { route: Route }) {
               aria-current={route === 'errors' ? 'page' : undefined}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
                 route === 'errors'
-                  ? 'bg-[#FFF3ED] font-semibold text-[#FA5D19]'
+                  ? 'bg-[#EFF6FF] font-semibold text-[#0070F3]'
                   : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
               }`}
             >
@@ -186,7 +186,7 @@ export function WorkbenchChrome({ route }: { route: Route }) {
               aria-current={route === 'evidence' ? 'page' : undefined}
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
                 route === 'evidence'
-                  ? 'bg-[#FFF3ED] font-semibold text-[#FA5D19]'
+                  ? 'bg-[#EFF6FF] font-semibold text-[#0070F3]'
                   : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
               }`}
             >

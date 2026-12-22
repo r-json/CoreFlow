@@ -154,7 +154,7 @@ export function Vectors() {
       >
         <Badge kind="local" />
         <a
-          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#FA5D19] no-underline hover:underline"
+          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#0070F3] no-underline hover:underline"
           href={repoLink('packages/test-vectors/vectors/claim-v1.json')}
           target="_blank"
           rel="noreferrer"
@@ -264,7 +264,7 @@ export function Vectors() {
                       <button
                         type="button"
                         aria-label={`Verify ${r.vector.name}`}
-                        className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[#FA5D19] hover:text-[#FA5D19] cursor-pointer"
+                        className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
                         onClick={() =>
                           openInVerify({
                             claimJSON: prettyJSON(vectorClaimJSON(r.vector.claim)),
@@ -282,7 +282,7 @@ export function Vectors() {
                         <button
                           type="button"
                           aria-label={`Inspect ${r.vector.name}`}
-                          className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[#FA5D19] hover:text-[#FA5D19] cursor-pointer"
+                          className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
                           onClick={() =>
                             openInInspect({
                               preimageHex: r.preimageHex!,
