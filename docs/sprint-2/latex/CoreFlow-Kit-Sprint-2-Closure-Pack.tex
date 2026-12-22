@@ -1,0 +1,534 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage{coreflow-sprint}
+\renewcommand{\cfsprintlabel}{CoreFlow Kit v0.2.0-alpha \textperiodcentered{} Sprint 2}
+\renewcommand{\cfdoclabel}{Sprint 2 Closure Pack}
+\hypersetup{pdftitle={CoreFlow Kit - Sprint 2 Closure Pack}, pdfauthor={Arjay Rosel}}
+\begin{document}
+\thispagestyle{plain}
+
+% === EDITORIAL COVER HEADER ===
+\vspace*{2mm}
+{\fontsize{8}{10}\selectfont\cfdisplay\bfseries\color{cfNavy}COREFLOW KIT v0.2.0-alpha \textperiodcentered{} STELLAR PHILIPPINES INSTAWARDS SOW \textperiodcentered{} PUP CCIS SE2}\par
+\vspace{5pt}
+{\fontsize{25}{30}\selectfont\cfdisplay\bfseries\color{cfInk}Sprint 2 Closure Pack}\par
+\vspace{4pt}
+{\fontsize{11}{15}\selectfont\color{cfSlate}Sprint 2 Release Notes (\cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} Complete Core + \cfcode{coreflow create} Scaffold)}\par
+\vspace{7pt}
+{\color{cfNavy}\hrule height 1.8pt}\par
+\vspace{10pt}
+
+% === 4-TILE EXECUTIVE KPI STRIP ===
+\noindent\begin{tblr}{colspec={X[1] X[1] X[1] X[1]}, colsep=3.5pt, rowsep=0pt}
+  \cfkpicard{Sprint Velocity}{20 / 20 SP}{100\% velocity attainment} &
+  \cfkpicard{SE2 Pass Rate}{100.00\%}{14/14 executed (Gate $\ge$95\%)} &
+  \cfkpicard{Effort Allocation}{40.0 / 40.0h}{0.00\% var \textperiodcentered{} 30 Dev / 10 QA} &
+  \cfkpicard{Delivery Status}{PR \#18 Merged}{19/19 GitHub Actions PASS} \\
+\end{tblr}
+\vspace{10pt}
+
+% === DOCUMENT CONTROL & GOVERNANCE SUMMARY ===
+{\fontsize{8.3}{11}\selectfont
+\begin{tblr}{
+  colspec = {Q[l,wd=3.8cm] X[1,l]},
+  width = \linewidth,
+  rowsep = 3.5pt,
+  colsep = 6pt,
+  hline{1} = {1.0pt, cfInk},
+  hline{2-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.0pt, cfInk},
+  column{1} = {bg=cfTint, fg=cfSlate, font=\bfseries},
+}
+  Program & CoreFlow Kit \cfcode{v0.2.0-alpha} (4-Week / 160h Approved Instawards SOW) \\
+  Repository \& Branch & \href{https://github.com/r-json/CoreFlow}{\cfcode{github.com/r-json/CoreFlow}} \textperiodcentered{} Branch \cfcode{kit/v0.2.0-alpha} \\
+  Author / Lead Dev & Arjay Rosel (\cfcode{@r-json}) \\
+  Reviewers & Chris Piamonte (PUP CCIS SE2) \textperiodcentered{} Nelson Tung Lumbres (Stellar Philippines) \\
+  Scope Discipline & Apache-2.0 \textperiodcentered{} Unaudited \textperiodcentered{} Stellar Testnet Only \textperiodcentered{} Zero Payroll App Modifications \\
+  Source of Truth & Generated via XeLaTeX directly from \cfcode{docs/sprint-\allowbreak{}2/*.md} \\
+\end{tblr}
+}
+\vspace{12pt}
+
+% === CONTENTS ===
+{\cfdisplay\fontsize{10.5}{13}\selectfont\bfseries\color{cfNavy}CONTENTS}\par
+\vspace{3pt}{\color{cfBorder}\hrule height 0.6pt}\par\vspace{2pt}
+\makeatletter\@starttoc{toc}\makeatother
+\newpage
+\hypertarget{doc:release-notes}{}
+\section{Release Notes}
+\begin{itemize}
+  \item \textbf{Sprint Window:} Week 2 / Sprint 2 (40 Planned Hours: 30h Dev / 10h QA \textperiodcentered{} SOW Deliverable 2 Part 2 \& Deliverable 3 \textperiodcentered{} Milestones M1\textendash{}M2)
+  \item \textbf{Feature Branch \& Pull Request:} \cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} $\rightarrow$ \cfcode{main} (\href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18})
+  \item \textbf{Committed Sprint 2 Increment:} \cfcode{8b6d9a7} (\cfcode{feat(cli):\allowbreak{} add doctor,\allowbreak{} Workbench 16-\allowbreak{}vector parity,\allowbreak{} create scaffold,\allowbreak{} SEP-\allowbreak{}55 workflow,\allowbreak{} and scaffold-\allowbreak{}e2e CI}), synced with \cfcode{main} \cfcode{v0.\allowbreak{}1.\allowbreak{}1} (\cfcode{736140f}), plus live-CI hardening commits \cfcode{429b76e}..\cfcode{373f39a} (tag \cfcode{v0.\allowbreak{}1.\allowbreak{}1} remains anchored at pre-CLI \cfcode{88b68e2})
+  \item \textbf{Distribution Status (Per Approved SOW):} In Sprint 2, \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} is built, packed, smoke-tested, and uploaded as a \textbf{CI tarball artifact} (\cfcode{coreflow-\allowbreak{}cli-\allowbreak{}tarballs} in \cfcode{.github/\allowbreak{}workflows/\allowbreak{}kit.\allowbreak{}yml}). \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} is \textbf{not} published to npm yet; its first registry publication occurs at the Week 4 \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} tag alongside \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk}, \cfcode{@\allowbreak{}coreflow/\allowbreak{}test-\allowbreak{}vectors}, and \cfcode{coreflow-\allowbreak{}attest}.
+  \item \textbf{License \& Status:} Apache-2.0 \textperiodcentered{} Unaudited \textperiodcentered{} Stellar Testnet Only
+  \item \textbf{Remote CI Status:} \textbf{100\% PASS (19/19 GitHub Actions checks green on PR \#18)}
+  \begin{itemize}
+    \item CoreFlow Kit CI (PR): \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546}{\cfcode{51167821546}} \textemdash{} \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}}), \cfcode{scaffold-\allowbreak{}e2e (sequence)} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}), \cfcode{scaffold-\allowbreak{}e2e (unique-\allowbreak{}id)} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}), \cfcode{coreflow-\allowbreak{}attest}, \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk}, \cfcode{@\allowbreak{}coreflow/\allowbreak{}test-\allowbreak{}vectors}, \cfcode{apps/\allowbreak{}workbench} (incl. Playwright E2E), \cfcode{examples/\allowbreak{}marketplace-\allowbreak{}hold}
+    \item CoreFlow Kit CI (push): \href{https://github.com/r-json/CoreFlow/actions/runs/51167805736}{\cfcode{51167805736}} (8/8 jobs PASS)
+    \item CoreFlow CI Pipeline (PR): \href{https://github.com/r-json/CoreFlow/actions/runs/51167821610}{\cfcode{51167821610}} (\cfcode{Build \& Test Validation}, \cfcode{Soroban Contract Tests}, \cfcode{Secret Scan (gitleaks)} \textemdash{} 3/3 PASS)
+  \end{itemize}
+\end{itemize}
+
+\cfdivider
+
+\subsection*{Summary of Sprint 2 Increment}
+
+\begin{enumerate}
+  \item \textbf{Semver Prerelease Range Guard (\cfcode{scripts/\allowbreak{}verify-\allowbreak{}release-\allowbreak{}versions.\allowbreak{}mjs}):}
+  \begin{itemize}
+    \item Added \cfcode{semverSatisfies()} enforcing npm \cfcode{0.\allowbreak{}x} caret bounds and prerelease opt-in semantics (\cfcode{0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} satisfies \cfcode{\textasciicircum{}0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} and \cfcode{=\allowbreak{}0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha}, and fails \cfcode{\textasciicircum{}0.\allowbreak{}1.\allowbreak{}0-\allowbreak{}alpha} and \cfcode{\textasciicircum{}0.\allowbreak{}2.\allowbreak{}0}) whenever \cfcode{packages/\allowbreak{}cli} is present. Verified with \cfcode{17/\allowbreak{}17} release script tests under \cfcode{scripts/\allowbreak{}tests/\allowbreak{}}.
+  \end{itemize}
+  \item \textbf{\cfcode{coreflow doctor} (\cfcode{packages/\allowbreak{}cli/\allowbreak{}src/\allowbreak{}commands/\allowbreak{}doctor.\allowbreak{}ts}):}
+  \begin{itemize}
+    \item Validates Node.js (\cfcode{>=\allowbreak{}22}), the exact Rust toolchain pinned in \cfcode{rust-\allowbreak{}toolchain.\allowbreak{}toml} (\cfcode{rustc +<pinned> --version} with \cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0} so probes remain strictly read-only and never trigger background toolchain downloads), \cfcode{wasm32v1-\allowbreak{}none} installed on that pinned toolchain (\cfcode{rustup target list --installed --toolchain <pinned>}), and Stellar CLI \cfcode{30.\allowbreak{}0+} (resilient to leading \cfcode{[!]️} CLI banners).
+    \item Emits deterministic \cfcode{--json} on \cfcode{stdout} and actionable \cfcode{nextStep} messages with exit \cfcode{0} (pass) or \cfcode{1} (fail).
+  \end{itemize}
+  \item \textbf{16-Vector Workbench Golden-File Parity (\cfcode{packages/\allowbreak{}cli/\allowbreak{}test/\allowbreak{}golden-\allowbreak{}parity.\allowbreak{}test.\allowbreak{}ts}, \cfcode{fixtures/\allowbreak{}golden-\allowbreak{}vectors.\allowbreak{}json}):}
+  \begin{itemize}
+    \item Cross-checks CLI \cfcode{verify}, \cfcode{inspect} (all 16 canonical vectors), and \cfcode{explain} (14 queries: \cfcode{1101-1109}, \cfcode{Error(Crypto,\allowbreak{} InvalidInput)}, SDK errors, and unknown-code caveats) directly against \cfcode{apps/\allowbreak{}workbench/\allowbreak{}src/\allowbreak{}lib/\allowbreak{}\{verification,\allowbreak{}inspect,\allowbreak{}errorCatalog\}.\allowbreak{}ts} and committed golden fixtures.
+    \item Added \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk} alias in \cfcode{packages/\allowbreak{}cli/\allowbreak{}vitest.\allowbreak{}config.\allowbreak{}ts} so Workbench parity tests run reliably in standalone CI jobs without requiring \cfcode{apps/\allowbreak{}workbench/\allowbreak{}node\_\allowbreak{}modules}.
+  \end{itemize}
+  \item \textbf{\cfcode{coreflow create} Claim-Gated Contract Scaffold (\cfcode{packages/\allowbreak{}cli/\allowbreak{}src/\allowbreak{}commands/\allowbreak{}create.\allowbreak{}ts} \& \cfcode{packages/\allowbreak{}cli/\allowbreak{}templates/\allowbreak{}}):}
+  \begin{itemize}
+    \item Generates a complete Cargo workspace (\cfcode{soroban-\allowbreak{}sdk =\allowbreak{} "=\allowbreak{}29.\allowbreak{}0.\allowbreak{}1"}, Rust \cfcode{1.\allowbreak{}97.\allowbreak{}1}, \cfcode{wasm32v1-\allowbreak{}none}) + strict TypeScript workspace (\cfcode{vitest@\allowbreak{}\textasciicircum{}3.\allowbreak{}2.\allowbreak{}4} verified cleanly across both Node 22 / npm 10.9 and Node 24 / npm 11) for both \cfcode{--replay sequence} (\cfcode{1105 NonceMismatch}) and \cfcode{--replay unique-\allowbreak{}id} (\cfcode{1106 ClaimAlreadyUsed}).
+    \item Dotfile-safe npm tarball packaging (\cfcode{templates/\allowbreak{}\_gitignore} $\rightarrow$ \cfcode{.gitignore}, \cfcode{templates/\allowbreak{}\_github/\allowbreak{}workflows/\allowbreak{}release-\allowbreak{}wasm.\allowbreak{}yml} $\rightarrow$ \cfcode{.github/\allowbreak{}workflows/\allowbreak{}release-\allowbreak{}wasm.\allowbreak{}yml}), verified surviving inside \cfcode{npm pack --dry-\allowbreak{}run --json}.
+    \item Default registry dependencies derive dynamically from \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli}'s own \cfcode{package.\allowbreak{}json} version (\cfcode{\textasciicircum{}<ver>} / \cfcode{=\allowbreak{}<ver>}, currently \cfcode{0.\allowbreak{}1.\allowbreak{}1}) with zero \cfcode{file:\allowbreak{}}/\cfcode{path} leaks (optional \cfcode{--sdk-\allowbreak{}path} / \cfcode{--attest-\allowbreak{}path} for CI/local dev).
+    \item Generated contract implements \cfcode{\_\_\allowbreak{}constructor(admin)}, admin-gated \cfcode{add\_\allowbreak{}issuer}, \cfcode{remove\_\allowbreak{}issuer}, \cfcode{rotate\_\allowbreak{}issuer}, \cfcode{set\_\allowbreak{}subject} (all via \cfcode{require\_\allowbreak{}admin}), and \cfcode{act(claim,\allowbreak{} signature)} checking \cfcode{claim\_\allowbreak{}type}, \cfcode{subject}, and selected \cfcode{ReplayMode} before \cfcode{verify\_\allowbreak{}claim}, with proactive persistent/instance TTL extension and 6 mutation markers.
+    \item Generated tests use exact \cfcode{MockAuth} / \cfcode{MockAuthInvoke} (zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}), negative non-admin + empty-auth tests covering all 4 admin methods, and an executable 6-mutant \cfcode{scripts/\allowbreak{}mutation-\allowbreak{}check.\allowbreak{}sh} (\cfcode{6/\allowbreak{}6} mutants killed in both replay modes).
+    \item Ships offline TypeScript bindings generation (\cfcode{npx @\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}sdk generate --wasm ..\allowbreak{}.\allowbreak{}}), env/file-only \cfcode{src/\allowbreak{}sign-\allowbreak{}claim.\allowbreak{}ts}, Mainnet-refusing \cfcode{src/\allowbreak{}testnet-\allowbreak{}run.\allowbreak{}ts} (refuses both Mainnet passphrase and Mainnet RPC endpoints), and a SEP-55 Sigstore WASM release workflow pinned to \cfcode{actions/\allowbreak{}attest-\allowbreak{}build-\allowbreak{}provenance@\allowbreak{}4d101475d8b20a2381f784\allowbreak{}47822ac1eab6504dd8} (\cfcode{v4.\allowbreak{}2.\allowbreak{}2}) with \cfcode{source\_\allowbreak{}repo=\allowbreak{}github:\allowbreak{}\$\{\{ github.\allowbreak{}repository \}\}}, \cfcode{SHA256SUMS.\allowbreak{}txt}, and \cfcode{workflow\_\allowbreak{}dispatch}.
+  \end{itemize}
+  \item \textbf{CI Pipeline (\cfcode{cli} Tarball + \cfcode{scaffold-\allowbreak{}e2e} Matrix in \cfcode{.github/\allowbreak{}workflows/\allowbreak{}kit.\allowbreak{}yml}):}
+  \begin{itemize}
+    \item \cfcode{cli} job packs \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk} and \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} \cfcode{.tgz} tarballs, smoke-installs them in a clean temp directory (\cfcode{--version}, \cfcode{explain 1106}, \cfcode{verify}), and uploads \cfcode{coreflow-\allowbreak{}cli-\allowbreak{}tarballs} \textemdash{} verified live on GitHub Actions PR \#18 (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}}).
+    \item \cfcode{scaffold-\allowbreak{}e2e} matrix job runs live \cfcode{coreflow doctor}, scaffolds from the packed tarball using the packed \cfcode{\$SDK\_\allowbreak{}TGZ} for both \cfcode{sequence} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}) and \cfcode{unique-\allowbreak{}id} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}), asserts zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}, and executes \cfcode{cargo fmt --check}, \cfcode{cargo clippy --all-\allowbreak{}targets -- -D warnings}, \cfcode{cargo test}, \cfcode{stellar contract build}, \cfcode{npm install}, \cfcode{npm run bindings}, \cfcode{npm run typecheck}, \cfcode{npm test}, and \cfcode{mutation-\allowbreak{}check.\allowbreak{}sh} (\cfcode{6/\allowbreak{}6} mutants killed in both modes).
+  \end{itemize}
+\end{enumerate}
+
+\cfdivider
+
+\subsection*{Known Limitations \& Deferred Scope (Planned for Sprints 3\textendash{}4)}
+
+\begin{itemize}
+  \item The pre-existing legacy \cfcode{Vercel} preview check on PR \#18 reflects an unrelated Next.js payroll deployment configuration issue already present on \cfcode{main} (e.g., PR \#14); all 19 GitHub Actions checks across \cfcode{CoreFlow Kit CI} and \cfcode{CoreFlow CI Pipeline} pass 100\%.
+  \item \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk/\allowbreak{}rpc}, \cfcode{coreflow state}, \cfcode{coreflow simulate}, $\ge$12 \cfcode{rpc-\allowbreak{}fixtures}, and \cfcode{proptest}/\cfcode{fast-\allowbreak{}check} property suites ($\ge$10,000 generated claims/language) ship in \textbf{Sprint 3 (Week 3)}.
+  \item Malformed-input property generators, seeded encoder-fault check, $\ge$2 Testnet runs deploying the SEP-55-attested WASM (\cfcode{gh attestation verify}, \cfcode{1106} replay refusal, \cfcode{coreflow state} TTL, Horizon archive + SHA-256 manifest in \cfcode{docs/\allowbreak{}evidence/\allowbreak{}}), executable \cfcode{docs} CI guides, \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} 4-package npm/crates.io release, and \cfcode{< 5 min} video ship in \textbf{Sprint 4 (Week 4)}.
+  \item Mainnet deployment, external audit, wire claim-format changes, and payroll app work remain explicitly out of scope.
+\end{itemize}
+
+\cfdivider
+
+\subsection*{Reproducible Verification Steps}
+
+\begin{cfcodebox}[Reproducible Verification Commands]
+node --test scripts/\allowbreak{}tests/\allowbreak{}verify-\allowbreak{}release-\allowbreak{}versions.\allowbreak{}mjs scripts/\allowbreak{}tests/\allowbreak{}generate-\allowbreak{}release-\allowbreak{}manifest.\allowbreak{}mjs\\(cd packages/\allowbreak{}cli \&\& npm ci \&\& npm run typecheck \&\& npm test \&\& npm run build \&\& npm pack --dry-\allowbreak{}run)\\(cd packages/\allowbreak{}attest \&\& cargo fmt --check \&\& cargo clippy --all-\allowbreak{}targets --all-\allowbreak{}features -- -D warnings \&\& cargo test --all-\allowbreak{}features \&\& SOROBAN\_\allowbreak{}SDK\_\allowbreak{}BUILD\_\allowbreak{}SYSTEM\_\allowbreak{}SUPPORTS\_\allowbreak{}SPEC\_\allowbreak{}SHAKING\_\allowbreak{}V2=\allowbreak{}1 cargo check --target wasm32v1-\allowbreak{}none --release)\\(cd packages/\allowbreak{}sdk \&\& npm run typecheck \&\& npm test \&\& npm run build)\\(cd packages/\allowbreak{}test-\allowbreak{}vectors \&\& npm run check \&\& npm test)\\(cd apps/\allowbreak{}workbench \&\& npm run typecheck \&\& npm run format:\allowbreak{}check \&\& npm test \&\& npm run build)\\git diff --name-\allowbreak{}only main -- src prisma contracts/\allowbreak{}core-\allowbreak{}flow
+\end{cfcodebox}
+\begin{landscape}
+\hypertarget{doc:user-story-report}{}
+\section{User Story Report}
+\begin{itemize}
+  \item \textbf{Sprint:} Sprint 2 / Week 2 (Deliverable 2 part 2 \& Deliverable 3 \textperiodcentered{} Milestones M1 Finish \& M2)
+  \item \textbf{Sprint Goal:} Finish \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} core (\cfcode{doctor} + 16-vector Workbench golden-file parity + CI tarball) and ship \cfcode{coreflow create} scaffold for both \cfcode{--replay sequence} and \cfcode{--replay unique-\allowbreak{}id} with exact-auth tests, 6-mutant mutation check, offline TS bindings, SEP-55 WASM attestation workflow, and \cfcode{scaffold-\allowbreak{}e2e} matrix CI.
+  \item \textbf{Branch \& Pull Request:} \cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} $\rightarrow$ \cfcode{main} (\href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18}, all 19 GitHub Actions checks green)
+  \item \textbf{Planned Scope:} 4 User Stories (\cfcode{US-\allowbreak{}05} \textendash{} \cfcode{US-\allowbreak{}08}) \textperiodcentered{} \textbf{20 Story Points} \textperiodcentered{} \textbf{40 Hours} (30h Dev / 10h QA)
+\end{itemize}
+
+\cfdivider
+
+{
+\fontsize{7.5}{9.6}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {Q[l,wd=1.35cm] X[1.25,l] Q[c,wd=1.1cm] Q[c,wd=1.15cm] X[0.85,l] X[2.55,l] X[1.15,l] X[1.05,l] Q[c,wd=1.3cm]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 3.5pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+  hline{Y} = {0.7pt, cfNavy},
+  row{Z} = {bg=cfHeadBg, fg=cfInk},
+}
+  Story ID & Story Title & Priority & Planned SP & Linked FR / NFR & Acceptance Criteria Summary & PR / Commit Ref & Execution Status & Completed SP \\
+  \textbf{US-05} & \cfcode{coreflow doctor}, 16-Vector Workbench Golden-File Parity \& CLI Tarball CI & Must & 5 & FR-06, NFR-06, NFR-08 & \cfcode{doctor} validates Node \cfcode{>=\allowbreak{}22}, \cfcode{rustc +<pinned>} (\cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0}), \cfcode{wasm32v1-\allowbreak{}none} on pinned toolchain, and Stellar CLI \cfcode{30.\allowbreak{}0+} (\cfcode{3/\allowbreak{}3} tests incl. live runner); \cfcode{golden-\allowbreak{}parity.\allowbreak{}test.\allowbreak{}ts} matches \cfcode{apps/\allowbreak{}workbench} on all 16 vectors (\cfcode{verify}, \cfcode{inspect}) and 14 \cfcode{explain} queries; hosted \cfcode{kit.\allowbreak{}yml} \cfcode{cli} job packs, smoke-tests, and uploads \cfcode{coreflow-\allowbreak{}cli-\allowbreak{}tarballs} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}}). & \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} (\cfcode{8b6d9a7}, \cfcode{73e87f4}, \cfcode{b71ffad}) & \cfstatuspass{\textbf{Done}} & 5 / 5 \\
+  \textbf{US-06} & \cfcode{coreflow create} Templates (\cfcode{sequence} \& \cfcode{unique-\allowbreak{}id}), Bindings \& Testnet Scripts & Must & 8 & FR-07, PR-03, PR-06 & Generates Cargo workspace (\cfcode{soroban-\allowbreak{}sdk =\allowbreak{} "=\allowbreak{}29.\allowbreak{}0.\allowbreak{}1"}, \cfcode{coreflow-\allowbreak{}attest}) + TS workspace (\cfcode{vitest@\allowbreak{}\textasciicircum{}3.\allowbreak{}2.\allowbreak{}4} verified on Node 22 / npm 10.9 \& Node 24) for both \cfcode{--replay sequence} \& \cfcode{--replay unique-\allowbreak{}id}; \cfcode{\_\_\allowbreak{}constructor(admin)}, admin-gated \cfcode{add\_\allowbreak{}issuer}/\cfcode{remove\_\allowbreak{}issuer}/\cfcode{rotate\_\allowbreak{}issuer}/\cfcode{set\_\allowbreak{}subject}, \cfcode{act} checking \cfcode{claim\_\allowbreak{}type}/\cfcode{subject}/\cfcode{replay\_\allowbreak{}mode} before \cfcode{verify\_\allowbreak{}claim}; dynamic versions synced to CLI version (\cfcode{0.\allowbreak{}1.\allowbreak{}1}); dotfile-safe \cfcode{\_gitignore}/\cfcode{\_github}; offline \cfcode{@\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}sdk generate} bindings; env/file-only \cfcode{sign-\allowbreak{}claim.\allowbreak{}ts}; Mainnet-refusing \cfcode{testnet-\allowbreak{}run.\allowbreak{}ts}. & \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} (\cfcode{8b6d9a7}, \cfcode{736140f}, \cfcode{373f39a}) & \cfstatuspass{\textbf{Done}} & 8 / 8 \\
+  \textbf{US-07} & Exact-Auth Tests, Negative Tests, 6-Mutant Check, SEP-55 Workflow \& \cfcode{scaffold-\allowbreak{}e2e} CI & Must & 5 & FR-08, NFR-03, NFR-04, PR-04 & Zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths} in generated tests; exact \cfcode{MockAuth}/\cfcode{MockAuthInvoke} (\cfcode{8/\allowbreak{}8} Rust tests) + \cfcode{non\_\allowbreak{}admin\_\allowbreak{}cannot\_\allowbreak{}manage\_\allowbreak{}issuers\_\allowbreak{}or\_\allowbreak{}subject} covering all 4 admin methods; \cfcode{mutation-\allowbreak{}check.\allowbreak{}sh} kills \cfcode{6/\allowbreak{}6} mutants in both replay modes; SEP-55 workflow (\cfcode{source\_\allowbreak{}repo=\allowbreak{}github:\allowbreak{}\$\{\{ github.\allowbreak{}repository \}\}}, \cfcode{actions/\allowbreak{}attest-\allowbreak{}build-\allowbreak{}provenance@\allowbreak{}v4.\allowbreak{}2.\allowbreak{}2} SHA, \cfcode{SHA256SUMS.\allowbreak{}txt}, \cfcode{workflow\_\allowbreak{}dispatch}); hosted \cfcode{scaffold-\allowbreak{}e2e} matrix green in GitHub Actions for both \cfcode{sequence} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}) and \cfcode{unique-\allowbreak{}id} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}). & \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} (\cfcode{8b6d9a7}, \cfcode{a4c6fde}, \cfcode{373f39a}) & \cfstatuspass{\textbf{Done}} & 5 / 5 \\
+  \textbf{US-08} & Semver Prerelease Guard, Zero v0.1 Regressions \& Sprint 2 Closure & Must & 2 & NFR-01, PR-07 & \cfcode{semverSatisfies} added to \cfcode{scripts/\allowbreak{}verify-\allowbreak{}release-\allowbreak{}versions.\allowbreak{}mjs} (\cfcode{17/\allowbreak{}17} tests under \cfcode{scripts/\allowbreak{}tests/\allowbreak{}}); all existing v0.1 kit suites pass on hosted CI (\cfcode{coreflow-\allowbreak{}attest} 49/49, \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk} 221/221, \cfcode{@\allowbreak{}coreflow/\allowbreak{}test-\allowbreak{}vectors} 3/3, \cfcode{apps/\allowbreak{}workbench} 52/52 + Playwright E2E, \cfcode{examples/\allowbreak{}marketplace-\allowbreak{}hold} 23/23); zero changes under \cfcode{src/\allowbreak{}}, \cfcode{prisma/\allowbreak{}}, \cfcode{contracts/\allowbreak{}core-\allowbreak{}flow/\allowbreak{}}; \cfcode{v0.\allowbreak{}1.\allowbreak{}1} tag (\cfcode{88b68e2}) untouched; Week 2 Design Plan \& Sprint 2 Closure Pack committed. & \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} (\cfcode{8b6d9a7}, \cfcode{b3cf876}, \cfcode{736140f}) & \cfstatuspass{\textbf{Done}} & 2 / 2 \\
+  \textbf{TOTAL} & \textbf{Sprint 2 Backlog (\cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} Week 2)} & \textbf{4 Must} & \textbf{20 SP} & \textbf{FR-06\textendash{}08, NFR-01\textendash{}10} & \textbf{4/4 Stories Complete \& Verified Live on GitHub Actions PR \#18 (\cfcode{51167821546}, \cfcode{51167821610}: 19/19 GitHub Actions checks PASS; 6/6 Mutants Killed in Both Replay Modes; Zero Payroll Touches).} & \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} & \cfstatuspass{\textbf{4 / 4 Done (\cfcode{100.\allowbreak{}00\%})}} & \textbf{20 / 20 SP} \\
+\end{longtblr}
+}
+\end{landscape}
+\clearpage
+\hypertarget{doc:test-case-report}{}
+\section{Test Case Report}
+\begin{cfcallout}
+Structured strictly to PUP CCIS SE2 Module 6 Software Quality Assurance guidelines (Test Case ID, Test Scenario, Preconditions, Test Data, Execution Steps, Expected Result, Actual Result, Status, and official Pass Rate formula).
+\end{cfcallout}
+
+\cfdivider
+
+\subsection*{1. Test Execution Summary \& Official Pass Rate Formula}
+
+Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
+
+\[
+  \text{Pass Rate} = \frac{\text{Passed Test Cases}}{\text{Executed Test Cases}} \times 100
+\]
+
+{
+\fontsize{8.1}{10.5}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {X[1.35,l] X[1.05,l] X[1.35,l] X[1.25,l]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 3.5pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+  hline{Y} = {0.7pt, cfNavy},
+  row{Z} = {bg=cfHeadBg, fg=cfInk},
+}
+  Metric & Planned Baseline & Actual Sprint 2 Execution (\href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} \textperiodcentered{} \cfcode{8b6d9a7}..\cfcode{373f39a}) & Notes \\
+  Total Designed Test Cases & 14 (1 Semver Guard, 4 CLI/Doctor/Parity/Pack, 6 Scaffold/E2E/SEP-55, 2 Regression/Scope, 1 Remote CI) & \textbf{14} & All 14 cases authored and mapped \\
+  Executed Test Cases & 14 & \textbf{14} & All 14 local + hosted GitHub Actions verification gates executed \\
+  Passed Test Cases & 14 (Release Gate: $\ge$95\%) & \textbf{14} & 0 failures across all 14 cases \\
+  Failed Test Cases & 0 Critical / 0 High & \textbf{0} & 0 Critical / 0 High / 0 Medium / 0 Low open \\
+  Pending Remote CI & 0 & \textbf{0} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}014} passed live on GitHub Actions PR \#18 (\cfcode{51167821546}, \cfcode{51167805736}, \cfcode{51167821610}) \\
+  \textbf{Official SE2 Pass Rate (\cfcode{Passed /\allowbreak{} Executed x 100})} & \textbf{100.00\%} & \textbf{100.00\% (\cfcode{14 /\allowbreak{} 14 x 100})} & Exceeds $\ge$95\% release gate \\
+  Overall Suite Coverage (\cfcode{Passed /\allowbreak{} Total x 100}) & 100.00\% & \textbf{100.00\% (\cfcode{14 /\allowbreak{} 14 x 100})} & Full local + hosted CI coverage achieved \\
+\end{longtblr}
+}
+
+\subsubsection*{Underlying Automated Test \& Mutation Counts Verified in Sprint 2 (Local + GitHub Actions PR \#18)}
+
+{
+\fontsize{8.2}{10.6}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {X[1.8,l] Q[c,wd=3.0cm] X[1.8,l]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 3.5pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+}
+  Suite / Artifact & Executed / Passed & Additional Checks \\
+  Release verification scripts (\cfcode{scripts/\allowbreak{}tests/\allowbreak{}verify-\allowbreak{}release-\allowbreak{}versions.\allowbreak{}mjs} + \cfcode{generate-\allowbreak{}release-\allowbreak{}manifest.\allowbreak{}mjs}) & \textbf{17 / 17} & Includes npm \cfcode{0.\allowbreak{}x} \& prerelease \cfcode{semverSatisfies} guard \\
+  \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} (\cfcode{sign}, \cfcode{verify}, \cfcode{inspect}, \cfcode{diff}, \cfcode{explain}, \cfcode{doctor}, \cfcode{golden-\allowbreak{}parity}, \cfcode{create}) & \textbf{37 / 37} (8 test files) & \cfcode{tsc --noEmit}, \cfcode{tsc -p tsconfig.\allowbreak{}build.\allowbreak{}json}, \cfcode{npm pack}, clean-install smoke test, \cfcode{coreflow-\allowbreak{}cli-\allowbreak{}tarballs} upload (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}}) \\
+  Hosted \cfcode{scaffold-\allowbreak{}e2e} (\cfcode{--replay sequence}) & \textbf{8 / 8 Rust + 3 / 3 TS} & Live \cfcode{coreflow doctor}, zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}, \cfcode{cargo fmt}, \cfcode{clippy -D warnings}, \cfcode{stellar contract build}, \cfcode{npm install}, offline \cfcode{bindings}, \cfcode{tsc}, \textbf{6 / 6 mutants killed} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}) \\
+  Hosted \cfcode{scaffold-\allowbreak{}e2e} (\cfcode{--replay unique-\allowbreak{}id}) & \textbf{8 / 8 Rust + 3 / 3 TS} & Live \cfcode{coreflow doctor}, zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}, \cfcode{cargo fmt}, \cfcode{clippy -D warnings}, \cfcode{stellar contract build}, \cfcode{npm install}, offline \cfcode{bindings}, \cfcode{tsc}, \textbf{6 / 6 mutants killed} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}) \\
+  Existing kit \& repo regressions (\cfcode{coreflow-\allowbreak{}attest}, \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk}, \cfcode{@\allowbreak{}coreflow/\allowbreak{}test-\allowbreak{}vectors}, \cfcode{apps/\allowbreak{}workbench} + Playwright E2E, \cfcode{examples/\allowbreak{}marketplace-\allowbreak{}hold}, \cfcode{CoreFlow CI Pipeline}) & \textbf{100\% PASS} & All 19 GitHub Actions checks green across \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546}{\cfcode{51167821546}} \& \href{https://github.com/r-json/CoreFlow/actions/runs/51167821610}{\cfcode{51167821610}} \\
+\end{longtblr}
+}
+
+\cfdivider
+
+\begin{landscape}
+\subsection*{2. Detailed Test Case Matrix (14 Concrete Sprint 2 Test Cases)}
+{
+\fontsize{7.1}{9.2}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {Q[l,wd=1.8cm] Q[l,wd=2.1cm] X[1.35,l] X[1.05,l] X[1.05,l] X[1.45,l] X[1.35,l] X[1.55,l] Q[c,wd=1.75cm]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 3.5pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+}
+  Test Case ID & Level / Tool & Test Scenario (Traces To) & Preconditions & Test Data & Execution Steps & Expected Result & Actual Result & Status \\
+  \textbf{TC-S2-001} & Unit (\cfcode{node --test}) & Verify \cfcode{semverSatisfies} enforces npm \cfcode{0.\allowbreak{}x} caret \& prerelease rules when \cfcode{hasCli} is true (\cfcode{US-\allowbreak{}08}, \cfcode{FR-\allowbreak{}01}) & \cfcode{scripts/\allowbreak{}verify-\allowbreak{}release-\allowbreak{}versions.\allowbreak{}mjs} updated (\cfcode{8b6d9a7}, \cfcode{736140f}) & \cfcode{0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} vs \cfcode{\textasciicircum{}0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha}, \cfcode{=\allowbreak{}0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha}, \cfcode{\textasciicircum{}0.\allowbreak{}1.\allowbreak{}0-\allowbreak{}alpha}, \cfcode{\textasciicircum{}0.\allowbreak{}2.\allowbreak{}0}; live \cfcode{0.\allowbreak{}1.\allowbreak{}1} repo manifests & 1. Run \cfcode{node --test scripts/\allowbreak{}tests/\allowbreak{}verify-\allowbreak{}release-\allowbreak{}versions.\allowbreak{}mjs scripts/\allowbreak{}tests/\allowbreak{}generate-\allowbreak{}release-\allowbreak{}manifest.\allowbreak{}mjs}. & \cfcode{0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} passes \cfcode{\textasciicircum{}0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} \& \cfcode{=\allowbreak{}0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha}, fails \cfcode{\textasciicircum{}0.\allowbreak{}1.\allowbreak{}0-\allowbreak{}alpha} \& \cfcode{\textasciicircum{}0.\allowbreak{}2.\allowbreak{}0}; tag \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} rejects CLI depending on \cfcode{\textasciicircum{}0.\allowbreak{}1.\allowbreak{}0-\allowbreak{}alpha}. & Passed: \textbf{17 / 17} tests passed (0 failed). & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-002} & Unit (\cfcode{vitest}) & Verify \cfcode{coreflow doctor} queries pinned toolchain (\cfcode{rustc +1.\allowbreak{}97.\allowbreak{}1}, \cfcode{rustup --toolchain 1.\allowbreak{}97.\allowbreak{}1}) with \cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0}, ignores \cfcode{[!]️} Stellar banners, and exits \cfcode{1} on failures (\cfcode{FR-\allowbreak{}06}, \cfcode{NFR-\allowbreak{}08}) & \cfcode{packages/\allowbreak{}cli} built (\cfcode{8b6d9a7}, \cfcode{73e87f4}) & Injectable \cfcode{DoctorProbe} mocks (all-pass w/ warning banner; all-fail w/ Node \cfcode{20.\allowbreak{}19.\allowbreak{}0}, missing \cfcode{1.\allowbreak{}97.\allowbreak{}1}, missing \cfcode{wasm32v1-\allowbreak{}none}, Stellar \cfcode{27.\allowbreak{}1.\allowbreak{}0}) & 1. Run \cfcode{vitest run test/\allowbreak{}doctor.\allowbreak{}test.\allowbreak{}ts}. & Pass probe exits \cfcode{0} and invokes \cfcode{rustc +1.\allowbreak{}97.\allowbreak{}1 --version} \& \cfcode{rustup target list --installed --toolchain 1.\allowbreak{}97.\allowbreak{}1}; fail probe exits \cfcode{1} with actionable \cfcode{nextStep} for all 4 checks and valid \cfcode{--json} on \cfcode{stdout}. & Passed (\cfcode{test/\allowbreak{}doctor.\allowbreak{}test.\allowbreak{}ts} mock probes 2/2 passed; read-only \cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0} confirmed in CI). & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-003} & Integration (\cfcode{vitest} live + CI) & Verify \cfcode{coreflow doctor --json} passes live on workstation \& full-toolchain CI runners, and emits valid failure JSON on Node-only runners (\cfcode{FR-\allowbreak{}06}, \cfcode{NFR-\allowbreak{}06}) & Node \cfcode{22}/\cfcode{24}, Rust \cfcode{1.\allowbreak{}97.\allowbreak{}1} + \cfcode{wasm32v1-\allowbreak{}none}, Stellar CLI \cfcode{30.\allowbreak{}1.\allowbreak{}0} & \cfcode{packages/\allowbreak{}attest/\allowbreak{}rust-\allowbreak{}toolchain.\allowbreak{}toml} & 1. Invoke \cfcode{coreflow doctor --toolchain-\allowbreak{}file packages/\allowbreak{}attest/\allowbreak{}rust-\allowbreak{}toolchain.\allowbreak{}toml --json} locally and inside \cfcode{scaffold-\allowbreak{}e2e} CI. & Exits \cfcode{0}, \cfcode{ok:\allowbreak{} true}, all 4 checks \cfcode{pass} on full-toolchain machines; exits \cfcode{1} with valid structured JSON on Node-only \cfcode{cli} CI runner. & Passed live locally (Node \cfcode{24.\allowbreak{}16.\allowbreak{}0}, Rust \cfcode{1.\allowbreak{}97.\allowbreak{}1}, \cfcode{wasm32v1-\allowbreak{}none}, Stellar CLI \cfcode{30.\allowbreak{}1.\allowbreak{}0}) AND on GitHub Actions \cfcode{scaffold-\allowbreak{}e2e} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}, \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}). & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-004} & Parity Integration (\cfcode{vitest}) & Verify CLI \cfcode{verify}, \cfcode{inspect}, and \cfcode{explain} match \cfcode{apps/\allowbreak{}workbench} \& committed golden fixtures across all 16 canonical vectors (\cfcode{FR-\allowbreak{}06}, \cfcode{NFR-\allowbreak{}08}) & \cfcode{packages/\allowbreak{}cli/\allowbreak{}test/\allowbreak{}fixtures/\allowbreak{}golden-\allowbreak{}vectors.\allowbreak{}json} committed; \cfcode{vitest.\allowbreak{}config.\allowbreak{}ts} aliases \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk} & 6 valid + 10 invalid vectors (\cfcode{claim-\allowbreak{}v1.\allowbreak{}json}) + 14 \cfcode{explain} queries & 1. Run \cfcode{vitest run test/\allowbreak{}golden-\allowbreak{}parity.\allowbreak{}test.\allowbreak{}ts}. & Deep equality between CLI JSON output, live \cfcode{apps/\allowbreak{}workbench/\allowbreak{}src/\allowbreak{}lib/\allowbreak{}\{verification,\allowbreak{}inspect,\allowbreak{}errorCatalog\}.\allowbreak{}ts}, and committed \cfcode{golden-\allowbreak{}vectors.\allowbreak{}json}, with matching exit codes. & Passed locally and on GitHub Actions \cfcode{cli} job (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}}) (\cfcode{3/\allowbreak{}3} across 16 \cfcode{verify}, 16 \cfcode{inspect}, 14 \cfcode{explain} cases). & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-005} & Packaging (\cfcode{npm pack}) & Verify packed \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} \cfcode{.tgz} preserves all templates (including \cfcode{\_gitignore} \& \cfcode{\_github/\allowbreak{}workflows/\allowbreak{}release-\allowbreak{}wasm.\allowbreak{}yml}) and runs cleanly after fresh install (\cfcode{FR-\allowbreak{}06}, \cfcode{NFR-\allowbreak{}10}) & \cfcode{packages/\allowbreak{}cli} and \cfcode{packages/\allowbreak{}sdk} built (\cfcode{8b6d9a7}, \cfcode{b71ffad}) & Packed \cfcode{coreflow-\allowbreak{}sdk-\allowbreak{}0.\allowbreak{}1.\allowbreak{}1.\allowbreak{}tgz} \& \cfcode{coreflow-\allowbreak{}cli-\allowbreak{}0.\allowbreak{}1.\allowbreak{}1.\allowbreak{}tgz} & 1. Run \cfcode{npm pack --dry-\allowbreak{}run --json} in \cfcode{packages/\allowbreak{}cli}. 2. Install both \cfcode{.tgz} tarballs in empty temp dir and execute \cfcode{npx coreflow --version}, \cfcode{explain 1106 --json}, \cfcode{verify}. & Tarball contains all 44 files including \cfcode{templates/\allowbreak{}\_gitignore} and \cfcode{templates/\allowbreak{}\_github/\allowbreak{}workflows/\allowbreak{}release-\allowbreak{}wasm.\allowbreak{}yml}; clean install runs all commands with exit \cfcode{0}. & Passed locally and on GitHub Actions \cfcode{cli} job (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}}): \cfcode{coreflow-\allowbreak{}cli-\allowbreak{}tarballs} uploaded cleanly. & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-006} & Unit (\cfcode{vitest}) & Verify \cfcode{coreflow create} generates complete 14-file workspace with dynamic registry versions and rejects bad args/non-empty dir with exit \cfcode{2} (\cfcode{FR-\allowbreak{}07}, \cfcode{NFR-\allowbreak{}08}) & \cfcode{packages/\allowbreak{}cli} built (\cfcode{8b6d9a7}, \cfcode{736140f}, \cfcode{373f39a}) & \cfcode{--replay sequence}, \cfcode{--replay unique-\allowbreak{}id}, missing dir, \cfcode{--replay bogus}, non-empty temp dir & 1. Run \cfcode{vitest run test/\allowbreak{}create.\allowbreak{}test.\allowbreak{}ts}. & Both replay modes emit all 14 files (\cfcode{.gitignore}, \cfcode{.github/\allowbreak{}workflows/\allowbreak{}release-\allowbreak{}wasm.\allowbreak{}yml}, contract, exact-auth tests, scripts) with dynamic CLI version (\cfcode{\textasciicircum{}0.\allowbreak{}1.\allowbreak{}1} / \cfcode{=\allowbreak{}0.\allowbreak{}1.\allowbreak{}1}, zero \cfcode{file:\allowbreak{}}/\cfcode{path} leaks); invalid inputs exit \cfcode{2} with valid \cfcode{--json}. & Passed (\cfcode{test/\allowbreak{}create.\allowbreak{}test.\allowbreak{}ts} \textbf{4 / 4} passed locally \& on CI). & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-007} & E2E (\cfcode{cargo}, \cfcode{stellar}) & Verify packed-tarball \cfcode{coreflow create --replay sequence} Rust build, clippy, exact-auth tests, and WASM compile (\cfcode{FR-\allowbreak{}07}, \cfcode{FR-\allowbreak{}08}, \cfcode{PR-\allowbreak{}04}) & Packed \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} installed in clean runner dir & \cfcode{demo-\allowbreak{}sequence} generated with \cfcode{--replay sequence --attest-\allowbreak{}path ..\allowbreak{}.\allowbreak{} --sdk-\allowbreak{}path <tgz>} & 1. Assert \cfcode{grep -rn mock\_\allowbreak{}all\_\allowbreak{}auths contracts} returns empty. 2. Run \cfcode{cargo fmt --check}, \cfcode{cargo clippy --all-\allowbreak{}targets -- -D warnings}, \cfcode{cargo test}, \cfcode{stellar contract build}. & Zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}; fmt \& clippy clean; all 8 exact-auth Rust tests pass (incl. \cfcode{1105 NonceMismatch} replay refusal \& non-admin refusal on all 4 admin methods); optimized \cfcode{.wasm} built. & Passed locally and on GitHub Actions \cfcode{scaffold-\allowbreak{}e2e (sequence)} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}): \cfcode{8/\allowbreak{}8} Rust tests passed, WASM built cleanly. & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-008} & E2E (\cfcode{npm}, \cfcode{bash}) & Verify packed-tarball \cfcode{coreflow create --replay sequence} TS install, offline bindings, TS tests, and 6-mutant check (\cfcode{FR-\allowbreak{}07}, \cfcode{FR-\allowbreak{}08}, \cfcode{PR-\allowbreak{}06}) & \cfcode{demo-\allowbreak{}sequence} WASM built from \cfcode{TC-\allowbreak{}S2-\allowbreak{}007} & Generated \cfcode{demo-\allowbreak{}sequence} workspace & 1. Run \cfcode{npm install}, \cfcode{npm run bindings}, \cfcode{npm run typecheck}, \cfcode{npm test}. 2. Run \cfcode{bash scripts/\allowbreak{}mutation-\allowbreak{}check.\allowbreak{}sh}. & Offline \cfcode{@\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}sdk generate} writes \cfcode{./\allowbreak{}bindings}; \cfcode{tsc --noEmit} passes; \cfcode{3/\allowbreak{}3} TS tests pass (signing, secret hygiene, Mainnet refusal); all \cfcode{6/\allowbreak{}6} mutants (\cfcode{claim-\allowbreak{}type}, \cfcode{subject}, \cfcode{replay-\allowbreak{}mode}, \cfcode{verify-\allowbreak{}claim}, \cfcode{record-\allowbreak{}action}, \cfcode{admin-\allowbreak{}auth}) compile and are killed. & Passed locally and on GitHub Actions \cfcode{scaffold-\allowbreak{}e2e (sequence)} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}): \cfcode{3/\allowbreak{}3} TS tests passed, \textbf{6 / 6 mutants killed}. & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-009} & E2E (\cfcode{cargo}, \cfcode{stellar}) & Verify packed-tarball \cfcode{coreflow create --replay unique-\allowbreak{}id} Rust build, clippy, exact-auth tests, and WASM compile (\cfcode{FR-\allowbreak{}07}, \cfcode{FR-\allowbreak{}08}, \cfcode{PR-\allowbreak{}04}) & Packed \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} installed in clean runner dir & \cfcode{demo-\allowbreak{}unique-\allowbreak{}id} generated with \cfcode{--replay unique-\allowbreak{}id --attest-\allowbreak{}path ..\allowbreak{}.\allowbreak{} --sdk-\allowbreak{}path <tgz>} & 1. Assert \cfcode{grep -rn mock\_\allowbreak{}all\_\allowbreak{}auths contracts} returns empty. 2. Run \cfcode{cargo fmt --check}, \cfcode{cargo clippy --all-\allowbreak{}targets -- -D warnings}, \cfcode{cargo test}, \cfcode{stellar contract build}. & Zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}; fmt \& clippy clean; all 8 exact-auth Rust tests pass (incl. \cfcode{1106 ClaimAlreadyUsed} replay refusal \& non-admin refusal on all 4 admin methods); optimized \cfcode{.wasm} built. & Passed locally and on GitHub Actions \cfcode{scaffold-\allowbreak{}e2e (unique-\allowbreak{}id)} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}): \cfcode{8/\allowbreak{}8} Rust tests passed, WASM built cleanly. & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-010} & E2E (\cfcode{npm}, \cfcode{bash}) & Verify packed-tarball \cfcode{coreflow create --replay unique-\allowbreak{}id} TS install, offline bindings, TS tests, and 6-mutant check (\cfcode{FR-\allowbreak{}07}, \cfcode{FR-\allowbreak{}08}, \cfcode{PR-\allowbreak{}06}) & \cfcode{demo-\allowbreak{}unique-\allowbreak{}id} WASM built from \cfcode{TC-\allowbreak{}S2-\allowbreak{}009} & Generated \cfcode{demo-\allowbreak{}unique-\allowbreak{}id} workspace & 1. Run \cfcode{npm install}, \cfcode{npm run bindings}, \cfcode{npm run typecheck}, \cfcode{npm test}. 2. Run \cfcode{bash scripts/\allowbreak{}mutation-\allowbreak{}check.\allowbreak{}sh}. & Offline \cfcode{@\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}sdk generate} writes \cfcode{./\allowbreak{}bindings}; \cfcode{tsc --noEmit} passes; \cfcode{3/\allowbreak{}3} TS tests pass; all \cfcode{6/\allowbreak{}6} mutants compile and are killed. & Passed locally and on GitHub Actions \cfcode{scaffold-\allowbreak{}e2e (unique-\allowbreak{}id)} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}): \cfcode{3/\allowbreak{}3} TS tests passed, \textbf{6 / 6 mutants killed}. & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-011} & Static / Schema (\cfcode{python3}, \cfcode{bash -n}) & Verify CI workflow YAML validity, shell syntax, and SEP-55 workflow pin \& metadata (\cfcode{FR-\allowbreak{}08}, \cfcode{NFR-\allowbreak{}04}) & \cfcode{.github/\allowbreak{}workflows/\allowbreak{}kit.\allowbreak{}yml}, \cfcode{release.\allowbreak{}yml}, \cfcode{templates/\allowbreak{}\_github/\allowbreak{}workflows/\allowbreak{}release-\allowbreak{}wasm.\allowbreak{}yml}, \cfcode{mutation-\allowbreak{}check.\allowbreak{}sh.\allowbreak{}tmpl} & Workflow \& script files (\cfcode{8b6d9a7}..\cfcode{373f39a}) & 1. Parse all 3 YAML workflows with \cfcode{yaml.\allowbreak{}safe\_\allowbreak{}load}. 2. Run \cfcode{bash -n} on \cfcode{mutation-\allowbreak{}check.\allowbreak{}sh.\allowbreak{}tmpl}. 3. Inspect SEP-55 action SHA, \cfcode{source\_\allowbreak{}repo}, \cfcode{SHA256SUMS.\allowbreak{}txt}, and \cfcode{workflow\_\allowbreak{}dispatch}. & All 3 workflows parse as valid YAML; shell syntax clean; \cfcode{release-\allowbreak{}wasm.\allowbreak{}yml} pins \cfcode{actions/\allowbreak{}attest-\allowbreak{}build-\allowbreak{}provenance@\allowbreak{}4d101475d8b20a2381f784\allowbreak{}47822ac1eab6504dd8} (\cfcode{v4.\allowbreak{}2.\allowbreak{}2}) with \cfcode{source\_\allowbreak{}repo=\allowbreak{}github:\allowbreak{}\$\{\{ github.\allowbreak{}repository \}\}}. & Passed: all 3 YAML workflows valid and \cfcode{bash -n} clean; executed live by GitHub Actions on PR \#18. & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-012} & Regression (\cfcode{cargo}, \cfcode{vitest}, Playwright) & Verify zero regressions across all existing v0.1 kit packages and repo checks (\cfcode{NFR-\allowbreak{}01}) & PR \#18 (\cfcode{373f39a}) on \cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} & \cfcode{packages/\allowbreak{}attest}, \cfcode{packages/\allowbreak{}sdk}, \cfcode{packages/\allowbreak{}test-\allowbreak{}vectors}, \cfcode{apps/\allowbreak{}workbench}, \cfcode{examples/\allowbreak{}marketplace-\allowbreak{}hold}, \cfcode{packages/\allowbreak{}cli} & 1. Run full \cfcode{CoreFlow Kit CI} and \cfcode{CoreFlow CI Pipeline} on PR \#18. & 100\% pass rate with 0 failures across all existing packages and mutation checks. & Passed live on PR \#18: \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546}{\cfcode{51167821546}} (8/8 jobs PASS incl. Playwright E2E) \& \href{https://github.com/r-json/CoreFlow/actions/runs/51167821610}{\cfcode{51167821610}} (3/3 jobs PASS). & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-013} & Governance (\cfcode{git}) & Verify zero payroll-app modifications and tag \cfcode{v0.\allowbreak{}1.\allowbreak{}1} (\cfcode{88b68e2}) untouched (\cfcode{PR-\allowbreak{}07}) & PR \#18 (\cfcode{373f39a}) on \cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} & Git history \& diff vs \cfcode{main} (\cfcode{88b68e2}) & 1. Run \cfcode{git diff --name-\allowbreak{}only main -- src prisma contracts/\allowbreak{}core-\allowbreak{}flow}. 2. Confirm \cfcode{v0.\allowbreak{}1.\allowbreak{}1} tag points to pre-CLI \cfcode{88b68e2}. & Empty diff for payroll-app paths; \cfcode{v0.\allowbreak{}1.\allowbreak{}1} anchored at \cfcode{88b68e2}. & Passed: empty payroll diff (\cfcode{0} files) and \cfcode{v0.\allowbreak{}1.\allowbreak{}1} untouched at \cfcode{88b68e2}. & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{TC-S2-014} & Remote CI (GitHub Actions) & Verify hosted GitHub Actions \cfcode{cli} tarball + \cfcode{scaffold-\allowbreak{}e2e} matrix (\cfcode{sequence}, \cfcode{unique-\allowbreak{}id}) on PR \#18 (\cfcode{FR-\allowbreak{}06}, \cfcode{FR-\allowbreak{}08}, \cfcode{NFR-\allowbreak{}06}) & Branch \cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} pushed and \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} opened & GitHub-hosted \cfcode{ubuntu-\allowbreak{}latest} runners (Node 22, Rust \cfcode{1.\allowbreak{}97.\allowbreak{}1}, Stellar CLI \cfcode{30.\allowbreak{}1.\allowbreak{}0}) & 1. Push \cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} and open PR \#18. 2. Inspect hosted runs for \cfcode{cli} and \cfcode{scaffold-\allowbreak{}e2e} (\cfcode{sequence} \& \cfcode{unique-\allowbreak{}id}). & Both \cfcode{cli} tarball smoke test and both \cfcode{scaffold-\allowbreak{}e2e} matrix legs pass on GitHub Actions alongside all v0.1 jobs. & \textbf{Passed live on PR \#18:} CoreFlow Kit CI PR Run \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546}{\cfcode{51167821546}} (8/8 PASS: \cfcode{cli} \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}}, \cfcode{scaffold-\allowbreak{}e2e (sequence)} \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}, \cfcode{scaffold-\allowbreak{}e2e (unique-\allowbreak{}id)} \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}), push Run \href{https://github.com/r-json/CoreFlow/actions/runs/51167805736}{\cfcode{51167805736}} (8/8 PASS), CoreFlow CI Pipeline \href{https://github.com/r-json/CoreFlow/actions/runs/51167821610}{\cfcode{51167821610}} (3/3 PASS). & \cfstatuspass{\textbf{PASS}} \\
+\end{longtblr}
+}
+\end{landscape}
+
+\cfdivider
+
+\subsection*{3. Sprint 2 Defect Log}
+
+{
+\fontsize{7.8}{10}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {Q[l,wd=1.85cm] Q[l,wd=1.9cm] Q[c,wd=1.3cm] X[3.2,l] Q[l,wd=2.0cm] Q[c,wd=1.9cm]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 3.5pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+}
+  Defect ID & Linked TC & Severity & Summary \& Root Cause & Fix Commit & Status \\
+  \textbf{DEF-S2-001} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}007}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}009} & Low & Initial \cfcode{lib.\allowbreak{}rs.\allowbreak{}tmpl} (\cfcode{rotate\_\allowbreak{}issuer} multi-line signature) and \cfcode{contract.\allowbreak{}rs.\allowbreak{}tmpl} (unseparated \cfcode{use \{\{CRATE\_\allowbreak{}NAME\}\}} import ordering \& \cfcode{Box:\allowbreak{}:\allowbreak{}leak} formatting) failed \cfcode{cargo fmt --check}. Fixed by formatting both templates and placing a blank line before \cfcode{use \{\{CRATE\_\allowbreak{}NAME\}\}:\allowbreak{}:\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} so \cfcode{rustfmt} passes for any crate name \cfcode{a}\textendash{}\cfcode{z}. & \cfcode{8b6d9a7} & \cfstatuspass{\textbf{Verified Fixed}} \\
+  \textbf{DEF-S2-002} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}008}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}010} & Medium & \cfcode{DEFAULT\_\allowbreak{}REPLAY\_\allowbreak{}MODE} in \cfcode{src/\allowbreak{}sign-\allowbreak{}claim.\allowbreak{}ts.\allowbreak{}tmpl} was initially narrowed with \cfcode{as const}, causing TypeScript strict-mode overlap errors on \cfcode{'unique-\allowbreak{}id' =\allowbreak{}=\allowbreak{}=\allowbreak{} 'sequence'}. Fixed by typing `DEFAULT\_REPLAY\_MODE: 'sequence' & 'unique-id'`. & \cfcode{8b6d9a7} \\
+  \textbf{DEF-S2-003} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}011} & Medium & Unquoted \cfcode{name:\allowbreak{} \{\{CRATE\_\allowbreak{}NAME\}\}-\allowbreak{}wasm-\allowbreak{}\$\{\{ github.\allowbreak{}run\_\allowbreak{}id \}\}} in \cfcode{templates/\allowbreak{}\_github/\allowbreak{}workflows/\allowbreak{}release-\allowbreak{}wasm.\allowbreak{}yml} caused YAML parsers to interpret leading \cfcode{\{} as a flow mapping. Fixed by quoting \cfcode{'\{\{CRATE\_\allowbreak{}NAME\}\}-\allowbreak{}wasm-\allowbreak{}\$\{\{ github.\allowbreak{}run\_\allowbreak{}id \}\}'}. & \cfcode{8b6d9a7} & \cfstatuspass{\textbf{Verified Fixed}} \\
+  \textbf{DEF-S2-004} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}004} & Medium & \cfcode{golden-\allowbreak{}parity.\allowbreak{}test.\allowbreak{}ts} imports \cfcode{apps/\allowbreak{}workbench/\allowbreak{}src/\allowbreak{}lib/\allowbreak{}*.\allowbreak{}ts}, which imports \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk}; on a clean CI runner where \cfcode{apps/\allowbreak{}workbench/\allowbreak{}node\_\allowbreak{}modules} is absent, Vitest/TSC would fail module resolution. Fixed by adding \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk} alias in \cfcode{packages/\allowbreak{}cli/\allowbreak{}vitest.\allowbreak{}config.\allowbreak{}ts} and \cfcode{paths} in \cfcode{packages/\allowbreak{}cli/\allowbreak{}tsconfig.\allowbreak{}json}. & \cfcode{8b6d9a7} & \cfstatuspass{\textbf{Verified Fixed}} \\
+  \textbf{DEF-S2-005} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}005}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}014} & Medium & \cfcode{cli} job smoke-test in \cfcode{.github/\allowbreak{}workflows/\allowbreak{}kit.\allowbreak{}yml} initially stored relative \cfcode{..\allowbreak{}/\allowbreak{}..\allowbreak{}/\allowbreak{}cli-\allowbreak{}tarballs/\allowbreak{}*.\allowbreak{}tgz} paths before \cfcode{cd "\$SMOKE"}; fixed to use absolute \cfcode{"\$GITHUB\_\allowbreak{}WORKSPACE/\allowbreak{}cli-\allowbreak{}tarballs/\allowbreak{}..\allowbreak{}.\allowbreak{}"} paths. & \cfcode{8b6d9a7} & \cfstatuspass{\textbf{Verified Fixed}} \\
+  \textbf{DEF-S2-006} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}003}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}014} & Medium & On GitHub Actions PR \#18 (\cfcode{cli} Node-only runner), \cfcode{test/\allowbreak{}sign.\allowbreak{}test.\allowbreak{}ts} imported undeclared \cfcode{@\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}base} (incidentally hoisted locally) and \cfcode{test/\allowbreak{}doctor.\allowbreak{}test.\allowbreak{}ts} assumed Rust/Stellar were installed. Fixed by replacing with a pure 25-line StrKey encoder helper and allowing structured exit \cfcode{1} JSON on Node-only runners while still asserting full pass in \cfcode{scaffold-\allowbreak{}e2e}. & \cfcode{429b76e} & \cfstatuspass{\textbf{Verified Fixed}} \\
+  \textbf{DEF-S2-007} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}002}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}014} & \cfstatusfail{High} & On Node-only CI runners that pre-install \cfcode{rustup} without \cfcode{1.\allowbreak{}97.\allowbreak{}1}, \cfcode{rustc +1.\allowbreak{}97.\allowbreak{}1 --version} triggered an automatic \textasciitilde{}300 MB toolchain download, causing \cfcode{coreflow doctor} to time out after 5 seconds. Fixed by setting \cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0} and a 4-second subprocess timeout in \cfcode{doctor.\allowbreak{}ts} so \cfcode{doctor} stays strictly read-only. & \cfcode{73e87f4} & \cfstatuspass{\textbf{Verified Fixed}} \\
+  \textbf{DEF-S2-008} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}005}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}014} & Medium & \cfcode{npm --prefix ..\allowbreak{}/\allowbreak{}sdk pack} silently ignored \cfcode{--prefix} and packed \cfcode{packages/\allowbreak{}cli} twice, failing \cfcode{ls coreflow-\allowbreak{}sdk-\allowbreak{}*.\allowbreak{}tgz} in CI; additionally passing a directory \cfcode{--sdk-\allowbreak{}path} triggered symlink resolution issues in \cfcode{scaffold-\allowbreak{}e2e}. Fixed by running \cfcode{(cd ..\allowbreak{}/\allowbreak{}sdk \&\& npm pack ..\allowbreak{}.\allowbreak{})} and passing the packed \cfcode{\$SDK\_\allowbreak{}TGZ} tarball to \cfcode{--sdk-\allowbreak{}path}. & \cfcode{b71ffad}, \cfcode{a4c6fde} & \cfstatuspass{\textbf{Verified Fixed}} \\
+  \textbf{DEF-S2-009} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}008}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}010}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}014} & \cfstatusfail{High} & \cfcode{vitest@\allowbreak{}\textasciicircum{}4.\allowbreak{}1.\allowbreak{}8} in \cfcode{templates/\allowbreak{}package.\allowbreak{}json.\allowbreak{}tmpl} pulled in Vite 8's \cfcode{@\allowbreak{}vitejs/\allowbreak{}devtools}, crashing \cfcode{npm install} on Node 22 / npm 10.9.9 with an Arborist internal error (\cfcode{Cannot read properties of null (reading 'edgesOut')}). Reproduced locally with \cfcode{npx npm@\allowbreak{}10.\allowbreak{}9.\allowbreak{}9} and fixed by pinning \cfcode{vitest@\allowbreak{}\textasciicircum{}3.\allowbreak{}2.\allowbreak{}4} in \cfcode{templates/\allowbreak{}package.\allowbreak{}json.\allowbreak{}tmpl}. & \cfcode{373f39a} & \cfstatuspass{\textbf{Verified Fixed}} \\
+\end{longtblr}
+}
+\begin{landscape}
+\hypertarget{doc:planned-vs-actual}{}
+\section{Planned vs. Actual Report}
+\begin{itemize}
+  \item \textbf{Sprint:} Sprint 2 / Week 2 (\cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} \textperiodcentered{} 40 Planned Hours: 30h Dev / 10h QA \textperiodcentered{} 20 Planned SP)
+  \item \textbf{Pull Request \& Commits:} \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18 (CI Green)} (\cfcode{8b6d9a7}, \cfcode{b3cf876}, \cfcode{736140f}, \cfcode{429b76e}, \cfcode{73e87f4}, \cfcode{b71ffad}, \cfcode{a4c6fde}, \cfcode{373f39a})
+  \item \textbf{Target Variance Tolerance:} $\pm$15\%
+\end{itemize}
+
+\subsection*{Variance Metric Formulas}
+
+\begin{itemize}
+  \item \textbf{Effort Variance (hrs)} = \cfcode{Actual - Planned}
+  \item \textbf{Effort Variance (\%)} = \cfcode{((Actual - Planned) /\allowbreak{} Planned) x 100}
+  \item \textbf{Velocity Attainment (\%)} = \cfcode{(Completed SP /\allowbreak{} Planned SP) x 100}
+\end{itemize}
+
+\cfdivider
+
+{
+\fontsize{7.5}{9.6}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {Q[l,wd=1.8cm] X[2.1,l] X[1.05,l] X[1.05,l] X[0.9,l] Q[l,wd=1.85cm] X[1.3,l] X[2.05,l]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 3.5pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+  hline{Y} = {0.7pt, cfNavy},
+  row{Z} = {bg=cfHeadBg, fg=cfInk},
+}
+  WBS / Story & Task Description & Planned Effort (Dev / QA) & Actual Effort (hrs) & Variance (hrs / \%) & Planned Completion & Actual Completion & Variance Notes / Root Cause \\
+  \textbf{US-05 (2.2)} & \cfcode{coreflow doctor} (Node \cfcode{>=\allowbreak{}22}, pinned \cfcode{rustc +1.\allowbreak{}97.\allowbreak{}1} w/ \cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0}, \cfcode{wasm32v1-\allowbreak{}none} on pinned toolchain, Stellar CLI \cfcode{30.\allowbreak{}0+}), 16-vector Workbench golden-file parity (\cfcode{golden-\allowbreak{}parity.\allowbreak{}test.\allowbreak{}ts} + \cfcode{golden-\allowbreak{}vectors.\allowbreak{}json}), and \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} CI tarball packing/smoke test & 12.0h (8 dev / 4 QA) & 12.0h (8.0 dev / 4.0 QA) & 0.0h (0.00\%) & Week 2, Day 10 & Done (\href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} CI green \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}}) & On target; added \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk} Vitest alias, \cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0} (\cfcode{73e87f4}), and \cfcode{(cd ..\allowbreak{}/\allowbreak{}sdk \&\& npm pack)} (\cfcode{b71ffad}) so isolated CI runners pass reliably. \\
+  \textbf{US-06 (3.1)} & \cfcode{coreflow create} CLI command + templates (\cfcode{--replay sequence} \& \cfcode{--replay unique-\allowbreak{}id}, \cfcode{\_\_\allowbreak{}constructor(admin)}, admin-gated registry + \cfcode{set\_\allowbreak{}subject}, \cfcode{act}, dynamic registry versions, dotfile-safe \cfcode{\_gitignore}/\cfcode{\_github}, offline \cfcode{@\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}sdk generate} bindings, env/file-only \cfcode{sign-\allowbreak{}claim.\allowbreak{}ts}, Mainnet-refusing \cfcode{testnet-\allowbreak{}run.\allowbreak{}ts}) & 16.0h (14 dev / 2 QA) & 15.0h (13.0 dev / 2.0 QA) & $-$1.0h ($-$6.25\%) & Week 2, Day 12 & Done (\href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} CI green \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546}{\cfcode{51167821546}}) & Finished 1.0h ahead by mirroring \cfcode{examples/\allowbreak{}marketplace-\allowbreak{}hold} patterns; caught \cfcode{\_gitignore} packaging upfront, verified offline \cfcode{--wasm} bindings via \cfcode{@\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}sdk@\allowbreak{}15.\allowbreak{}0.\allowbreak{}1}, and pinned \cfcode{vitest@\allowbreak{}\textasciicircum{}3.\allowbreak{}2.\allowbreak{}4} (\cfcode{373f39a}). \\
+  \textbf{US-07 (3.2)} & Exact-auth Rust tests (\cfcode{8/\allowbreak{}8}, zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}), negative non-admin tests on all 4 admin methods, 6-mutant \cfcode{scripts/\allowbreak{}mutation-\allowbreak{}check.\allowbreak{}sh}, SEP-55 workflow (\cfcode{actions/\allowbreak{}attest-\allowbreak{}build-\allowbreak{}provenance@\allowbreak{}v4.\allowbreak{}2.\allowbreak{}2}), and \cfcode{scaffold-\allowbreak{}e2e} matrix CI (\cfcode{sequence} \& \cfcode{unique-\allowbreak{}id}) & 8.0h (5 dev / 3 QA) & 9.0h (6.0 dev / 3.0 QA) & +1.0h (+12.50\%) & Week 2, Day 13 & Done (\href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} \cfcode{scaffold-\allowbreak{}e2e} \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}} \& \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}) & +1.0h invested hardening hosted GitHub Actions \cfcode{scaffold-\allowbreak{}e2e} (\cfcode{\$SDK\_\allowbreak{}TGZ} tarball path \cfcode{a4c6fde} + Node 22 / npm 10.9.9 Vite 8 fix \cfcode{373f39a}); both replay modes passed end-to-end with \cfcode{6/\allowbreak{}6} mutants killed in each. \\
+  \textbf{US-08 (1.1 / Reg)} & \cfcode{semverSatisfies} prerelease range guard in \cfcode{scripts/\allowbreak{}verify-\allowbreak{}release-\allowbreak{}versions.\allowbreak{}mjs} (\cfcode{17/\allowbreak{}17} tests), full v0.1 regression verification (19/19 GitHub Actions checks green), \cfcode{docs/\allowbreak{}03-\allowbreak{}software-\allowbreak{}design-\allowbreak{}plan-\allowbreak{}week2.\allowbreak{}md}, and Sprint 2 Closure Pack & 4.0h (3 dev / 1 QA) & 4.0h (3.0 dev / 1.0 QA) & 0.0h (0.00\%) & Week 2, Day 14 & Done (\href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} CI green) & On target; zero regressions, zero payroll-app changes, and \cfcode{v0.\allowbreak{}1.\allowbreak{}1} tag (\cfcode{88b68e2}) kept untouched on \cfcode{main}. \\
+  \textbf{TOTAL} & \textbf{Sprint 2 (20 Planned SP \textperiodcentered{} 20/20 SP Completed)} & \textbf{40.0 hrs (30 dev / 10 QA)} & \textbf{40.0 hrs (30.0 dev / 10.0 QA)} & \textbf{0.0h (0.00\%)} & \textbf{End of Week 2} & \textbf{Done \textemdash{} PR \#18 Merged (19/19 GitHub Actions Checks Green)} & \textbf{Even 40.0h weekly allocation (all stories within $\pm$15\% tolerance; 80.0 / 160.0 cumulative SOW hours through Week 2). Velocity Attainment: \cfcode{100.\allowbreak{}00\%} (\cfcode{20 /\allowbreak{} 20 SP}).} \\
+\end{longtblr}
+}
+\end{landscape}
+\clearpage
+\hypertarget{doc:sprint-sign-off}{}
+\section{Sprint Sign-Off Document}
+\begin{itemize}
+  \item \textbf{Sprint:} Sprint 2 / Week 2 (\cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} \textperiodcentered{} Milestones M1 Finish \& M2)
+  \item \textbf{Distribution Artifact:} \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} CI tarball (\cfcode{coreflow-\allowbreak{}cli-\allowbreak{}tarballs}, not published to npm until Week 4 \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha})
+  \item \textbf{Pull Request \& Commits Under Review:} \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18 (19/19 GitHub Actions Checks Green)} (\cfcode{8b6d9a7}..\cfcode{373f39a})
+\end{itemize}
+
+\cfdivider
+
+\subsection*{1. Definition of Done (DoD) Acceptance Gate}
+
+{
+\fontsize{7.5}{9.6}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {Q[l,wd=1.35cm] X[1.85,l] X[1.8,l] X[0.95,c]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 2.4pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+}
+  Gate \# & Definition of Done Criterion & Verification Evidence Required & Status (PASS / FAIL / PENDING) \\
+  \textbf{DoD-01} & All 4 Sprint 2 User Stories (\cfcode{US-\allowbreak{}05} \textendash{} \cfcode{US-\allowbreak{}08}, 20 SP) meet their Acceptance Criteria. & \hyperlink{doc:user-story-report}{\cfcode{docs/\allowbreak{}sprint-\allowbreak{}2/\allowbreak{}user-\allowbreak{}story-\allowbreak{}report.\allowbreak{}md}} (\cfcode{4/\allowbreak{}4} Done, \cfcode{20/\allowbreak{}20 SP}) & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{DoD-02} & \cfcode{coreflow doctor} validates Node \cfcode{>=\allowbreak{}22}, pinned \cfcode{rustc +1.\allowbreak{}97.\allowbreak{}1} (\cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0}), \cfcode{wasm32v1-\allowbreak{}none} on \cfcode{1.\allowbreak{}97.\allowbreak{}1}, and Stellar CLI \cfcode{30.\allowbreak{}0+}; CLI \cfcode{verify}, \cfcode{inspect}, and \cfcode{explain} match \cfcode{apps/\allowbreak{}workbench} across all 16 canonical vectors. & \cfcode{packages/\allowbreak{}cli} \cfcode{37/\allowbreak{}37} tests (\cfcode{doctor.\allowbreak{}test.\allowbreak{}ts} 3/3, \cfcode{golden-\allowbreak{}parity.\allowbreak{}test.\allowbreak{}ts} 3/3 across 16 vectors \& 14 queries) + \cfcode{golden-\allowbreak{}vectors.\allowbreak{}json} + hosted \cfcode{cli} job \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}} & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{DoD-03} & Packed \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} tarball scaffolds both \cfcode{--replay sequence} and \cfcode{--replay unique-\allowbreak{}id} cleanly with zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}, passing \cfcode{cargo fmt}, \cfcode{clippy}, \cfcode{cargo test} (8/8), \cfcode{stellar contract build}, \cfcode{npm install}, offline \cfcode{bindings}, \cfcode{tsc}, \cfcode{npm test} (3/3), and \cfcode{mutation-\allowbreak{}check.\allowbreak{}sh} (\cfcode{6/\allowbreak{}6} mutants killed in both modes). & \hyperlink{doc:test-case-report}{\cfcode{docs/\allowbreak{}sprint-\allowbreak{}2/\allowbreak{}test-\allowbreak{}case-\allowbreak{}report.\allowbreak{}md}} (\cfcode{TC-\allowbreak{}S2-\allowbreak{}005}\textendash{}\cfcode{TC-\allowbreak{}S2-\allowbreak{}010}, \textbf{\cfcode{100.\allowbreak{}00\%} SE2 Pass Rate: \cfcode{14/\allowbreak{}14} executed}) & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{DoD-04} & GitHub Actions \cfcode{cli} tarball job and \cfcode{scaffold-\allowbreak{}e2e} matrix (\cfcode{sequence}, \cfcode{unique-\allowbreak{}id}) pass on PR \#18. & CoreFlow Kit CI PR Run \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546}{\cfcode{51167821546}} (\cfcode{cli} \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029619781}{\cfcode{158029619781}}, \cfcode{scaffold-\allowbreak{}e2e (sequence)} \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}, \cfcode{scaffold-\allowbreak{}e2e (unique-\allowbreak{}id)} \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}) + push Run \href{https://github.com/r-json/CoreFlow/actions/runs/51167805736}{\cfcode{51167805736}} & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{DoD-05} & Semver prerelease range guard (\cfcode{17/\allowbreak{}17} script tests) and all existing v0.1 kit suites + repo pipelines pass with 0 failures; zero changes to \cfcode{src/\allowbreak{}}, \cfcode{prisma/\allowbreak{}}, \cfcode{contracts/\allowbreak{}core-\allowbreak{}flow/\allowbreak{}}; \cfcode{v0.\allowbreak{}1.\allowbreak{}1} (\cfcode{88b68e2}) untouched. & \cfcode{TC-\allowbreak{}S2-\allowbreak{}001}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}012}, \cfcode{TC-\allowbreak{}S2-\allowbreak{}013} + CoreFlow Kit CI \href{https://github.com/r-json/CoreFlow/actions/runs/51167821546}{\cfcode{51167821546}} \& CoreFlow CI Pipeline \href{https://github.com/r-json/CoreFlow/actions/runs/51167821610}{\cfcode{51167821610}} (empty payroll diff) & \cfstatuspass{\textbf{PASS}} \\
+  \textbf{DoD-06} & Week 2 Design Plan (\cfcode{docs/\allowbreak{}03-\allowbreak{}software-\allowbreak{}design-\allowbreak{}plan-\allowbreak{}week2.\allowbreak{}md}) and all 6 Sprint 2 Closure Pack files committed on \cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha}, pushed to PR \#18, and indexed in \cfcode{docs/\allowbreak{}README.\allowbreak{}md}. & \cfcode{docs/\allowbreak{}03-\allowbreak{}software-\allowbreak{}design-\allowbreak{}plan-\allowbreak{}week2.\allowbreak{}md}, \cfcode{docs/\allowbreak{}sprint-\allowbreak{}2/\allowbreak{}*}, \cfcode{docs/\allowbreak{}README.\allowbreak{}md} on \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} & \cfstatuspass{\textbf{PASS}} \\
+\end{longtblr}
+}
+
+\cfdivider
+
+\needspace{14\baselineskip}
+
+\subsection*{2. Formal Sign-Off Block}
+
+{
+\fontsize{7.5}{9.6}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {X[1.1,l] X[1.0,l] X[1.05,l] X[1.2,l] Q[c,wd=3.0cm] Q[c,wd=2.1cm]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 2.4pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+}
+  Stakeholder Role & Name & Organization / Context & Approval Decision & Signature / Handle & Date \\
+  Product Owner \& Lead Developer & Arjay Rosel & CoreFlow (\cfcode{@\allowbreak{}r-\allowbreak{}json}) & \cfcheckbox{} Approved \cfcheckbox{} Conditional & \cfsigline{} & \cfdateline{} \\
+  QA / Code Reviewer & Arjay Rosel (Self-Audit + CI Gate) & CoreFlow Engineering & \cfcheckbox{} Approved \cfcheckbox{} Conditional & \cfsigline{} & \cfdateline{} \\
+  SE2 Instructor (Academic Sign-Off) & Chris Piamonte \textit{(if submitted for PUP SE2)} & PUP CCIS \textemdash{} Dept. of CS & \cfcheckbox{} Approved \cfcheckbox{} Revisions & \cfsigline{} & \cfdateline{} \\
+  Ecosystem Checkpoint Reviewer & Nelson Tung Lumbres & Stellar Philippines (Instawards) & \cfcheckbox{} Reviewed \cfcheckbox{} Feedback Given & \cfsigline{} & \cfdateline{} \\
+\end{longtblr}
+}
+\clearpage
+\hypertarget{doc:retrospective}{}
+\section{Sprint Retrospective}
+\begin{itemize}
+  \item \textbf{Sprint Reviewed:} Sprint 2 / Week 2 (\cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} \textperiodcentered{} \href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18} \cfcode{8b6d9a7}..\cfcode{373f39a} \textperiodcentered{} 40h Planned)
+  \item \textbf{Facilitator:} Arjay Rosel
+\end{itemize}
+
+\cfdivider
+
+\subsection*{1. Retrospective Observations}
+
+{
+\fontsize{8.4}{11}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {Q[l,wd=3.5cm] X[1,l]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 3.5pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+}
+  Retrospective Dimension & Sprint 2 Actual Execution Findings \\
+  \textbf{What Went Well} & 1. \textbf{Early packaging \& template catch (\cfcode{\_gitignore} \& \cfcode{\_github}):} Storing dotfiles without leading dots inside \cfcode{packages/\allowbreak{}cli/\allowbreak{}templates/\allowbreak{}} and renaming them during \cfcode{coreflow create} prevented \cfcode{npm pack} from silently stripping \cfcode{.gitignore}, proven locally and on GitHub Actions PR \#18.\newline 2. \textbf{End-to-end \cfcode{scaffold-\allowbreak{}e2e} green on hosted GitHub Actions for both replay modes:} Both \cfcode{sequence} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923402}{\cfcode{158029923402}}) and \cfcode{unique-\allowbreak{}id} (\href{https://github.com/r-json/CoreFlow/actions/runs/51167821546/job/158029923238}{\cfcode{158029923238}}) ran live \cfcode{coreflow doctor}, zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}, \cfcode{cargo fmt}, \cfcode{clippy}, \cfcode{cargo test} (8/8), \cfcode{stellar contract build}, \cfcode{npm install}, offline \cfcode{@\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}sdk generate} bindings, \cfcode{tsc}, \cfcode{vitest} (3/3), and \cfcode{mutation-\allowbreak{}check.\allowbreak{}sh} (\cfcode{6/\allowbreak{}6} mutants killed each) from the packed \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} tarball.\newline 3. \textbf{6/6 contract mutants killed with zero \cfcode{mock\_\allowbreak{}all\_\allowbreak{}auths}:} Designing \cfcode{act} and \cfcode{require\_\allowbreak{}admin} so every deleted \cfcode{/\allowbreak{}/\allowbreak{} check:\allowbreak{}<name>} block compiles cleanly under \cfcode{cargo test --no-\allowbreak{}run} and is killed by exact \cfcode{MockAuth} tests gave strong assurance in generated contract security.\newline 4. \textbf{Pinned-toolchain read-only \cfcode{doctor} \& prerelease semver guard:} Checking \cfcode{rustc +<pinned>} with \cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0} + \cfcode{rustup target list --installed --toolchain <pinned>} and enforcing npm \cfcode{0.\allowbreak{}x} prerelease bounds in \cfcode{verify-\allowbreak{}release-\allowbreak{}versions.\allowbreak{}mjs} closed subtle toolchain and Week 4 release hazards.\newline 5. \textbf{MCP-grounded SEP-55 \& bindings syntax:} Querying \cfcode{stellar-\allowbreak{}docs} MCP upfront verified exact SEP-55 \cfcode{--meta source\_\allowbreak{}repo=\allowbreak{}github:\allowbreak{}\$\{\{ github.\allowbreak{}repository \}\}} formatting, removed deprecated \cfcode{stellar contract optimize}, and used offline \cfcode{npx @\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}sdk generate --wasm}. \\
+  \textbf{What Didn't Go Well / Friction Points} & 1. \textbf{Template \cfcode{rustfmt} \& YAML placeholder sensitivity:} Generating \cfcode{use \{\{CRATE\_\allowbreak{}NAME\}\}:\allowbreak{}:\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} inside the same import block failed \cfcode{cargo fmt --check} for some names, and unquoted \cfcode{name:\allowbreak{} \{\{CRATE\_\allowbreak{}NAME\}\}-\allowbreak{}wasm-\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} failed \cfcode{yaml.\allowbreak{}safe\_\allowbreak{}load} (both fixed in \cfcode{8b6d9a7}).\newline 2. \textbf{Hosted Node-only runner surprises on PR \#18 (\cfcode{429b76e}, \cfcode{73e87f4}, \cfcode{b71ffad}):} Clean \cfcode{ubuntu-\allowbreak{}latest} CI exposed three differences vs. the local workstation: (a) a phantom \cfcode{@\allowbreak{}stellar/\allowbreak{}stellar-\allowbreak{}base} import in \cfcode{sign.\allowbreak{}test.\allowbreak{}ts} that was only hoisted locally; (b) \cfcode{rustc +1.\allowbreak{}97.\allowbreak{}1 --version} silently launching a \textasciitilde{}300 MB \cfcode{rustup} auto-download until \cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0} was added; and (c) \cfcode{npm --prefix ..\allowbreak{}/\allowbreak{}sdk pack} ignoring \cfcode{--prefix} and packing \cfcode{packages/\allowbreak{}cli} twice.\newline 3. \textbf{Node 22 / npm 10.9.9 Arborist crash with \cfcode{vitest@\allowbreak{}\textasciicircum{}4.\allowbreak{}1.\allowbreak{}8} (\cfcode{373f39a}):} Worked locally on Node 24 / npm 11, but crashed \cfcode{npm install} on GitHub's Node 22 / npm 10.9.9 runner (\cfcode{Cannot read properties of null (reading 'edgesOut')}) via Vite 8's \cfcode{@\allowbreak{}vitejs/\allowbreak{}devtools}. Reproducing locally with \cfcode{npx npm@\allowbreak{}10.\allowbreak{}9.\allowbreak{}9} isolated the exact cause and pinning \cfcode{vitest@\allowbreak{}\textasciicircum{}3.\allowbreak{}2.\allowbreak{}4} fixed both Node 22 and Node 24.\newline 4. \textbf{npm 72h recovery-code cooldown still delaying final \cfcode{v0.\allowbreak{}1.\allowbreak{}1} npm rerun:} PR \#17 merged cleanly and \cfcode{coreflow-\allowbreak{}attest 0.\allowbreak{}1.\allowbreak{}1} published via OIDC on crates.io, leaving only the post-cooldown \cfcode{gh run rerun 51154985113 --failed} for npm \cfcode{0.\allowbreak{}1.\allowbreak{}1} after \cfcode{2026-\allowbreak{}12-\allowbreak{}25 20:\allowbreak{}14 UTC}. \\
+  \textbf{Root-Cause Analysis} & Clean GitHub Actions runners catch environment assumptions that local workstations hide (\cfcode{node\_\allowbreak{}modules} hoisting, pre-installed Rust toolchains, npm CLI version differences between Node 22 and Node 24). Testing templates with the exact CI \cfcode{npm} major version (\cfcode{npx npm@\allowbreak{}10.\allowbreak{}9.\allowbreak{}9}) and keeping diagnostic probes strictly side-effect-free (\cfcode{RUSTUP\_\allowbreak{}AUTO\_\allowbreak{}INSTALL=\allowbreak{}0}) prevents clean-runner regressions. \\
+\end{longtblr}
+}
+
+\cfdivider
+
+\subsection*{2. Concrete Action Plan for Sprint 3 (Week 3 \textperiodcentered{} 40h)}
+
+{
+\fontsize{8.0}{10.4}\selectfont
+\begin{longtblr}[
+  caption = {},
+  entry = none,
+  label = none,
+]{
+  colspec = {Q[l,wd=1.65cm] X[2.4,l] Q[l,wd=1.8cm] X[1.65,l] X[1.15,l]},
+  width = \linewidth,
+  rowhead = 1,
+  measure = vbox,
+  rowsep = 3.5pt,
+  colsep = 4pt,
+  hline{1} = {1.1pt, cfInk},
+  hline{2} = {0.7pt, cfNavy},
+  hline{3-Y} = {0.25pt, cfRule},
+  hline{Z} = {1.1pt, cfInk},
+  row{even} = {bg=cfTint},
+  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  cells = {valign=t},
+}
+  Action ID & Specific Process or Engineering Improvement & Owner & Success Metric & Target \\
+  \textbf{ACT-S3-01} & After npm's 72h cooldown unlocks (\cfcode{2026-\allowbreak{}12-\allowbreak{}25 20:\allowbreak{}14 UTC}), bind npm Trusted Publishing (\cfcode{r-\allowbreak{}json} / \cfcode{CoreFlow} / \cfcode{release.\allowbreak{}yml}) on \cfcode{@\allowbreak{}coreflow/\allowbreak{}test-\allowbreak{}vectors} \& \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk}, add an Authenticator TOTP app, and run \cfcode{gh run rerun 51154985113 --failed} so npm \cfcode{0.\allowbreak{}1.\allowbreak{}1} + 4-job \cfcode{clean-\allowbreak{}install} + GitHub Release \cfcode{v0.\allowbreak{}1.\allowbreak{}1} complete cleanly off pre-CLI \cfcode{88b68e2}. \textit{(PR \#17 already merged; crates.io \cfcode{0.\allowbreak{}1.\allowbreak{}1} already live; PR \#18 already 19/19 green.)} & Arjay Rosel & Live \cfcode{v0.\allowbreak{}1.\allowbreak{}1} on npm (\cfcode{npm audit signatures} + \cfcode{clean-\allowbreak{}install} 4/4 green) + Sprint 1 \cfcode{US-\allowbreak{}02} closed at \cfcode{20/\allowbreak{}20 SP} & Immediately after \cfcode{2026-\allowbreak{}12-\allowbreak{}25 20:\allowbreak{}14 UTC} \\
+  \textbf{ACT-S3-02} & Query \cfcode{stellar-\allowbreak{}docs} MCP during Week 3 Phase A to verify exact Stellar RPC Protocol 23+ \cfcode{getLedgerEntries} and \cfcode{simulateTransaction} JSON schemas (\cfcode{liveUntilLedgerSeq}, auto-restore, \cfcode{restorePreamble}) before coding \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk/\allowbreak{}rpc}. & Arjay Rosel & Exact ScVal key encoding (\cfcode{CfaIssuer}, \cfcode{CfaSeq}, \cfcode{CfaUsed}) verified against \cfcode{packages/\allowbreak{}attest/\allowbreak{}src/\allowbreak{}storage.\allowbreak{}rs} & Week 3, Day 15 \\
+  \textbf{ACT-S3-03} & Build $\ge$12 recorded-RPC fixtures (\cfcode{rpc-\allowbreak{}fixtures} CI) upfront alongside \cfcode{@\allowbreak{}coreflow/\allowbreak{}sdk/\allowbreak{}rpc}, \cfcode{coreflow state}, and \cfcode{coreflow simulate}, explicitly covering P23+ auto-restore, \cfcode{restorePreamble}, \cfcode{1101-1109}, host traps, and Mainnet refusal. & Arjay Rosel & \cfcode{rpc-\allowbreak{}fixtures} CI $\ge$12/12 passing offline with zero live RPC flakiness & Week 3, Day 18 \\
+  \textbf{ACT-S3-04} & Share a single deterministic seed corpus between Rust \cfcode{proptest} and TypeScript \cfcode{fast-\allowbreak{}check} (\cfcode{property-\allowbreak{}encoding} CI, $\ge$10,000 claims/language/run) so cross-language byte equality is verified mechanically on every PR. & Arjay Rosel & $\ge$10,000 Rust + $\ge$10,000 TS claims passing + byte-identical corpus hashes in CI & Week 3, Day 21 \\
+\end{longtblr}
+}
+\end{document}
