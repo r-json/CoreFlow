@@ -103,7 +103,7 @@ const PROVES_ITEMS = [
 const DOES_NOT_PROVE_ITEMS = [
   'Independent real-world truth — your contract trusts the registered issuer key for the off-chain fact',
   'Issuer secret key custody — if your backend key leaks, call registry::revoke or registry::rotate immediately',
-  'Mainnet audit readiness — CoreFlow Kit is an unaudited 0.x Alpha built for Stellar Testnet only',
+  'Mainnet audit readiness — CoreFlow is an unaudited 0.x Alpha built for Stellar Testnet only',
   'Application authorization — your contract still enforces admin require_auth and checks claim_type / subject',
 ];
 
@@ -374,9 +374,9 @@ export function DeveloperExperienceBlack() {
                 Clear guarantees. Zero security theater.
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-neutral-400">
-                CoreFlow Kit 0.x alpha is <strong className="text-amber-300">unaudited and Stellar Testnet only</strong>
-                . Know exactly what <code className="oled-pill">verify_claim</code> proves—and what still belongs to
-                your contract and issuer key custody.
+                CoreFlow 0.x alpha is <strong className="text-amber-300">unaudited and Stellar Testnet only</strong>.
+                Know exactly what <code className="oled-pill">verify_claim</code> proves—and what still belongs to your
+                contract and issuer key custody.
               </p>
             </div>
             <a

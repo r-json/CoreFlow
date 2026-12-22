@@ -161,7 +161,7 @@ export function HowItWorksStage() {
         {/* Framer Motion Spring Tab Switcher */}
         <div
           role="tablist"
-          aria-label="How CoreFlow Kit works in 4 steps"
+          aria-label="How CoreFlow works in 4 steps"
           className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
         >
           {STEPS.map((step) => {

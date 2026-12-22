@@ -44,7 +44,7 @@ export function SiteFooter({
               <span
                 className={`text-sm font-bold tracking-[-0.02em] ${darkSurface ? 'text-white' : 'text-[var(--text)]'}`}
               >
-                CoreFlow Kit
+                CoreFlow
               </span>
               <span
                 className={`rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-medium ${
@@ -57,8 +57,8 @@ export function SiteFooter({
               </span>
             </div>
             <p className="max-w-2xl text-xs leading-relaxed">
-              Offline Browser Workbench · Zero network calls · Never asks for a real secret key. Do not use CoreFlow Kit
-              0.x alpha to protect real Mainnet value.
+              Offline Browser Workbench · Zero network calls · Never asks for a real secret key. Do not use CoreFlow 0.x
+              alpha to protect real Mainnet value.
             </p>
           </div>
 

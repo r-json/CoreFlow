@@ -2,11 +2,11 @@
 
 <p>
   <a href="https://coreflow.asia">
-    <img src="public/logo-readme.png" alt="CoreFlow Kit logo" width="240" />
+    <img src="public/logo-readme.png" alt="CoreFlow logo" width="240" />
   </a>
 </p>
 
-# CoreFlow Kit
+# CoreFlow
 
 ### Let your Soroban contract trust off-chain facts — without running an oracle or funding a backend wallet.
 
@@ -24,11 +24,11 @@ Your backend signs a **256-byte** event — *"Order #42 delivered"*, *"PAGASA Si
 </div>
 
 > **Status: 0.x Alpha · Unaudited · Stellar Testnet Only.**
-> CoreFlow Kit has not had an external security audit. The API and wire format may change before `1.0`. Do not use it to protect real Mainnet value.
+> CoreFlow has not had an external security audit. The API and wire format may change before `1.0`. Do not use it to protect real Mainnet value.
 
 <p align="center">
   <a href="https://coreflow.asia">
-    <img src="docs/assets/landing-hero.png" alt="CoreFlow Kit landing page and interactive live claim preview at coreflow.asia" width="100%" />
+    <img src="docs/assets/landing-hero.png" alt="CoreFlow landing page and interactive live claim preview at coreflow.asia" width="100%" />
   </a>
 </p>
 
@@ -50,7 +50,7 @@ Whenever a real-world event happens off-chain, your backend signs a deterministi
 
 Calling Ed25519 takes one line. Getting cross-language byte layout, contract/network binding, persistent replay protection, and key rotation right takes weeks — and subtle bugs fail silently.
 
-| Hand-Rolled Verification (Before) | With CoreFlow Kit (After) |
+| Hand-Rolled Verification (Before) | With CoreFlow (After) |
 | --- | --- |
 | **Signed bytes drift** between your TypeScript signer and Rust contract, causing opaque host traps or silently dropped fields. | **Signed Off-Chain Receipts for Soroban** — one strict 256-byte wire layout (`CFCL` v1) verified byte-identical across Rust and TypeScript (0 XLM backend gas). |
 | **Replayed claims** get submitted twice on the same contract, or replayed across deployments and networks. | **One-Time Use (Replay-Proof)** — built-in issuer registry (`register` / `revoke` / atomic `rotate`) plus Persistent storage markers (`CfaSeq`, `CfaUsed`) reject duplicates immediately (`1106 · ClaimAlreadyUsed`). |
@@ -193,7 +193,7 @@ npm run dev     # open http://localhost:5173
 
 ---
 
-## What's in the Kit
+## Packages & Tools
 
 | Package | Role | Status |
 | --- | --- | --- |
@@ -291,19 +291,19 @@ Read the full threat model in [`docs/kit/security-model.md`](docs/kit/security-m
 - **Real-world truth:** Your contract trusts the registered issuer key for the accuracy of the off-chain event.
 - **Issuer key custody:** If your backend key leaks, revoke or atomically rotate it via `registry::revoke` / `registry::rotate` ([key rotation runbook](docs/kit/key-rotation.md)).
 - **Host-contract authorization:** Your contract must still enforce admin `require_auth` around registry mutations and check `claim.claim_type`, `claim.subject`, and `claim.payload_hash`.
-- **Mainnet audit readiness:** CoreFlow Kit `0.x` alpha is **unaudited** and supports **Stellar Testnet only**.
+- **Mainnet audit readiness:** CoreFlow `0.x` alpha is **unaudited** and supports **Stellar Testnet only**.
 
 ---
 
 ## Track Record
 
-CoreFlow Kit is built by [Arjay Rosel](https://github.com/r-json), a computer science student at the Polytechnic University of the Philippines and member of the Stellar Philippines Ambassador Chapter. Every claim below links to verifiable artifacts:
+CoreFlow is built by [Arjay Rosel](https://github.com/r-json), a computer science student at the Polytechnic University of the Philippines and member of the Stellar Philippines Ambassador Chapter. Every claim below links to verifiable artifacts:
 
 | Milestone | Verifiable Proof |
 | --- | --- |
-| **CoreFlow Kit `v0.1.1` OIDC crates.io release** | [`coreflow-attest 0.1.1`](https://crates.io/crates/coreflow-attest/0.1.1) published automatically via GitHub OIDC (`rust-lang/crates-io-auth-action`) |
+| **CoreFlow `v0.1.1` OIDC crates.io release** | [`coreflow-attest 0.1.1`](https://crates.io/crates/coreflow-attest/0.1.1) published automatically via GitHub OIDC (`rust-lang/crates-io-auth-action`) |
 | **`@coreflow/cli` + `coreflow create` scaffold + SEP-55 CI (PR #18)** | [PR #18](https://github.com/r-json/CoreFlow/pull/18) — 19/19 GitHub Actions checks green, 16-vector Workbench golden parity, `scaffold-e2e` matrix (`sequence` & `unique-id`, zero `mock_all_auths`) |
-| **CoreFlow Kit `v0.1.0-alpha` core verifier & SDK** | [Tag `v0.1.0-alpha`](https://github.com/r-json/CoreFlow/tree/v0.1.0-alpha) · [Testnet run](examples/marketplace-hold/evidence/testnet-e2e-20261018T020314Z.json) · 36/36 mutants killed (`16` Rust + `8` TS + `12` example) |
+| **CoreFlow `v0.1.0-alpha` core verifier & SDK** | [Tag `v0.1.0-alpha`](https://github.com/r-json/CoreFlow/tree/v0.1.0-alpha) · [Testnet run](examples/marketplace-hold/evidence/testnet-e2e-20261018T020314Z.json) · 36/36 mutants killed (`16` Rust + `8` TS + `12` example) |
 | **Offline Browser Workbench (`coreflow.asia`)** | [`apps/workbench`](apps/workbench) · 55 unit/page tests + 14 Playwright desktop/mobile E2E tests · zero network requests |
 | **Stellar Monthly Builder Program winner** | Earlier reference application preserved frozen in this repository ([`docs/README.md`](docs/README.md)) |
 
@@ -328,7 +328,7 @@ CoreFlow Kit is built by [Arjay Rosel](https://github.com/r-json), a computer sc
 
 ## Contributing & Verification
 
-Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Run the full CoreFlow Kit verification suite before opening a PR:
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Run the full CoreFlow verification suite before opening a PR:
 
 ```bash
 (cd packages/attest && cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --all-features && SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo check --target wasm32v1-none --release && bash scripts/mutation-check.sh)
@@ -341,7 +341,7 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and
 
 Please report security issues privately following [SECURITY.md](SECURITY.md).
 
-> **Repository note:** Legacy reference files in `src/`, `prisma/`, and `contracts/core-flow/` belong to an earlier frozen prototype and are not part of CoreFlow Kit; see [`docs/README.md`](docs/README.md) for the documentation index.
+> **Repository note:** Legacy reference files in `src/`, `prisma/`, and `contracts/core-flow/` belong to an earlier frozen prototype and are not part of CoreFlow; see [`docs/README.md`](docs/README.md) for the documentation index.
 
 ## License
 

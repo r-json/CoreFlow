@@ -152,7 +152,7 @@ export function ProblemAndMetrics() {
       {/* Before vs. After — Why Not Hand-Roll ed25519_verify? */}
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0070F3]">Why CoreFlow Kit</p>
+          <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0070F3]">Why CoreFlow</p>
           <h2 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[var(--text)] md:text-4xl">
             Why not hand-roll{' '}
             <code className="rounded-lg bg-[var(--surface-2)] px-2 py-0.5 text-[0.86em]">ed25519_verify</code>?
@@ -190,14 +190,14 @@ export function ProblemAndMetrics() {
             </ul>
           </div>
 
-          {/* Right: With CoreFlow Kit */}
+          {/* Right: With CoreFlow */}
           <div className="rounded-2xl border border-[#0070F3]/30 bg-[var(--surface)] p-6 shadow-xs">
             <div className="flex items-center justify-between gap-2 border-b border-dashed border-[var(--border)] pb-4">
               <div>
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
                   After · Tested Reference Standard
                 </span>
-                <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-[var(--text)]">With CoreFlow Kit</h3>
+                <h3 className="mt-1 text-lg font-bold tracking-[-0.02em] text-[var(--text)]">With CoreFlow</h3>
               </div>
               <CheckCircle2 className="h-5 w-5 text-emerald-600" aria-hidden="true" />
             </div>

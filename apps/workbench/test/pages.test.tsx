@@ -42,6 +42,7 @@ describe('Landing page', () => {
   it('shows plain-English positioning, copyable scaffold pill, and hands a real-world preset into the Workbench', async () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);
+    expect(document.body.textContent).not.toMatch(/CoreFlow Kit/i);
     expect(screen.getByText('npx @coreflow/cli create my-app')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'PAGASA Signal #3 Relief' }));

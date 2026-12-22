@@ -1,6 +1,6 @@
-# CoreFlow Kit Workbench
+# CoreFlow Workbench
 
-The flagship landing page and offline browser Workbench for **CoreFlow Kit** (`https://coreflow.asia`). Build, sign, X-ray, diff, and verify the 256-byte Ed25519 claims that [`coreflow-attest`](../../packages/attest) checks inside Soroban contracts — without installing Rust, deploying anything, or sending a single network request.
+The flagship landing page and offline browser Workbench for **CoreFlow** (`https://coreflow.asia`). Build, sign, X-ray, diff, and verify the 256-byte Ed25519 claims that [`coreflow-attest`](../../packages/attest) checks inside Soroban contracts — without installing Rust, deploying anything, or sending a single network request.
 
 > **Status: 0.x Alpha · Unaudited · Stellar Testnet Only.** Everything runs locally in this browser tab. The Workbench makes zero network requests and never asks for a real secret key.
 
