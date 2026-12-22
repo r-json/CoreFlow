@@ -15,6 +15,7 @@ This repository holds two things, documented separately:
 | [kit/when-not-to-use.md](kit/when-not-to-use.md) | When `require_auth` or another tool fits better. |
 | [kit/evidence.md](kit/evidence.md) | What works today, the evidence for it, and the commands to reproduce it. |
 | [kit/roadmap.md](kit/roadmap.md) | The proposed v0.2.0-alpha plan: deliverables and acceptance checks. |
+| [kit/releasing.md](kit/releasing.md) | OIDC trusted publishing runbook (one-time bootstrap, `v0.1.1` proof, and `v0.2.0-alpha`). |
 | [../apps/workbench](../apps/workbench) | The Workbench browser tool. |
 | [../packages/sdk](../packages/sdk), [../packages/attest](../packages/attest), [../packages/test-vectors](../packages/test-vectors) | Package documentation. |
 | [../examples/marketplace-hold](../examples/marketplace-hold) | The worked example and its Testnet end-to-end script. |

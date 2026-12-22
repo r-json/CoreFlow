@@ -4,6 +4,9 @@
   "description": "Encode, sign and verify signed claims for Soroban contracts.",
   "type": "module",
   "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/r-json/CoreFlow.git",

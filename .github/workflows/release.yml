@@ -1,0 +1,530 @@
+name: CoreFlow Kit Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to validate (e.g. v0.1.1 or v0.2.0-alpha). Defaults to current manifest version when dry_run=true.'
+        required: false
+        type: string
+      dry_run:
+        description: 'Run verification & packaging only without publishing to npm/crates.io'
+        required: false
+        default: true
+        type: boolean
+
+# Least-privilege default: only publishing jobs request `id-token: write`, and
+# only `github-release` requests `contents: write`.
+permissions: {}
+
+jobs:
+  verify:
+    name: Verify manifests, tests & package archives
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+      npm_dist_tag: ${{ steps.meta.outputs.npm_dist_tag }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+      has_cli: ${{ steps.meta.outputs.has_cli }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+
+      - name: Install Rust (1.97.1 + wasm32v1-none)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.97.1'
+          targets: wasm32v1-none
+          components: clippy, rustfmt
+
+      - name: Run release script unit tests
+        run: node --test scripts/verify-release-versions.test.mjs scripts/generate-release-manifest.test.mjs
+
+      - name: Validate release tag against all package manifests
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [ -n "${INPUT_TAG}" ]; then
+            TAG="${INPUT_TAG}"
+          else
+            VER="$(node -p "JSON.parse(require('fs').readFileSync('packages/sdk/package.json','utf8')).version")"
+            TAG="v${VER}"
+          fi
+
+          JSON="$(node scripts/verify-release-versions.mjs --tag "${TAG}" --json)"
+          echo "${JSON}"
+          echo "tag=$(echo "${JSON}" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.tag)")" >> "$GITHUB_OUTPUT"
+          echo "version=$(echo "${JSON}" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.version)")" >> "$GITHUB_OUTPUT"
+          echo "npm_dist_tag=$(echo "${JSON}" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.npmDistTag)")" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$(echo "${JSON}" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.isPrerelease)")" >> "$GITHUB_OUTPUT"
+          echo "has_cli=$(echo "${JSON}" | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.hasCli)")" >> "$GITHUB_OUTPUT"
+
+      - name: Test & pack @coreflow/test-vectors
+        working-directory: packages/test-vectors
+        run: |
+          npm ci
+          npm run check
+          npm test
+          mkdir -p ../../release-archives
+          npm pack --pack-destination ../../release-archives
+
+      - name: Test, mutate & pack @coreflow/sdk
+        working-directory: packages/sdk
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+          npm run mutation
+          mkdir -p ../../release-archives
+          npm pack --pack-destination ../../release-archives
+
+      - name: Test & pack @coreflow/cli (when present)
+        if: steps.meta.outputs.has_cli == 'true'
+        working-directory: packages/cli
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+          mkdir -p ../../release-archives
+          npm pack --pack-destination ../../release-archives
+
+      - name: Test, mutate & dry-run package coreflow-attest
+        working-directory: packages/attest
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --all-features -- -D warnings
+          cargo test --all-features --locked
+          SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2=1 cargo check --target wasm32v1-none --release --locked
+          bash scripts/mutation-check.sh
+          cargo publish --dry-run --locked
+          cargo package --locked
+          mkdir -p ../../release-archives
+          cp "target/package/coreflow-attest-${{ steps.meta.outputs.version }}.crate" ../../release-archives/
+
+      - name: Upload built archives for release manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-archives
+          path: release-archives/*
+          if-no-files-found: error
+
+  publish-npm:
+    name: Publish npm packages (OIDC Trusted Publishing)
+    needs: verify
+    if: github.event_name == 'push' || inputs.dry_run == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # OIDC trusted publishing with auto-provenance: no NODE_AUTH_TOKEN,
+      # cache disabled, and npm CLI upgraded to >= 11.5.1.
+      - name: Setup Node.js 22.16+ (no cache, npm registry)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Ensure npm CLI >= 11.5.1 for OIDC trusted publishing
+        run: |
+          npm install -g npm@11
+          NPM_VER="$(npm --version)"
+          echo "Using npm ${NPM_VER}"
+          node -e "
+            const [maj, min, pat] = '${NPM_VER}'.split('.').map(Number);
+            if (maj < 11 || (maj === 11 && (min < 5 || (min === 5 && pat < 1)))) {
+              console.error('npm >= 11.5.1 is required for OIDC trusted publishing; got ${NPM_VER}');
+              process.exit(1);
+            }
+          "
+
+      - name: Publish @coreflow/test-vectors
+        working-directory: packages/test-vectors
+        run: |
+          npm ci
+          npm publish --provenance --access public --tag "${{ needs.verify.outputs.npm_dist_tag }}"
+
+      - name: Publish @coreflow/sdk
+        working-directory: packages/sdk
+        run: |
+          npm ci
+          npm run build
+          npm publish --provenance --access public --tag "${{ needs.verify.outputs.npm_dist_tag }}"
+
+      - name: Publish @coreflow/cli (when present)
+        if: needs.verify.outputs.has_cli == 'true'
+        working-directory: packages/cli
+        run: |
+          npm ci
+          npm run build
+          npm publish --provenance --access public --tag "${{ needs.verify.outputs.npm_dist_tag }}"
+
+  publish-crates:
+    name: Publish coreflow-attest to crates.io (OIDC)
+    needs: verify
+    if: github.event_name == 'push' || inputs.dry_run == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Rust (1.97.1 + wasm32v1-none)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.97.1'
+          targets: wasm32v1-none
+
+      - name: Mint short-lived crates.io OIDC token
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish coreflow-attest
+        working-directory: packages/attest
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked
+
+  clean-install:
+    name: Clean-install (${{ matrix.os }}, Node ${{ matrix.node }})
+    needs: [verify, publish-npm, publish-crates]
+    if: github.event_name == 'push' || inputs.dry_run == false
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: [22, 24]
+
+    steps:
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Install Rust (1.97.1 + wasm32v1-none)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.97.1'
+          targets: wasm32v1-none
+
+      - name: Wait for npm and crates.io registry propagation
+        env:
+          VER: ${{ needs.verify.outputs.version }}
+        run: |
+          for i in $(seq 1 18); do
+            NPM_SDK="$(npm view "@coreflow/sdk@${VER}" version 2>/dev/null || true)"
+            NPM_VEC="$(npm view "@coreflow/test-vectors@${VER}" version 2>/dev/null || true)"
+            CRATE_OK="$(curl -fsS -A "coreflow-release-ci" "https://crates.io/api/v1/crates/coreflow-attest/${VER}" >/dev/null 2>&1 && echo yes || true)"
+            if [ "${NPM_SDK}" = "${VER}" ] && [ "${NPM_VEC}" = "${VER}" ] && [ "${CRATE_OK}" = "yes" ]; then
+              echo "Registries serving ${VER} (attempt ${i})."
+              exit 0
+            fi
+            echo "Waiting for propagation (attempt ${i}/18): sdk=${NPM_SDK:-missing} vectors=${NPM_VEC:-missing} crate=${CRATE_OK:-missing}"
+            sleep 10
+          done
+          echo "Timed out waiting for version ${VER} on registries."
+          exit 1
+
+      - name: Clean-install TypeScript packages, audit signatures & run 16 vectors
+        env:
+          VER: ${{ needs.verify.outputs.version }}
+        run: |
+          WORKDIR="$(mktemp -d)"
+          cd "${WORKDIR}"
+          npm init -y >/dev/null
+          npm pkg set type=module
+          npm install --no-audit --no-fund "@coreflow/sdk@${VER}" "@coreflow/test-vectors@${VER}"
+          npm audit signatures
+
+          cat > verify-vectors.mjs <<'EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import { createRequire } from 'node:module';
+          import {
+            ClaimError,
+            claimFromJSON,
+            encodeClaim,
+            fromHex,
+            signClaim,
+            toHex,
+            verifyClaim,
+          } from '@coreflow/sdk';
+
+          const require = createRequire(import.meta.url);
+          const vectorsPath = require.resolve('@coreflow/test-vectors/vectors/claim-v1.json');
+          const data = JSON.parse(fs.readFileSync(vectorsPath, 'utf8'));
+          assert.equal(data.valid.length, 6);
+          assert.equal(data.invalid.length, 10);
+
+          const toClaimJson = (c) => ({
+            issuer: c.issuer_hex,
+            claim_type: c.claim_type_hex,
+            subject: c.subject_hex,
+            payload_hash: c.payload_hash_hex,
+            payload_encoding: c.payload_encoding,
+            replay_mode: c.replay_mode,
+            nonce: c.nonce,
+            claim_id: c.claim_id_hex,
+            issued_at: c.issued_at,
+            expires_at: c.expires_at,
+          });
+
+          for (const v of data.valid) {
+            const ctx = { networkPassphrase: v.context.network_passphrase, contractId: v.context.contract_id };
+            const claim = claimFromJSON(toClaimJson(v.claim));
+            assert.equal(toHex(encodeClaim(claim, ctx)), v.preimage_hex, `preimage mismatch: ${v.name}`);
+            verifyClaim(claim, ctx, fromHex(v.signature_hex), { now: BigInt(v.now) });
+            const issuer = data.issuers.find((i) => i.public_key_hex === v.claim.issuer_hex);
+            if (issuer) {
+              const signed = signClaim(claim, ctx, fromHex(issuer.seed_hex));
+              assert.equal(toHex(signed.signature), v.signature_hex, `signature mismatch: ${v.name}`);
+            }
+          }
+
+          for (const v of data.invalid) {
+            const ctx = { networkPassphrase: v.context.network_passphrase, contractId: v.context.contract_id };
+            const claim = claimFromJSON(toClaimJson(v.claim));
+            let caught = null;
+            try {
+              verifyClaim(claim, ctx, fromHex(v.signature_hex), { now: BigInt(v.now) });
+            } catch (e) {
+              assert.ok(e instanceof ClaimError, `${v.name}: expected ClaimError`);
+              caught = e.code;
+            }
+            assert.equal(caught, v.expected_error, `invalid vector ${v.name}`);
+          }
+          console.log(`TS clean-install passed all ${data.valid.length + data.invalid.length} vectors.`);
+          EOF
+
+          node verify-vectors.mjs
+          echo "VECTORS_FILE=${WORKDIR}/node_modules/@coreflow/test-vectors/vectors/claim-v1.json" >> "$GITHUB_ENV"
+
+      - name: Clean-install Rust crate from crates.io & run 16 vectors
+        env:
+          VER: ${{ needs.verify.outputs.version }}
+        run: |
+          WORKDIR="$(mktemp -d)"
+          cd "${WORKDIR}"
+          cargo init --lib --name clean_install_check
+          cargo add "coreflow-attest@=${VER}" --features testutils
+          cargo add "soroban-sdk@=29.0.1" --features testutils,alloc
+          cargo add --dev serde_json@1 hex@0.4
+          mkdir -p tests
+
+          cat > tests/vectors.rs <<'EOF'
+          use coreflow_attest::{preimage, registry, testutils, verify_claim, AttestError, Claim, ReplayMode};
+          use serde_json::Value;
+          use soroban_sdk::testutils::Ledger;
+          use soroban_sdk::{contract, contractimpl, Address, Bytes, BytesN, Env};
+
+          #[contract]
+          pub struct Host;
+
+          #[contractimpl]
+          impl Host {
+              pub fn register_issuer(env: Env, pk: BytesN<32>) -> Result<(), AttestError> {
+                  registry::register(&env, &pk)
+              }
+              pub fn verify(env: Env, claim: Claim, sig: BytesN<64>) -> Result<(), AttestError> {
+                  verify_claim(&env, &claim, &sig)
+              }
+              pub fn build_preimage(env: Env, claim: Claim) -> Bytes {
+                  preimage(&env, &claim)
+              }
+              pub fn force_nonce(
+                  env: Env,
+                  issuer: BytesN<32>,
+                  claim_type: BytesN<32>,
+                  subject: BytesN<32>,
+                  value: u64,
+              ) {
+                  testutils::set_next_nonce(&env, &issuer, &claim_type, &subject, value);
+              }
+          }
+
+          fn b32(env: &Env, s: &str) -> BytesN<32> {
+              let raw = hex::decode(s).unwrap();
+              BytesN::from_array(env, &<[u8; 32]>::try_from(raw).unwrap())
+          }
+
+          fn b64(env: &Env, s: &str) -> BytesN<64> {
+              let raw = hex::decode(s).unwrap();
+              BytesN::from_array(env, &<[u8; 64]>::try_from(raw).unwrap())
+          }
+
+          fn claim_of(env: &Env, c: &Value) -> Claim {
+              Claim {
+                  issuer: b32(env, c["issuer_hex"].as_str().unwrap()),
+                  claim_type: b32(env, c["claim_type_hex"].as_str().unwrap()),
+                  subject: b32(env, c["subject_hex"].as_str().unwrap()),
+                  payload_hash: b32(env, c["payload_hash_hex"].as_str().unwrap()),
+                  payload_encoding: c["payload_encoding"].as_u64().unwrap() as u32,
+                  replay_mode: match c["replay_mode"].as_u64().unwrap() {
+                      0 => ReplayMode::Sequence,
+                      1 => ReplayMode::UniqueId,
+                      other => panic!("unexpected replay_mode {other}"),
+                  },
+                  nonce: c["nonce"].as_str().unwrap().parse().unwrap(),
+                  claim_id: b32(env, c["claim_id_hex"].as_str().unwrap()),
+                  issued_at: c["issued_at"].as_str().unwrap().parse().unwrap(),
+                  expires_at: c["expires_at"].as_str().unwrap().parse().unwrap(),
+              }
+          }
+
+          fn setup(v: &Value) -> (Env, Address) {
+              let env = Env::default();
+              let net: [u8; 32] = hex::decode(v["context"]["network_id_hex"].as_str().unwrap())
+                  .unwrap()
+                  .try_into()
+                  .unwrap();
+              let now: u64 = v["now"].as_str().unwrap().parse().unwrap();
+              env.ledger().set_network_id(net);
+              env.ledger().set_timestamp(now);
+              let addr = Address::from_str(&env, v["context"]["contract_id"].as_str().unwrap());
+              env.register_at(&addr, Host, ());
+              (env, addr)
+          }
+
+          #[test]
+          fn clean_install_passes_all_16_vectors() {
+              let path = std::env::var("VECTORS_FILE").expect("VECTORS_FILE env set");
+              let data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+              let valid = data["valid"].as_array().unwrap();
+              let invalid = data["invalid"].as_array().unwrap();
+              assert_eq!(valid.len(), 6);
+              assert_eq!(invalid.len(), 10);
+
+              for v in valid {
+                  let (env, addr) = setup(v);
+                  let client = HostClient::new(&env, &addr);
+                  let claim = claim_of(&env, &v["claim"]);
+                  let sig = b64(&env, v["signature_hex"].as_str().unwrap());
+                  client.register_issuer(&claim.issuer);
+
+                  let expected_preimage = hex::decode(v["preimage_hex"].as_str().unwrap()).unwrap();
+                  assert_eq!(client.build_preimage(&claim).to_alloc_vec(), expected_preimage);
+
+                  if claim.replay_mode == ReplayMode::Sequence && claim.nonce == u64::MAX {
+                      client.force_nonce(&claim.issuer, &claim.claim_type, &claim.subject, &claim.nonce);
+                      assert_eq!(client.try_verify(&claim, &sig), Err(Ok(AttestError::NonceOverflow)));
+                  } else {
+                      if claim.replay_mode == ReplayMode::Sequence && claim.nonce > 0 {
+                          client.force_nonce(&claim.issuer, &claim.claim_type, &claim.subject, &claim.nonce);
+                      }
+                      client.verify(&claim, &sig);
+                      let expected_replay = match claim.replay_mode {
+                          ReplayMode::Sequence => AttestError::NonceMismatch,
+                          ReplayMode::UniqueId => AttestError::ClaimAlreadyUsed,
+                      };
+                      assert_eq!(client.try_verify(&claim, &sig), Err(Ok(expected_replay)));
+                  }
+              }
+
+              for v in invalid {
+                  let (env, addr) = setup(v);
+                  let client = HostClient::new(&env, &addr);
+                  let claim = claim_of(&env, &v["claim"]);
+                  let sig = b64(&env, v["signature_hex"].as_str().unwrap());
+                  client.register_issuer(&claim.issuer);
+                  let expected = v["expected_error"].as_str().unwrap();
+                  let res = client.try_verify(&claim, &sig);
+                  match expected {
+                      "InvalidWindow" => assert_eq!(res, Err(Ok(AttestError::InvalidWindow))),
+                      "ClaimExpired" => assert_eq!(res, Err(Ok(AttestError::ClaimExpired))),
+                      "InvalidReplayFields" => assert_eq!(res, Err(Ok(AttestError::InvalidReplayFields))),
+                      "InvalidSignature" => assert!(matches!(res, Err(Err(_))), "expected host trap for {}", v["name"]),
+                      other => panic!("unexpected expected_error {other}"),
+                  }
+              }
+          }
+          EOF
+
+          cargo test
+
+  github-release:
+    name: Generate checksums & publish GitHub Release
+    needs: [verify, publish-npm, publish-crates, clean-install]
+    if: github.event_name == 'push' || inputs.dry_run == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+
+      - name: Download built package archives
+        uses: actions/download-artifact@v4
+        with:
+          name: release-archives
+          path: release-archives
+
+      - name: Generate SHA256SUMS, metadata JSON & release notes
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node scripts/generate-release-manifest.mjs \
+            --artifacts-dir release-archives \
+            --out-dir release-manifest \
+            --tag "${TAG}" \
+            --commit "${GITHUB_SHA}" \
+            --run-url "${RUN_URL}"
+
+      - name: Upload release checksums and metadata artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest-${{ needs.verify.outputs.tag }}
+          path: release-manifest/*
+          if-no-files-found: error
+
+      - name: Create GitHub Release with archives, checksums & provenance links
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          IS_PRERELEASE: ${{ needs.verify.outputs.is_prerelease }}
+        run: |
+          PRERELEASE_FLAG=""
+          if [ "${IS_PRERELEASE}" = "true" ]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+          gh release create "${TAG}" \
+            release-archives/* \
+            release-manifest/SHA256SUMS.txt \
+            release-manifest/release-metadata.json \
+            --title "CoreFlow Kit ${TAG}" \
+            --notes-file release-manifest/RELEASE_NOTES.md \
+            ${PRERELEASE_FLAG}
