@@ -1,16 +1,17 @@
-% CoreFlow Kit — Editorial LaTeX Style for Sprint Closure Packs
+% CoreFlow Kit — Warm Editorial LaTeX Style for Sprint Reports
+% Inspired by modern technical monograph & research report typography
 % Compiled with XeLaTeX (TeX Live 2026+)
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{coreflow-sprint}[2026/12/23 CoreFlow Kit Editorial Sprint Report Style]
+\ProvidesPackage{coreflow-sprint}[2026/12/23 CoreFlow Kit Editorial Report Style]
 
 \RequirePackage{geometry}
 \geometry{
   a4paper,
-  top=20mm,
-  bottom=20mm,
-  left=17mm,
-  right=17mm,
-  headheight=19pt,
+  top=19mm,
+  bottom=19mm,
+  left=20mm,
+  right=20mm,
+  headheight=18pt,
   headsep=7mm,
   footskip=10mm
 }
@@ -25,6 +26,7 @@
 \RequirePackage{fancyhdr}
 \RequirePackage{lastpage}
 \RequirePackage{titlesec}
+\RequirePackage{titletoc}
 \RequirePackage{enumitem}
 \RequirePackage{needspace}
 \RequirePackage{xurl}
@@ -33,184 +35,197 @@
 \RequirePackage[breakable]{tcolorbox}
 \RequirePackage{hyperref}
 
-% --- Color Palette (Restrained Editorial Ink & Slate) ---
-\definecolor{cfInk}{HTML}{0F172A}       % Primary headings & strong rules
-\definecolor{cfNavy}{HTML}{1E3A5F}      % Structural accent & links
-\definecolor{cfSlate}{HTML}{475569}     % Secondary copy & running headers
-\definecolor{cfMuted}{HTML}{64748B}     % Captions & footers
-\definecolor{cfBorder}{HTML}{CBD5E1}    % Soft structural border
-\definecolor{cfRule}{HTML}{E2E8F0}      % Hairline table row dividers
-\definecolor{cfTint}{HTML}{F8FAFC}      % Subtle paper tint / zebra stripe
-\definecolor{cfHeadBg}{HTML}{F1F5F9}    % Table header surface
-\definecolor{cfCodeBg}{HTML}{F1F5F9}    % Inline code chip tint
-\definecolor{cfPass}{HTML}{166534}      % Forest green (PASS / Done)
-\definecolor{cfPassBg}{HTML}{F0FDF4}
-\definecolor{cfWarn}{HTML}{B45309}      % Warm ochre (PENDING / PARTIAL)
-\definecolor{cfWarnBg}{HTML}{FFFBEB}
-\definecolor{cfFail}{HTML}{B91C1C}      % Muted crimson (FAIL / High)
-\definecolor{cfFailBg}{HTML}{FEF2F2}
+% --- Warm Parchment & Charcoal Palette (Restrained Editorial System) ---
+\definecolor{cfPaper}{HTML}{FAF9F5}     % Warm archival cream page canvas
+\definecolor{cfSand}{HTML}{F3F1EA}      % Soft warm sand surface (table heads, code)
+\definecolor{cfInk}{HTML}{141413}       % Warm deep charcoal primary ink
+\definecolor{cfBody}{HTML}{2B2A27}      % Calm reading body ink
+\definecolor{cfStone}{HTML}{5E5B55}     % Secondary copy & captions
+\definecolor{cfMuted}{HTML}{8C8880}     % Quiet running headers & page numbers
+\definecolor{cfRule}{HTML}{E5E2D9}      % Hairline linen dividers
+\definecolor{cfStrongRule}{HTML}{C9C4B8}% Editorial structural rule
+\definecolor{cfAccent}{HTML}{C6613F}    % Terracotta accent (links, section indices)
+\definecolor{cfPass}{HTML}{2D6A4F}      % Muted forest green (PASS / Done)
+\definecolor{cfWarn}{HTML}{A16207}      % Muted ochre (PENDING / Partial)
+\definecolor{cfFail}{HTML}{9B2C2C}      % Muted brick (FAIL / High)
 
-% --- Typography (XeLaTeX fontspec — static OTF/TTF for crisp xdvipdfmx embedding) ---
-\setmainfont{Carlito}[Scale = 1.0, Ligatures = TeX]
-\setsansfont{Carlito}[Scale = 1.0, Ligatures = TeX]
-\setmonofont{Liberation Mono}[Scale = 0.80]
-\newfontfamily\cfdisplay{Montserrat}[Scale = 0.94, Ligatures = TeX]
+\pagecolor{cfPaper}
+\color{cfBody}
 
-\linespread{1.22}
+% --- Editorial Type System (EB Garamond Display + Satoshi Body + Source Code Pro) ---
+\setmainfont{Satoshi}[
+  Scale = 0.92,
+  Ligatures = TeX,
+  UprightFont = * Regular,
+  BoldFont = * Bold,
+  ItalicFont = * Italic,
+  BoldItalicFont = * Bold Italic
+]
+\setsansfont{Satoshi}[
+  Scale = 0.92,
+  Ligatures = TeX,
+  UprightFont = * Regular,
+  BoldFont = * Bold,
+  ItalicFont = * Italic,
+  BoldItalicFont = * Bold Italic
+]
+\newfontfamily\cfmedium{Satoshi Medium}[Scale = 0.92, Ligatures = TeX]
+\newfontfamily\cfserif{EBGaramond-Regular.otf}[
+  Ligatures = TeX,
+  BoldFont = EBGaramond-Medium.otf,
+  ItalicFont = EBGaramond-Italic.otf,
+  BoldItalicFont = EBGaramond-MediumItalic.otf
+]
+\setmonofont{SourceCodePro-Regular.otf}[
+  Scale = 0.80,
+  BoldFont = SourceCodePro-Semibold.otf
+]
+
+\linespread{1.28}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
+\setlength{\parskip}{5.5pt}
 \sloppy
 \emergencystretch=2.5em
 
 % --- Hyperref Configuration ---
 \hypersetup{
   colorlinks=true,
-  linkcolor=cfNavy,
-  urlcolor=cfNavy,
-  citecolor=cfNavy,
+  linkcolor=cfInk,
+  urlcolor=cfAccent,
+  citecolor=cfAccent,
   pdfborder={0 0 0},
   bookmarksnumbered=true,
   bookmarksopen=true
 }
 
-% --- Running Headers & Footers ---
+% --- Quiet, Understated Running Headers & Footers ---
 \newcommand{\cfsprintlabel}{CoreFlow Kit v0.2.0-alpha}
-\newcommand{\cfdoclabel}{Sprint Closure Pack}
+\newcommand{\cfdoclabel}{Sprint Report}
 
 \pagestyle{fancy}
 \fancyhf{}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{cfBorder}\leaders\hrule height \headrulewidth\hfill}}
-\renewcommand{\footrulewidth}{0.4pt}
-\renewcommand{\footrule}{\hbox to\headwidth{\color{cfRule}\leaders\hrule height \footrulewidth\hfill}}
+\renewcommand{\headrulewidth}{0.35pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{cfRule}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
 
-\fancyhead[L]{\fontsize{7.5}{9}\selectfont\color{cfSlate}\cfdisplay\bfseries\MakeUppercase{\cfsprintlabel}}
-\fancyhead[R]{\fontsize{7.5}{9}\selectfont\color{cfMuted}\cfdoclabel}
-\fancyfoot[L]{\fontsize{7.5}{9}\selectfont\color{cfMuted}Apache-2.0 \textperiodcentered{} Unaudited \textperiodcentered{} Stellar Testnet Only \textperiodcentered{} Stellar Philippines Instawards / PUP CCIS SE2}
-\fancyfoot[R]{\fontsize{7.5}{9}\selectfont\color{cfSlate}\textbf{Page \thepage{} of \pageref{LastPage}}}
+\fancyhead[L]{\fontsize{7.8}{10}\selectfont\color{cfMuted}\cfsprintlabel}
+\fancyhead[R]{\fontsize{7.8}{10}\selectfont\color{cfMuted}\cfdoclabel}
+\fancyfoot[R]{\fontsize{7.8}{10}\selectfont\color{cfMuted}\thepage}
 
 \fancypagestyle{plain}{
   \fancyhf{}
   \renewcommand{\headrulewidth}{0pt}
-  \renewcommand{\footrulewidth}{0.4pt}
-  \renewcommand{\footrule}{\hbox to\headwidth{\color{cfRule}\leaders\hrule height \footrulewidth\hfill}}
-  \fancyfoot[L]{\fontsize{7.5}{9}\selectfont\color{cfMuted}CoreFlow Kit v0.2.0-alpha \textperiodcentered{} Approved Instawards SOW \& PUP CCIS SE2 Documentation}
-  \fancyfoot[R]{\fontsize{7.5}{9}\selectfont\color{cfSlate}\textbf{Page \thepage{} of \pageref{LastPage}}}
+  \renewcommand{\footrulewidth}{0pt}
+  \fancyfoot[R]{\fontsize{7.8}{10}\selectfont\color{cfMuted}\thepage}
 }
 
-% --- Section Hierarchy ---
+% --- Editorial Section Hierarchy (Calm Serif Headings, Zero Heavy Underlines) ---
 \titleformat{\section}
-  {\needspace{4\baselineskip}\cfdisplay\fontsize{14}{17}\selectfont\bfseries\color{cfInk}}
-  {\color{cfNavy}\thesection}
-  {0.6em}
+  {\needspace{4\baselineskip}\cfserif\fontsize{18}{22}\selectfont\color{cfInk}}
+  {\color{cfAccent}\thesection}
+  {0.65em}
   {}
-  [\vspace{2pt}{\color{cfNavy}\titlerule[1.1pt]}]
-\titlespacing*{\section}{0pt}{14pt}{7pt}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
 
 \titleformat{\subsection}
-  {\needspace{3\baselineskip}\cfdisplay\fontsize{11}{14}\selectfont\bfseries\color{cfNavy}}
+  {\needspace{3\baselineskip}\cfmedium\fontsize{10.5}{14}\selectfont\color{cfInk}}
   {\thesubsection}
   {0.5em}
   {}
-\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{13pt}{4pt}
 
 \titleformat{\subsubsection}
-  {\needspace{2.5\baselineskip}\cfdisplay\fontsize{9.5}{12}\selectfont\bfseries\color{cfSlate}}
+  {\needspace{2.5\baselineskip}\cfmedium\fontsize{9.2}{12}\selectfont\color{cfStone}}
   {}
   {0pt}
   {}
-\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{9pt}{3pt}
+
+% --- Refined Minimal Table of Contents ---
+\titlecontents{section}[1.8em]
+  {\vspace{3pt}\fontsize{9.5}{13}\selectfont\color{cfInk}}
+  {\contentslabel[\color{cfAccent}\thecontentslabel]{1.8em}}
+  {\hspace*{-1.8em}}
+  {\hspace{0.6em}\color{cfStrongRule}\titlerule*[0.5pc]{.}\hspace{0.6em}\color{cfStone}\contentspage}
 
 % --- Lists ---
-\setlist[itemize]{leftmargin=1.4em, itemsep=2.5pt, topsep=3pt, parsep=1pt}
-\setlist[enumerate]{leftmargin=1.6em, itemsep=2.5pt, topsep=3pt, parsep=1pt}
+\setlist[itemize]{leftmargin=1.35em, itemsep=2.8pt, topsep=3pt, parsep=1pt, label={\color{cfStrongRule}\textbullet}}
+\setlist[enumerate]{leftmargin=1.55em, itemsep=2.8pt, topsep=3pt, parsep=1pt}
 
 % --- Semantic Inline Helpers ---
 \newcommand{\cfcode}[1]{{\ttfamily\color{cfInk}#1}}
-\newcommand{\cfstatuspass}[1]{{\bfseries\color{cfPass}#1}}
-\newcommand{\cfstatuswarn}[1]{{\bfseries\color{cfWarn}#1}}
-\newcommand{\cfstatusfail}[1]{{\bfseries\color{cfFail}#1}}
+\newcommand{\cfstatuspass}[1]{{\cfmedium\color{cfPass}#1}}
+\newcommand{\cfstatuswarn}[1]{{\cfmedium\color{cfWarn}#1}}
+\newcommand{\cfstatusfail}[1]{{\cfmedium\color{cfFail}#1}}
 \newcommand{\cfcheckbox}{\raisebox{0.05em}{$\square$}}
-\newcommand{\cfsigline}{\rule{2.8cm}{0.45pt}}
-\newcommand{\cfdateline}{\rule{2.0cm}{0.45pt}}
+\newcommand{\cfsigline}{\rule{2.7cm}{0.4pt}}
+\newcommand{\cfdateline}{\rule{1.9cm}{0.4pt}}
 
-% --- Callout / Blockquote Box ---
+% --- Editorial Callout (No Box Outline — Single Left Hairline on Warm Sand) ---
 \newtcolorbox{cfcallout}{
   breakable,
-  colback=cfTint,
-  colframe=cfNavy,
-  boxrule=0.4pt,
-  leftrule=2.5pt,
-  arc=1.5pt,
-  left=8pt,
-  right=8pt,
-  top=6pt,
-  bottom=6pt,
-  fontupper=\small\color{cfSlate}
+  colback=cfSand,
+  colframe=cfAccent,
+  boxrule=0pt,
+  leftrule=1.8pt,
+  toprule=0pt,
+  bottomrule=0pt,
+  rightrule=0pt,
+  arc=0pt,
+  left=10pt,
+  right=10pt,
+  top=7pt,
+  bottom=7pt,
+  fontupper=\fontsize{8.8}{12.5}\selectfont\color{cfStone}
 }
 
-% --- Code Listing Box ---
-\newtcolorbox{cfcodebox}[1][Verification Commands]{
+% --- Editorial Code Block (Soft Warm Sand Surface, Hairline Edge, Zero Banner) ---
+\newtcolorbox{cfcodebox}[1][bash]{
   breakable,
-  colback=cfTint,
-  colframe=cfNavy,
+  colback=cfSand,
+  colframe=cfRule,
   boxrule=0.45pt,
-  leftrule=2.2pt,
-  arc=1.5pt,
-  left=8pt,
-  right=8pt,
-  top=6pt,
-  bottom=6pt,
-  title={\fontsize{7.5}{9}\selectfont\cfdisplay\bfseries\color{cfSlate}\MakeUppercase{#1}},
-  coltitle=cfSlate,
-  colbacktitle=cfHeadBg,
-  titlerule=0.4pt,
-  fontupper=\raggedright\ttfamily\fontsize{7.6}{10.5}\selectfont\color{cfInk}
+  arc=2pt,
+  left=10pt,
+  right=10pt,
+  top=8pt,
+  bottom=8pt,
+  fontupper=\raggedright\ttfamily\fontsize{7.5}{11}\selectfont\color{cfInk}
 }
 
-% --- KPI Card Macro (Used in 4-Column Executive Strip) ---
-\newcommand{\cfkpicard}[3]{%
-  \begin{tcolorbox}[
-    colback=cfTint,
-    colframe=cfNavy,
-    boxrule=0.45pt,
-    toprule=2.2pt,
-    arc=1.5pt,
-    left=7pt,
-    right=7pt,
-    top=6pt,
-    bottom=6pt,
-    height=20.5mm,
-    valign=top
-  ]
-    {\fontsize{6.6}{8}\selectfont\cfdisplay\bfseries\color{cfMuted}\MakeUppercase{#1}}\par
+% --- Unboxed Typographic Metric Column (Replaces AI Dashboard KPI Boxes) ---
+\newcommand{\cfmetric}[3]{%
+  \begin{minipage}[t]{\linewidth}
+    {\color{cfStrongRule}\hrule height 0.5pt}\par
+    \vspace{5pt}
+    {\fontsize{7.2}{9}\selectfont\cfmedium\color{cfMuted}#1}\par
     \vspace{3pt}
-    {\fontsize{10.8}{13}\selectfont\cfdisplay\bfseries\color{cfInk}#2}\par
-    \vspace{2.5pt}
-    {\fontsize{7.2}{9}\selectfont\color{cfSlate}#3}
-  \end{tcolorbox}%
+    {\fontsize{16}{19}\selectfont\cfserif\bfseries\color{cfInk}#2}\par
+    \vspace{2pt}
+    {\fontsize{7.6}{10}\selectfont\color{cfStone}#3}
+  \end{minipage}%
 }
 
-% --- Compact Header for Individual Standalone Sprint PDFs ---
+% --- Quiet Editorial Header for Standalone Sprint PDFs ---
 \newcommand{\cfstandaloneheader}[3]{%
   \thispagestyle{plain}%
-  {\fontsize{7.5}{9}\selectfont\cfdisplay\bfseries\color{cfNavy}\MakeUppercase{#1}}\par
-  \vspace{3pt}
-  {\fontsize{18}{22}\selectfont\cfdisplay\bfseries\color{cfInk}#2}\par
-  \vspace{3pt}
-  {\fontsize{9}{12}\selectfont\color{cfSlate}#3}\par
-  \vspace{5pt}
-  {\color{cfNavy}\hrule height 1.4pt}\par
+  {\fontsize{8.2}{10}\selectfont\cfmedium\color{cfAccent}#1}\par
+  \vspace{4pt}
+  {\fontsize{22}{26}\selectfont\cfserif\color{cfInk}#2}\par
+  \vspace{4pt}
+  {\fontsize{8.6}{11.5}\selectfont\color{cfStone}#3}\par
+  \vspace{8pt}
+  {\color{cfRule}\hrule height 0.6pt}\par
   \vspace{10pt}
 }
 
 % --- Tabularray Longtable Caption Styling ---
 \DefTblrTemplate{caption}{default}{}
 \DefTblrTemplate{capcont}{default}{}
-\DefTblrTemplate{contfoot-text}{default}{\fontsize{7.2}{9}\selectfont\itshape\color{cfMuted}Continued on next page}
-\DefTblrTemplate{conthead-text}{default}{\fontsize{7.2}{9}\selectfont\itshape\color{cfMuted}(Continued from previous page)}
+\DefTblrTemplate{contfoot-text}{default}{\fontsize{7.3}{9}\selectfont\itshape\color{cfMuted}Continued on next page}
+\DefTblrTemplate{conthead-text}{default}{\fontsize{7.3}{9}\selectfont\itshape\color{cfMuted}Continued from previous page}
 \SetTblrStyle{contfoot}{r}
 \SetTblrStyle{conthead}{r}
 
-% --- Clean Horizontal Divider ---
-\newcommand{\cfdivider}{\par\vspace{4pt}{\color{cfRule}\hrule height 0.5pt}\vspace{5pt}}
+% --- Quiet Section Divider ---
+\newcommand{\cfdivider}{\par\vspace{6pt}{\color{cfRule}\hrule height 0.45pt}\vspace{6pt}}

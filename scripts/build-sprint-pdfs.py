@@ -403,13 +403,12 @@ def render_table(
 
     lines.append("{")
     lines.append(fontsize_cmd)
-    # Compact rowsep for DoD / Sign-Off tables so the entire Sign-Off sheet fits on 1 printable page
-    is_signoff_or_dod = (
-        len(headers) == 4 and "gate" in headers[0].lower()
-    ) or (
-        len(headers) == 6 and "stakeholder" in headers[0].lower()
+    # Compact rowsep for DoD / Sign-Off / Summary tables to prevent 1-line orphan spills
+    is_compact_tbl = (
+        (len(headers) == 4 and ("gate" in headers[0].lower() or "metric" in headers[0].lower()))
+        or (len(headers) == 6 and "stakeholder" in headers[0].lower())
     )
-    rowsep_val = "2.4pt" if is_signoff_or_dod else "3.5pt"
+    rowsep_val = "2.5pt" if is_compact_tbl else "3.3pt"
     lines.append(r"\begin{longtblr}[")
     lines.append(r"  caption = {},")
     lines.append(r"  entry = none,")
@@ -420,18 +419,17 @@ def render_table(
     lines.append(r"  rowhead = 1,")
     lines.append(r"  measure = vbox,")
     lines.append(f"  rowsep = {rowsep_val},")
-    lines.append(r"  colsep = 4pt,")
-    lines.append(r"  hline{1} = {1.1pt, cfInk},")
-    lines.append(r"  hline{2} = {0.7pt, cfNavy},")
+    lines.append(r"  colsep = 4.5pt,")
+    lines.append(r"  hline{1} = {0.8pt, cfInk},")
+    lines.append(r"  hline{2} = {0.45pt, cfStrongRule},")
     lines.append(r"  hline{3-Y} = {0.25pt, cfRule},")
-    lines.append(r"  hline{Z} = {1.1pt, cfInk},")
-    lines.append(r"  row{even} = {bg=cfTint},")
-    lines.append(r"  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},")
+    lines.append(r"  hline{Z} = {0.8pt, cfInk},")
+    lines.append(r"  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},")
     lines.append(r"  cells = {valign=t},")
-    # Highlight TOTAL row cleanly if last row starts with **TOTAL**
+    # Subtle warm tint for TOTAL row if last row starts with TOTAL
     if rows and "TOTAL" in rows[-1][0].upper():
-        lines.append(r"  hline{Y} = {0.7pt, cfNavy},")
-        lines.append(r"  row{Z} = {bg=cfHeadBg, fg=cfInk},")
+        lines.append(r"  hline{Y} = {0.5pt, cfStrongRule},")
+        lines.append(r"  row{Z} = {bg=cfSand, fg=cfInk},")
     lines.append(r"}")
 
     # Header row
@@ -726,11 +724,13 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
 
     doc_map = {key: path.read_text(encoding="utf-8") for key, path in ordered_docs}
 
-    # Release notes subtitle
+    # Release notes subtitle (clean parenthetical summary without redundant "Sprint N Release Notes")
     rn = doc_map.get("release-notes", "")
     m_h1 = re.search(r"^#\s+(.+)$", rn, re.MULTILINE)
     if m_h1:
-        kpis["subtitle"] = m_h1.group(1).replace("CoreFlow Kit — ", "").strip()
+        raw_sub = m_h1.group(1).replace("CoreFlow Kit — ", "").strip()
+        m_paren = re.search(r"\((.+)\)\s*$", raw_sub)
+        kpis["subtitle"] = m_paren.group(1).strip() if m_paren else raw_sub
 
     # Velocity from user-story-report.md TOTAL row
     us = doc_map.get("user-story-report", "")
@@ -740,9 +740,9 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
         nums = re.findall(r"\d+", m_sp.group(1))
         if len(nums) == 2 and int(nums[1]) > 0:
             pct = int(nums[0]) / int(nums[1]) * 100
-            kpis["velocity_sub"] = f"{pct:.0f}% velocity attainment"
+            kpis["velocity_sub"] = f"{pct:.0f}% attainment"
 
-    # Official SE2 Pass Rate from test-case-report.md
+    # Official Pass Rate from test-case-report.md
     tc = doc_map.get("test-case-report", "")
     m_pr = re.search(
         r"Official SE2 Pass Rate.*?\|\s*\*\*([0-9.]+%)\s*\(`([^`]+)`\)\*\*",
@@ -751,7 +751,11 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
     if m_pr:
         kpis["pass_rate_val"] = m_pr.group(1)
         expr = re.sub(r"\s+", "", m_pr.group(2).replace("× 100", "").replace("×100", ""))
-        kpis["pass_rate_sub"] = f"{expr} executed (Gate ≥95%)"
+        parts_ratio = expr.split("/")
+        if len(parts_ratio) == 2:
+            kpis["pass_rate_sub"] = f"{parts_ratio[0]} of {parts_ratio[1]} executed"
+        else:
+            kpis["pass_rate_sub"] = f"{expr} executed"
 
     # Hours & Variance from planned-vs-actual.md TOTAL row
     pva = doc_map.get("planned-vs-actual", "")
@@ -760,19 +764,19 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
         pva,
     )
     if m_pva:
-        kpis["hours_val"] = f"{m_pva.group(2)} / {m_pva.group(1)}h"
+        kpis["hours_val"] = f"{m_pva.group(2)} h"
         var_pct = re.search(r"\(([^)]+)\)", m_pva.group(3))
         var_str = var_pct.group(1) if var_pct else m_pva.group(3).strip()
-        kpis["hours_sub"] = f"{var_str} var · 30 Dev / 10 QA"
+        kpis["hours_sub"] = f"of {m_pva.group(1)} h planned ({var_str} var.)"
 
     # CI / Release status from sprint-sign-off.md
     so = doc_map.get("sprint-sign-off", "")
     if "PENDING 72h COOLDOWN" in so:
-        kpis["status_val"] = "PR #17 + crates.io"
-        kpis["status_sub"] = "0.1.1 live · npm post-cooldown"
+        kpis["status_val"] = "crates.io Live"
+        kpis["status_sub"] = "PR #17 merged · npm queued"
     elif "19/19" in so or "PR #18" in so:
         kpis["status_val"] = "PR #18 Merged"
-        kpis["status_sub"] = "19/19 GitHub Actions PASS"
+        kpis["status_sub"] = "19 of 19 CI checks passed"
 
     return kpis
 
@@ -808,57 +812,56 @@ def build_bound_tex(sprint_dir: Path, docs: list[tuple[str, str, Path]]) -> str:
     tex_parts: list[str] = [
         r"\documentclass[10pt,a4paper]{article}",
         r"\usepackage{coreflow-sprint}",
-        rf"\renewcommand{{\cfsprintlabel}}{{CoreFlow Kit v0.2.0-alpha \textperiodcentered{{}} Sprint {snum}}}",
-        rf"\renewcommand{{\cfdoclabel}}{{Sprint {snum} Closure Pack}}",
-        rf"\hypersetup{{pdftitle={{CoreFlow Kit - Sprint {snum} Closure Pack}}, pdfauthor={{Arjay Rosel}}}}",
+        rf"\renewcommand{{\cfsprintlabel}}{{CoreFlow Kit v0.2.0-alpha}}",
+        rf"\renewcommand{{\cfdoclabel}}{{Sprint {snum} Report}}",
+        rf"\hypersetup{{pdftitle={{CoreFlow Kit - Sprint {snum} Report}}, pdfauthor={{Arjay Rosel}}}}",
         r"\begin{document}",
         r"\thispagestyle{plain}",
         "",
-        r"% === EDITORIAL COVER HEADER ===",
-        r"\vspace*{2mm}",
-        rf"{{\fontsize{{8}}{{10}}\selectfont\cfdisplay\bfseries\color{{cfNavy}}COREFLOW KIT v0.2.0-alpha \textperiodcentered{{}} STELLAR PHILIPPINES INSTAWARDS SOW \textperiodcentered{{}} PUP CCIS SE2}}\par",
-        r"\vspace{5pt}",
-        rf"{{\fontsize{{25}}{{30}}\selectfont\cfdisplay\bfseries\color{{cfInk}}Sprint {snum} Closure Pack}}\par",
-        r"\vspace{4pt}",
-        rf"{{\fontsize{{11}}{{15}}\selectfont\color{{cfSlate}}{format_inline(kpis['subtitle'])}}}\par",
-        r"\vspace{7pt}",
-        r"{\color{cfNavy}\hrule height 1.8pt}\par",
-        r"\vspace{10pt}",
+        r"% === EDITORIAL TITLE PAGE ===",
+        r"\vspace*{14mm}",
+        rf"{{\fontsize{{9}}{{11}}\selectfont\cfmedium\color{{cfAccent}}CoreFlow Kit \textperiodcentered{{}} v0.2.0-alpha}}\par",
+        r"\vspace{8pt}",
+        rf"{{\fontsize{{32}}{{36}}\selectfont\cfserif\color{{cfInk}}Sprint {snum} Report}}\par",
+        r"\vspace{6pt}",
+        rf"{{\fontsize{{12}}{{17}}\selectfont\color{{cfStone}}{format_inline(kpis['subtitle'])}}}\par",
+        r"\vspace{14pt}",
+        r"{\fontsize{8.8}{12}\selectfont\color{cfMuted}Arjay Rosel \textperiodcentered{} December 2026 \textperiodcentered{} \href{https://github.com/r-json/CoreFlow}{github.com/r-json/CoreFlow} \textperiodcentered{} \cfcode{kit/v0.2.0-alpha}}\par",
+        r"\vspace{20pt}",
         "",
-        r"% === 4-TILE EXECUTIVE KPI STRIP ===",
-        r"\noindent\begin{tblr}{colspec={X[1] X[1] X[1] X[1]}, colsep=3.5pt, rowsep=0pt}",
-        rf"  \cfkpicard{{Sprint Velocity}}{{{escape_latex_text(kpis['velocity_val'])}}}{{{escape_latex_text(kpis['velocity_sub'])}}} &",
-        rf"  \cfkpicard{{SE2 Pass Rate}}{{{escape_latex_text(kpis['pass_rate_val'])}}}{{{escape_latex_text(kpis['pass_rate_sub'])}}} &",
-        rf"  \cfkpicard{{Effort Allocation}}{{{escape_latex_text(kpis['hours_val'])}}}{{{escape_latex_text(kpis['hours_sub'])}}} &",
-        rf"  \cfkpicard{{Delivery Status}}{{{escape_latex_text(kpis['status_val'])}}}{{{escape_latex_text(kpis['status_sub'])}}} \\",
+        r"% === UNBOXED EDITORIAL METRIC STRIP ===",
+        r"\noindent\begin{tblr}{colspec={X[1] X[1] X[1] X[1]}, colsep=8pt, leftsep=0pt, rightsep=0pt, rowsep=0pt}",
+        rf"  \cfmetric{{Velocity}}{{{escape_latex_text(kpis['velocity_val'])}}}{{{escape_latex_text(kpis['velocity_sub'])}}} &",
+        rf"  \cfmetric{{Test Pass Rate}}{{{escape_latex_text(kpis['pass_rate_val'])}}}{{{escape_latex_text(kpis['pass_rate_sub'])}}} &",
+        rf"  \cfmetric{{Effort}}{{{escape_latex_text(kpis['hours_val'])}}}{{{escape_latex_text(kpis['hours_sub'])}}} &",
+        rf"  \cfmetric{{Status}}{{{escape_latex_text(kpis['status_val'])}}}{{{escape_latex_text(kpis['status_sub'])}}} \\",
         r"\end{tblr}",
-        r"\vspace{10pt}",
+        r"\vspace{22pt}",
         "",
-        r"% === DOCUMENT CONTROL & GOVERNANCE SUMMARY ===",
-        r"{\fontsize{8.3}{11}\selectfont",
+        r"% === MINIMAL METADATA BLOCK ===",
+        r"{\fontsize{8.4}{12}\selectfont",
         r"\begin{tblr}{",
-        r"  colspec = {Q[l,wd=3.8cm] X[1,l]},",
+        r"  colspec = {Q[l,wd=3.2cm] X[1,l]},",
         r"  width = \linewidth,",
-        r"  rowsep = 3.5pt,",
-        r"  colsep = 6pt,",
-        r"  hline{1} = {1.0pt, cfInk},",
+        r"  rowsep = 4pt,",
+        r"  colsep = 4pt,",
+        r"  leftsep = 0pt,",
+        r"  hline{1} = {0.6pt, cfStrongRule},",
         r"  hline{2-Y} = {0.25pt, cfRule},",
-        r"  hline{Z} = {1.0pt, cfInk},",
-        r"  column{1} = {bg=cfTint, fg=cfSlate, font=\bfseries},",
+        r"  hline{Z} = {0.6pt, cfStrongRule},",
+        r"  column{1} = {fg=cfMuted, font=\cfmedium},",
         r"}",
-        r"  Program & CoreFlow Kit \cfcode{v0.2.0-alpha} (4-Week / 160h Approved Instawards SOW) \\",
-        r"  Repository \& Branch & \href{https://github.com/r-json/CoreFlow}{\cfcode{github.com/r-json/CoreFlow}} \textperiodcentered{} Branch \cfcode{kit/v0.2.0-alpha} \\",
-        r"  Author / Lead Dev & Arjay Rosel (\cfcode{@r-json}) \\",
-        r"  Reviewers & Chris Piamonte (PUP CCIS SE2) \textperiodcentered{} Nelson Tung Lumbres (Stellar Philippines) \\",
-        r"  Scope Discipline & Apache-2.0 \textperiodcentered{} Unaudited \textperiodcentered{} Stellar Testnet Only \textperiodcentered{} Zero Payroll App Modifications \\",
-        r"  Source of Truth & Generated via XeLaTeX directly from \cfcode{docs/" + escape_latex_code(sprint_dir.name) + r"/*.md} \\",
+        r"  Scope & CoreFlow Kit \cfcode{v0.2.0-alpha} (Stellar Testnet; reference payroll app out of scope) \\",
+        r"  Maintainer & Arjay Rosel (\cfcode{@r-json}) \\",
+        r"  Reviewers & Chris Piamonte \textperiodcentered{} Nelson Tung Lumbres \\",
+        r"  Source & \cfcode{docs/" + escape_latex_code(sprint_dir.name) + r"/*.md} (typeset via XeLaTeX) \\",
         r"\end{tblr}",
         r"}",
-        r"\vspace{12pt}",
+        r"\vspace{22pt}",
         "",
         r"% === CONTENTS ===",
-        r"{\cfdisplay\fontsize{10.5}{13}\selectfont\bfseries\color{cfNavy}CONTENTS}\par",
-        r"\vspace{3pt}{\color{cfBorder}\hrule height 0.6pt}\par\vspace{2pt}",
+        r"{\cfserif\fontsize{14}{17}\selectfont\color{cfInk}Contents}\par",
+        r"\vspace{4pt}{\color{cfRule}\hrule height 0.5pt}\par\vspace{4pt}",
         r"\makeatletter\@starttoc{toc}\makeatother",
         r"\newpage",
     ]
@@ -911,7 +914,7 @@ def build_standalone_tex(sprint_dir: Path, key: str, section_title: str, md_path
     display_title = h1_title or f"CoreFlow Kit — Sprint {snum} {section_title}"
 
     geom_override = (
-        r"\geometry{a4paper,landscape,top=15mm,bottom=15mm,left=14mm,right=14mm,headheight=19pt,headsep=6mm,footskip=8mm}"
+        r"\geometry{a4paper,landscape,top=13mm,bottom=13mm,left=14mm,right=14mm,headheight=18pt,headsep=5mm,footskip=8mm}"
         "\n"
         r"\fancyhfoffset{0pt}"
         if is_landscape
@@ -922,11 +925,11 @@ def build_standalone_tex(sprint_dir: Path, key: str, section_title: str, md_path
         r"\documentclass[10pt,a4paper]{article}",
         r"\usepackage{coreflow-sprint}",
         geom_override,
-        rf"\renewcommand{{\cfsprintlabel}}{{CoreFlow Kit v0.2.0-alpha \textperiodcentered{{}} Sprint {snum}}}",
-        rf"\renewcommand{{\cfdoclabel}}{{{escape_latex_text(section_title)}}}",
+        rf"\renewcommand{{\cfsprintlabel}}{{CoreFlow Kit v0.2.0-alpha}}",
+        rf"\renewcommand{{\cfdoclabel}}{{Sprint {snum} \textperiodcentered{{}} {escape_latex_text(section_title)}}}",
         rf"\hypersetup{{pdftitle={{CoreFlow Kit - Sprint {snum} {section_title}}}, pdfauthor={{Arjay Rosel}}}}",
         r"\begin{document}",
-        rf"\cfstandaloneheader{{CoreFlow Kit v0.2.0-alpha \textperiodcentered{{}} Sprint {snum} Closure Pack}}{{{format_inline(display_title)}}}{{Stellar Philippines Instawards SOW \textperiodcentered{{}} PUP CCIS SE2 \textperiodcentered{{}} Source: \cfcode{{docs/{escape_latex_code(sprint_dir.name)}/{escape_latex_code(md_path.name)}}}}}",
+        rf"\cfstandaloneheader{{CoreFlow Kit v0.2.0-alpha \textperiodcentered{{}} Sprint {snum}}}{{{format_inline(display_title)}}}{{Branch \cfcode{{kit/v0.2.0-alpha}} \textperiodcentered{{}} \cfcode{{docs/{escape_latex_code(sprint_dir.name)}/{escape_latex_code(md_path.name)}}}}}",
         body_tex,
         r"\end{document}",
     ]

@@ -1,56 +1,55 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage{coreflow-sprint}
-\renewcommand{\cfsprintlabel}{CoreFlow Kit v0.2.0-alpha \textperiodcentered{} Sprint 1}
-\renewcommand{\cfdoclabel}{Sprint 1 Closure Pack}
-\hypersetup{pdftitle={CoreFlow Kit - Sprint 1 Closure Pack}, pdfauthor={Arjay Rosel}}
+\renewcommand{\cfsprintlabel}{CoreFlow Kit v0.2.0-alpha}
+\renewcommand{\cfdoclabel}{Sprint 1 Report}
+\hypersetup{pdftitle={CoreFlow Kit - Sprint 1 Report}, pdfauthor={Arjay Rosel}}
 \begin{document}
 \thispagestyle{plain}
 
-% === EDITORIAL COVER HEADER ===
-\vspace*{2mm}
-{\fontsize{8}{10}\selectfont\cfdisplay\bfseries\color{cfNavy}COREFLOW KIT v0.2.0-alpha \textperiodcentered{} STELLAR PHILIPPINES INSTAWARDS SOW \textperiodcentered{} PUP CCIS SE2}\par
-\vspace{5pt}
-{\fontsize{25}{30}\selectfont\cfdisplay\bfseries\color{cfInk}Sprint 1 Closure Pack}\par
-\vspace{4pt}
-{\fontsize{11}{15}\selectfont\color{cfSlate}Sprint 1 Release Notes (\cfcode{v0.\allowbreak{}1.\allowbreak{}1} Pipeline Proof + CLI Core)}\par
-\vspace{7pt}
-{\color{cfNavy}\hrule height 1.8pt}\par
-\vspace{10pt}
+% === EDITORIAL TITLE PAGE ===
+\vspace*{14mm}
+{\fontsize{9}{11}\selectfont\cfmedium\color{cfAccent}CoreFlow Kit \textperiodcentered{} v0.2.0-alpha}\par
+\vspace{8pt}
+{\fontsize{32}{36}\selectfont\cfserif\color{cfInk}Sprint 1 Report}\par
+\vspace{6pt}
+{\fontsize{12}{17}\selectfont\color{cfStone}\cfcode{v0.\allowbreak{}1.\allowbreak{}1} Pipeline Proof + CLI Core}\par
+\vspace{14pt}
+{\fontsize{8.8}{12}\selectfont\color{cfMuted}Arjay Rosel \textperiodcentered{} December 2026 \textperiodcentered{} \href{https://github.com/r-json/CoreFlow}{github.com/r-json/CoreFlow} \textperiodcentered{} \cfcode{kit/v0.2.0-alpha}}\par
+\vspace{20pt}
 
-% === 4-TILE EXECUTIVE KPI STRIP ===
-\noindent\begin{tblr}{colspec={X[1] X[1] X[1] X[1]}, colsep=3.5pt, rowsep=0pt}
-  \cfkpicard{Sprint Velocity}{17 / 20 SP}{85\% velocity attainment} &
-  \cfkpicard{SE2 Pass Rate}{100.00\%}{13/13 executed (Gate $\ge$95\%)} &
-  \cfkpicard{Effort Allocation}{40.0 / 40.0h}{0.00\% var \textperiodcentered{} 30 Dev / 10 QA} &
-  \cfkpicard{Delivery Status}{PR \#17 + crates.io}{0.1.1 live \textperiodcentered{} npm post-cooldown} \\
+% === UNBOXED EDITORIAL METRIC STRIP ===
+\noindent\begin{tblr}{colspec={X[1] X[1] X[1] X[1]}, colsep=8pt, leftsep=0pt, rightsep=0pt, rowsep=0pt}
+  \cfmetric{Velocity}{17 / 20 SP}{85\% attainment} &
+  \cfmetric{Test Pass Rate}{100.00\%}{13 of 13 executed} &
+  \cfmetric{Effort}{40.0 h}{of 40.0 h planned (0.00\% var.)} &
+  \cfmetric{Status}{crates.io Live}{PR \#17 merged \textperiodcentered{} npm queued} \\
 \end{tblr}
-\vspace{10pt}
+\vspace{22pt}
 
-% === DOCUMENT CONTROL & GOVERNANCE SUMMARY ===
-{\fontsize{8.3}{11}\selectfont
+% === MINIMAL METADATA BLOCK ===
+{\fontsize{8.4}{12}\selectfont
 \begin{tblr}{
-  colspec = {Q[l,wd=3.8cm] X[1,l]},
+  colspec = {Q[l,wd=3.2cm] X[1,l]},
   width = \linewidth,
-  rowsep = 3.5pt,
-  colsep = 6pt,
-  hline{1} = {1.0pt, cfInk},
+  rowsep = 4pt,
+  colsep = 4pt,
+  leftsep = 0pt,
+  hline{1} = {0.6pt, cfStrongRule},
   hline{2-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.0pt, cfInk},
-  column{1} = {bg=cfTint, fg=cfSlate, font=\bfseries},
+  hline{Z} = {0.6pt, cfStrongRule},
+  column{1} = {fg=cfMuted, font=\cfmedium},
 }
-  Program & CoreFlow Kit \cfcode{v0.2.0-alpha} (4-Week / 160h Approved Instawards SOW) \\
-  Repository \& Branch & \href{https://github.com/r-json/CoreFlow}{\cfcode{github.com/r-json/CoreFlow}} \textperiodcentered{} Branch \cfcode{kit/v0.2.0-alpha} \\
-  Author / Lead Dev & Arjay Rosel (\cfcode{@r-json}) \\
-  Reviewers & Chris Piamonte (PUP CCIS SE2) \textperiodcentered{} Nelson Tung Lumbres (Stellar Philippines) \\
-  Scope Discipline & Apache-2.0 \textperiodcentered{} Unaudited \textperiodcentered{} Stellar Testnet Only \textperiodcentered{} Zero Payroll App Modifications \\
-  Source of Truth & Generated via XeLaTeX directly from \cfcode{docs/sprint-\allowbreak{}1/*.md} \\
+  Scope & CoreFlow Kit \cfcode{v0.2.0-alpha} (Stellar Testnet; reference payroll app out of scope) \\
+  Maintainer & Arjay Rosel (\cfcode{@r-json}) \\
+  Reviewers & Chris Piamonte \textperiodcentered{} Nelson Tung Lumbres \\
+  Source & \cfcode{docs/sprint-\allowbreak{}1/*.md} (typeset via XeLaTeX) \\
 \end{tblr}
 }
-\vspace{12pt}
+\vspace{22pt}
 
 % === CONTENTS ===
-{\cfdisplay\fontsize{10.5}{13}\selectfont\bfseries\color{cfNavy}CONTENTS}\par
-\vspace{3pt}{\color{cfBorder}\hrule height 0.6pt}\par\vspace{2pt}
+{\cfserif\fontsize{14}{17}\selectfont\color{cfInk}Contents}\par
+\vspace{4pt}{\color{cfRule}\hrule height 0.5pt}\par\vspace{4pt}
 \makeatletter\@starttoc{toc}\makeatother
 \newpage
 \hypertarget{doc:release-notes}{}
@@ -143,17 +142,16 @@ node --test scripts/\allowbreak{}tests/\allowbreak{}verify-\allowbreak{}release-
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 3.5pt,
-  colsep = 4pt,
-  hline{1} = {1.1pt, cfInk},
-  hline{2} = {0.7pt, cfNavy},
+  rowsep = 3.3pt,
+  colsep = 4.5pt,
+  hline{1} = {0.8pt, cfInk},
+  hline{2} = {0.45pt, cfStrongRule},
   hline{3-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.1pt, cfInk},
-  row{even} = {bg=cfTint},
-  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  hline{Z} = {0.8pt, cfInk},
+  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
-  hline{Y} = {0.7pt, cfNavy},
-  row{Z} = {bg=cfHeadBg, fg=cfInk},
+  hline{Y} = {0.5pt, cfStrongRule},
+  row{Z} = {bg=cfSand, fg=cfInk},
 }
   Story ID & Story Title & Priority & Planned SP & Linked FR / NFR & Acceptance Criteria Summary & PR / Commit Ref & Execution Status & Completed SP \\
   \textbf{US-01} & Tag-Triggered \cfcode{release.\allowbreak{}yml} (npm OIDC + crates.io Auth) \& Packaging Hygiene & Must & 5 & FR-01, NFR-04, NFR-10 & \cfcode{publishConfig.\allowbreak{}access =\allowbreak{} "public"} set on npm packages; \cfcode{cargo publish --dry-\allowbreak{}run --locked} passes; \cfcode{.github/\allowbreak{}workflows/\allowbreak{}release.\allowbreak{}yml} merged in PR \#17 (\cfcode{15/\allowbreak{}15} script tests, \cfcode{release.\allowbreak{}yml} dry run \cfcode{51144526663} passed 100\%, \cfcode{docs/\allowbreak{}kit/\allowbreak{}releasing.\allowbreak{}md} added). & \href{https://github.com/r-json/CoreFlow/pull/17}{PR \#17} (\cfcode{696651c}, \cfcode{d46b982}, \cfcode{88b68e2}) & \cfstatuspass{\textbf{Done}} & 5 / 5 \\
@@ -192,17 +190,16 @@ Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 3.5pt,
-  colsep = 4pt,
-  hline{1} = {1.1pt, cfInk},
-  hline{2} = {0.7pt, cfNavy},
+  rowsep = 2.5pt,
+  colsep = 4.5pt,
+  hline{1} = {0.8pt, cfInk},
+  hline{2} = {0.45pt, cfStrongRule},
   hline{3-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.1pt, cfInk},
-  row{even} = {bg=cfTint},
-  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  hline{Z} = {0.8pt, cfInk},
+  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
-  hline{Y} = {0.7pt, cfNavy},
-  row{Z} = {bg=cfHeadBg, fg=cfInk},
+  hline{Y} = {0.5pt, cfStrongRule},
+  row{Z} = {bg=cfSand, fg=cfInk},
 }
   Metric & Planned Baseline & Actual Sprint 1 Execution (PR \#17 Merged \textperiodcentered{} \cfcode{v0.\allowbreak{}1.\allowbreak{}1} crates.io Live \textperiodcentered{} PR \#18 CI Green) & Notes \\
   Total Designed Test Cases & 15 (5 Release/Matrix, 8 CLI Unit/Integration, 2 Regression/Scope) & \textbf{15} & All 15 cases authored and mapped \\
@@ -239,14 +236,13 @@ Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 3.5pt,
-  colsep = 4pt,
-  hline{1} = {1.1pt, cfInk},
-  hline{2} = {0.7pt, cfNavy},
+  rowsep = 3.3pt,
+  colsep = 4.5pt,
+  hline{1} = {0.8pt, cfInk},
+  hline{2} = {0.45pt, cfStrongRule},
   hline{3-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.1pt, cfInk},
-  row{even} = {bg=cfTint},
-  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  hline{Z} = {0.8pt, cfInk},
+  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
 }
   Test Case ID & Level / Tool & Test Scenario (Traces To) & Preconditions & Test Data & Execution Steps & Expected Result & Actual Result & Status \\
@@ -284,14 +280,13 @@ Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 3.5pt,
-  colsep = 4pt,
-  hline{1} = {1.1pt, cfInk},
-  hline{2} = {0.7pt, cfNavy},
+  rowsep = 3.3pt,
+  colsep = 4.5pt,
+  hline{1} = {0.8pt, cfInk},
+  hline{2} = {0.45pt, cfStrongRule},
   hline{3-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.1pt, cfInk},
-  row{even} = {bg=cfTint},
-  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  hline{Z} = {0.8pt, cfInk},
+  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
 }
   Defect ID & Linked TC & Severity & Summary \& Root Cause & Fix Commit / PR & Status \\
@@ -333,17 +328,16 @@ Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 3.5pt,
-  colsep = 4pt,
-  hline{1} = {1.1pt, cfInk},
-  hline{2} = {0.7pt, cfNavy},
+  rowsep = 3.3pt,
+  colsep = 4.5pt,
+  hline{1} = {0.8pt, cfInk},
+  hline{2} = {0.45pt, cfStrongRule},
   hline{3-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.1pt, cfInk},
-  row{even} = {bg=cfTint},
-  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  hline{Z} = {0.8pt, cfInk},
+  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
-  hline{Y} = {0.7pt, cfNavy},
-  row{Z} = {bg=cfHeadBg, fg=cfInk},
+  hline{Y} = {0.5pt, cfStrongRule},
+  row{Z} = {bg=cfSand, fg=cfInk},
 }
   WBS / Story & Task Description & Planned Effort (Dev / QA) & Actual Effort (hrs) & Variance (hrs / \%) & Planned Completion & Actual Completion & Variance Notes / Root Cause \\
   \textbf{US-01 (1.1)} & Packaging hygiene (\cfcode{publishConfig}, \cfcode{Cargo.\allowbreak{}toml} excludes), \cfcode{scripts/\allowbreak{}verify-\allowbreak{}release-\allowbreak{}versions.\allowbreak{}mjs} + \cfcode{generate-\allowbreak{}release-\allowbreak{}manifest.\allowbreak{}mjs}, \cfcode{docs/\allowbreak{}kit/\allowbreak{}releasing.\allowbreak{}md}, \cfcode{.github/\allowbreak{}workflows/\allowbreak{}release.\allowbreak{}yml} (npm OIDC + \cfcode{crates-\allowbreak{}io-\allowbreak{}auth-\allowbreak{}action}) & 10.0h (7 dev / 3 QA) & 10.5h (7.5 dev / 3.0 QA) & +0.5h (+5.00\%) & Week 1, Day 3 & Done (\href{https://github.com/r-json/CoreFlow/pull/17}{PR \#17} merged; dry run \href{https://github.com/r-json/CoreFlow/actions/runs/51144526663}{\cfcode{51144526663}} PASS) & Caught \cfcode{tests/\allowbreak{}vectors.\allowbreak{}rs} \cfcode{.crate} bundling, \cfcode{\textbackslash{}Z} regex, root jsdom Vitest glob (\cfcode{d46b982}), and \cfcode{actions/\allowbreak{}setup-\allowbreak{}node@\allowbreak{}v4} placeholder token (\cfcode{88b68e2}); added \cfcode{docs/\allowbreak{}kit/\allowbreak{}releasing.\allowbreak{}md} one-time \cfcode{0.\allowbreak{}1.\allowbreak{}0-\allowbreak{}alpha} bootstrap checklist (+0.5h for live CI/OIDC fixes). \\
@@ -378,14 +372,13 @@ Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 2.4pt,
-  colsep = 4pt,
-  hline{1} = {1.1pt, cfInk},
-  hline{2} = {0.7pt, cfNavy},
+  rowsep = 2.5pt,
+  colsep = 4.5pt,
+  hline{1} = {0.8pt, cfInk},
+  hline{2} = {0.45pt, cfStrongRule},
   hline{3-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.1pt, cfInk},
-  row{even} = {bg=cfTint},
-  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  hline{Z} = {0.8pt, cfInk},
+  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
 }
   Gate \# & Definition of Done Criterion & Verification Evidence Required & Status (PASS / FAIL / PENDING) \\
@@ -415,14 +408,13 @@ Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 2.4pt,
-  colsep = 4pt,
-  hline{1} = {1.1pt, cfInk},
-  hline{2} = {0.7pt, cfNavy},
+  rowsep = 2.5pt,
+  colsep = 4.5pt,
+  hline{1} = {0.8pt, cfInk},
+  hline{2} = {0.45pt, cfStrongRule},
   hline{3-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.1pt, cfInk},
-  row{even} = {bg=cfTint},
-  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  hline{Z} = {0.8pt, cfInk},
+  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
 }
   Stakeholder Role & Name & Organization / Context & Approval Decision & Signature / Handle & Date \\
@@ -455,14 +447,13 @@ Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 3.5pt,
-  colsep = 4pt,
-  hline{1} = {1.1pt, cfInk},
-  hline{2} = {0.7pt, cfNavy},
+  rowsep = 3.3pt,
+  colsep = 4.5pt,
+  hline{1} = {0.8pt, cfInk},
+  hline{2} = {0.45pt, cfStrongRule},
   hline{3-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.1pt, cfInk},
-  row{even} = {bg=cfTint},
-  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  hline{Z} = {0.8pt, cfInk},
+  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
 }
   Retrospective Dimension & Sprint 1 Actual Execution Findings \\
@@ -487,14 +478,13 @@ Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 3.5pt,
-  colsep = 4pt,
-  hline{1} = {1.1pt, cfInk},
-  hline{2} = {0.7pt, cfNavy},
+  rowsep = 3.3pt,
+  colsep = 4.5pt,
+  hline{1} = {0.8pt, cfInk},
+  hline{2} = {0.45pt, cfStrongRule},
   hline{3-Y} = {0.25pt, cfRule},
-  hline{Z} = {1.1pt, cfInk},
-  row{even} = {bg=cfTint},
-  row{1} = {bg=cfHeadBg, fg=cfInk, font=\bfseries},
+  hline{Z} = {0.8pt, cfInk},
+  row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
 }
   Action ID & Specific Process or Engineering Improvement & Owner & Success Metric & Status / Target \\
