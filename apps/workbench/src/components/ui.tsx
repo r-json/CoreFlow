@@ -1,19 +1,22 @@
+import { AlertTriangle, Check, CheckCircle2, Copy, Download, Info, MinusCircle, XCircle } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Icon } from './Icon';
 
-/** Copy text to the clipboard and say so in a live region. */
+/** Copy text to the clipboard and announce the state in a live region. */
 export function CopyButton({
   text,
   label = 'Copy',
-  className = 'btn btn-sm',
+  dark = false,
+  className,
 }: {
   text: string;
   label?: string;
+  dark?: boolean;
   className?: string;
 }) {
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
@@ -24,14 +27,21 @@ export function CopyButton({
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState('idle'), 1800);
   }
+
+  const baseClass =
+    className ??
+    (dark
+      ? 'inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-white/5 px-2.5 py-1 text-xs font-medium text-neutral-200 transition hover:bg-white/10 hover:text-white cursor-pointer'
+      : 'inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text)] transition hover:bg-[var(--surface-2)] cursor-pointer');
+
   return (
     <button
       type="button"
-      className={className}
+      className={baseClass}
       onClick={copy}
       aria-label={`${label}${state === 'copied' ? ' (copied)' : ''}`}
     >
-      <Icon name={state === 'copied' ? 'check' : 'copy'} />
+      {state === 'copied' ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
       <span aria-live="polite">{state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy blocked' : label}</span>
     </button>
   );
@@ -42,10 +52,12 @@ export function DownloadButton({
   text,
   filename,
   label = 'Download',
+  dark = false,
 }: {
   text: string;
   filename: string;
   label?: string;
+  dark?: boolean;
 }) {
   function save() {
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -56,8 +68,16 @@ export function DownloadButton({
     URL.revokeObjectURL(url);
   }
   return (
-    <button type="button" className="btn btn-sm" onClick={save}>
-      <Icon name="download" />
+    <button
+      type="button"
+      className={
+        dark
+          ? 'inline-flex items-center gap-1.5 rounded-md border border-white/12 bg-white/5 px-2.5 py-1 text-xs font-medium text-neutral-200 transition hover:bg-white/10 hover:text-white cursor-pointer'
+          : 'inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text)] transition hover:bg-[var(--surface-2)] cursor-pointer'
+      }
+      onClick={save}
+    >
+      <Download className="h-3.5 w-3.5" />
       {label}
     </button>
   );
@@ -69,23 +89,43 @@ export function CodeBlock({
   wrap = false,
   download,
   copyLabel,
+  dark = false,
 }: {
   title: string;
   code: string;
   wrap?: boolean;
   download?: string;
   copyLabel?: string;
+  dark?: boolean;
 }) {
   return (
-    <div className="code-block">
-      <div className="code-head">
-        <span>{title}</span>
-        <span className="row">
-          {download ? <DownloadButton text={code} filename={download} /> : null}
-          <CopyButton text={code} label={copyLabel ?? `Copy ${title.toLowerCase()}`} />
+    <div
+      className={
+        dark
+          ? 'min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#0d0d0f]'
+          : 'min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-2)]'
+      }
+    >
+      <div
+        className={
+          dark
+            ? 'flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-medium text-neutral-400'
+            : 'flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)]'
+        }
+      >
+        <span className="font-mono">{title}</span>
+        <span className="flex items-center gap-1.5">
+          {download ? <DownloadButton text={code} filename={download} dark={dark} /> : null}
+          <CopyButton text={code} label={copyLabel ?? `Copy ${title.toLowerCase()}`} dark={dark} />
         </span>
       </div>
-      <pre className={wrap ? 'wrap' : undefined} tabIndex={0} aria-label={title}>
+      <pre
+        className={`m-0 max-h-[380px] overflow-x-auto p-3.5 text-xs leading-relaxed font-mono ${
+          wrap ? 'whitespace-pre-wrap break-all' : ''
+        } ${dark ? 'text-neutral-200' : 'text-[var(--text)]'}`}
+        tabIndex={0}
+        aria-label={title}
+      >
         <code>{code}</code>
       </pre>
     </div>
@@ -109,16 +149,18 @@ export function Field({
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
+    <div className="grid min-w-0 gap-1.5">
+      <label htmlFor={id} className="text-[0.83rem] font-semibold text-[var(--text)]">
+        {label}
+      </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {hint ? (
-        <p className="hint" id={hintId}>
+        <p className="text-xs leading-relaxed text-[var(--text-muted)]" id={hintId}>
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p className="field-error" id={errorId}>
+        <p className="text-xs font-medium text-[var(--bad)]" id={errorId}>
           {error}
         </p>
       ) : null}
@@ -127,14 +169,37 @@ export function Field({
 }
 
 export type BadgeKind = 'local' | 'recorded' | 'contract' | 'alpha';
+
 const BADGE_TEXT: Record<BadgeKind, string> = {
-  local: 'Runs locally · no network',
+  local: 'Offline · zero network calls',
   recorded: 'Recorded Testnet evidence',
   contract: 'Contract-only check',
-  alpha: '0.1.0-alpha · Testnet only · unaudited',
+  alpha: '0.x Alpha · Testnet only · unaudited',
 };
+
+const BADGE_STYLES: Record<BadgeKind, string> = {
+  local: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/25 dark:text-emerald-400',
+  recorded: 'bg-[#FA5D19]/10 text-[#C2410C] border-[#FA5D19]/25',
+  contract: 'bg-[var(--surface-2)] text-[var(--text-muted)] border-[var(--border)]',
+  alpha: 'bg-amber-500/10 text-amber-800 border-amber-500/25',
+};
+
+const DOT_STYLES: Record<BadgeKind, string> = {
+  local: 'bg-emerald-500',
+  recorded: 'bg-[#FA5D19]',
+  contract: 'bg-neutral-400',
+  alpha: 'bg-amber-500',
+};
+
 export function Badge({ kind, children }: { kind: BadgeKind; children?: ReactNode }) {
-  return <span className={`badge badge-${kind}`}>{children ?? BADGE_TEXT[kind]}</span>;
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-tight ${BADGE_STYLES[kind]}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full ${DOT_STYLES[kind]}`} aria-hidden="true" />
+      {children ?? BADGE_TEXT[kind]}
+    </span>
+  );
 }
 
 export function Callout({
@@ -148,39 +213,109 @@ export function Callout({
   children?: ReactNode;
   role?: 'status' | 'alert';
 }) {
+  const styles = {
+    info: 'border-[var(--border)] border-l-[#FA5D19] bg-[var(--accent-soft)] text-[var(--text)]',
+    warn: 'border-amber-500/30 border-l-amber-500 bg-[var(--warn-soft)] text-[var(--text)]',
+    bad: 'border-rose-500/30 border-l-rose-500 bg-[var(--bad-soft)] text-[var(--text)]',
+    ok: 'border-emerald-500/30 border-l-emerald-500 bg-[var(--ok-soft)] text-[var(--text)]',
+  }[tone];
+
+  const IconComp = tone === 'ok' ? CheckCircle2 : tone === 'bad' ? XCircle : tone === 'warn' ? AlertTriangle : Info;
+  const iconColor =
+    tone === 'ok'
+      ? 'text-[var(--ok)]'
+      : tone === 'bad'
+        ? 'text-[var(--bad)]'
+        : tone === 'warn'
+          ? 'text-[var(--warn)]'
+          : 'text-[#FA5D19]';
+
   return (
-    <div className={`callout callout-${tone}`} role={role}>
-      {title ? <p className="callout-title">{title}</p> : null}
-      {children}
+    <div className={`grid gap-1.5 rounded-xl border border-l-4 p-3.5 text-sm ${styles}`} role={role}>
+      {title ? (
+        <p className="flex items-start gap-2 font-semibold leading-snug">
+          <IconComp className={`mt-0.5 h-4 w-4 shrink-0 ${iconColor}`} aria-hidden="true" />
+          <span>{title}</span>
+        </p>
+      ) : null}
+      {children ? <div className="space-y-1.5 text-[0.84rem] leading-relaxed">{children}</div> : null}
     </div>
   );
 }
 
-export function Status({ kind, children }: { kind: 'pass' | 'fail' | 'warn' | 'skip'; children: ReactNode }) {
-  const icon = kind === 'pass' ? 'check' : kind === 'fail' ? 'cross' : kind === 'warn' ? 'errors' : 'dash';
+export function Status({
+  kind,
+  children,
+  dark = false,
+}: {
+  kind: 'pass' | 'fail' | 'warn' | 'skip';
+  children: ReactNode;
+  dark?: boolean;
+}) {
+  const color =
+    kind === 'pass'
+      ? dark
+        ? 'text-emerald-400'
+        : 'text-[var(--ok)]'
+      : kind === 'fail'
+        ? dark
+          ? 'text-rose-400'
+          : 'text-[var(--bad)]'
+        : kind === 'warn'
+          ? dark
+            ? 'text-amber-400'
+            : 'text-[var(--warn)]'
+          : dark
+            ? 'text-neutral-400'
+            : 'text-[var(--text-muted)]';
+
+  const IconComp =
+    kind === 'pass' ? CheckCircle2 : kind === 'fail' ? XCircle : kind === 'warn' ? AlertTriangle : MinusCircle;
+
   return (
-    <span className={`status status-${kind}`}>
-      <Icon name={icon} />
-      {children}
+    <span className={`inline-flex items-start gap-1.5 text-[0.82rem] font-semibold ${color}`}>
+      <IconComp className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span className="min-w-0 break-words">{children}</span>
     </span>
   );
 }
 
-export function PageHeader({ title, lede, children }: { title: string; lede: ReactNode; children?: ReactNode }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  lede,
+  children,
+}: {
+  eyebrow?: string;
+  title: string;
+  lede: ReactNode;
+  children?: ReactNode;
+}) {
   const ref = useRef<HTMLHeadingElement>(null);
   // Move focus to the page title on navigation so screen readers announce the new page.
   useEffect(() => {
-    if (document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('.nav'))
+    if (document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('nav'))
       return;
     ref.current?.focus({ preventScroll: true });
   }, []);
   return (
-    <header className="page-header">
-      <h1 ref={ref} tabIndex={-1}>
-        {title}
-      </h1>
-      <p className="lede">{lede}</p>
-      {children ? <div className="header-meta">{children}</div> : null}
+    <header className="grid gap-2 border-b border-dashed border-[var(--border)] pb-5">
+      {eyebrow ? (
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#FA5D19]">
+          {eyebrow}
+        </span>
+      ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1
+          ref={ref}
+          tabIndex={-1}
+          className="text-2xl font-bold tracking-[-0.03em] text-[var(--text)] focus:outline-none md:text-3xl"
+        >
+          {title}
+        </h1>
+        {children ? <div className="flex flex-wrap items-center gap-2">{children}</div> : null}
+      </div>
+      <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-muted)]">{lede}</p>
     </header>
   );
 }

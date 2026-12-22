@@ -1,4 +1,5 @@
 import { comparePreimages, fromHex } from '@coreflow/sdk';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge, Callout, CodeBlock, Field, PageHeader, Status } from '../components/ui';
 import { prettyJSON, vectorClaimJSON } from '../lib/claims';
@@ -29,16 +30,21 @@ function ConformanceHelper() {
   }, [theirSig, vector]);
 
   return (
-    <section className="card" aria-labelledby="conformance-title">
-      <h2 id="conformance-title">Check another implementation</h2>
-      <p className="card-sub">
-        Writing a signer in Go, Python or Rust? Feed it a vector's inputs, paste its preimage and signature here, and
-        see which fields disagree. Ed25519 signatures are deterministic, so with the public test seed they must match
-        byte for byte.
-      </p>
+    <section className="wb-card grid gap-4" aria-labelledby="conformance-title">
+      <div>
+        <h2 id="conformance-title" className="text-base font-bold tracking-[-0.02em] text-[var(--text)]">
+          Check another implementation
+        </h2>
+        <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+          Writing a signer in Go, Python, or Rust? Feed it a vector's inputs, paste its preimage and signature here, and
+          see which fields disagree. Ed25519 signatures are deterministic, so with the public test seed they must match
+          byte for byte.
+        </p>
+      </div>
+
       <Field label="Valid vector">
         {({ id }) => (
-          <select id={id} value={name} onChange={(e) => setName(e.target.value)}>
+          <select id={id} className="wb-select" value={name} onChange={(e) => setName(e.target.value)}>
             {VECTORS.valid.map((v) => (
               <option key={v.name} value={v.name}>
                 {v.name}: {v.description}
@@ -47,6 +53,7 @@ function ConformanceHelper() {
           </select>
         )}
       </Field>
+
       <CodeBlock
         title="Inputs for your implementation"
         code={prettyJSON({
@@ -57,6 +64,7 @@ function ConformanceHelper() {
         })}
         copyLabel="Copy inputs"
       />
+
       <Field
         label="Your preimage (hex)"
         error={preimageResult && 'error' in preimageResult ? preimageResult.error : undefined}
@@ -65,6 +73,7 @@ function ConformanceHelper() {
           <textarea
             id={id}
             rows={4}
+            className="wb-textarea"
             spellCheck={false}
             value={theirs}
             aria-invalid={invalid}
@@ -73,6 +82,7 @@ function ConformanceHelper() {
           />
         )}
       </Field>
+
       <Field
         label="Your signature (hex, optional)"
         error={sigResult && 'error' in sigResult ? sigResult.error : undefined}
@@ -81,6 +91,7 @@ function ConformanceHelper() {
           <textarea
             id={id}
             rows={2}
+            className="wb-textarea"
             spellCheck={false}
             value={theirSig}
             aria-invalid={invalid}
@@ -89,7 +100,8 @@ function ConformanceHelper() {
           />
         )}
       </Field>
-      <div aria-live="polite" className="stack" style={{ gap: 10 }}>
+
+      <div aria-live="polite" className="grid gap-2.5">
         {preimageResult && 'diffs' in preimageResult ? (
           preimageResult.diffs!.length === 0 ? (
             <Callout tone="ok" title="Your preimage is byte-identical to the vector" />
@@ -98,7 +110,7 @@ function ConformanceHelper() {
               tone="bad"
               title={`Your preimage differs in ${preimageResult.diffs!.length} field${preimageResult.diffs!.length > 1 ? 's' : ''}`}
             >
-              <ul>
+              <ul className="m-0 list-disc pl-4">
                 {preimageResult.diffs!.map((d) => (
                   <li key={d.name}>
                     <code>{d.name}</code> (bytes {d.offset}–{d.offset + d.size - 1})
@@ -113,9 +125,7 @@ function ConformanceHelper() {
             <Callout tone="ok" title="Your signature equals the vector's signature" />
           ) : (
             <Callout tone="bad" title="Your signature differs from the vector's signature">
-              <p className="small">
-                If the preimage matches, check that you sign the raw 256 bytes with no prefix or prehash.
-              </p>
+              <p>If the preimage matches, check that you sign the raw 256 bytes with no prefix or prehash.</p>
             </Callout>
           )
         ) : null}
@@ -127,47 +137,88 @@ function ConformanceHelper() {
 export function Vectors() {
   const [results, setResults] = useState<VectorResult[]>(() => runAllVectors());
   const [ranAt, setRanAt] = useState(() => new Date());
+  const [filter, setFilter] = useState<'all' | 'valid' | 'invalid'>('all');
   const { openInInspect, openInVerify } = useHandoff();
+
   const passed = results.filter((r) => r.ok).length;
+  const validCount = results.filter((r) => r.kind === 'valid').length;
+  const invalidCount = results.filter((r) => r.kind === 'invalid').length;
+  const visible = filter === 'all' ? results : results.filter((r) => r.kind === filter);
 
   return (
-    <div className="page">
+    <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
+        eyebrow="Mode 4 · 16 Canonical Vectors"
         title="Test vectors"
-        lede="The shared vectors come from an independent implementation that shares no code with the SDK or the Rust crate. They are run here, in your browser, through @coreflow/sdk."
+        lede="All 16 shared cross-language vectors (6 valid, 10 invalid) come from an independent reference encoder sharing zero code with coreflow-attest or @coreflow/sdk. Run live in this tab."
       >
         <Badge kind="local" />
         <a
-          className="small"
+          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#FA5D19] no-underline hover:underline"
           href={repoLink('packages/test-vectors/vectors/claim-v1.json')}
           target="_blank"
           rel="noreferrer"
         >
           claim-v1.json
+          <ExternalLink className="h-3 w-3" aria-hidden="true" />
         </a>
       </PageHeader>
 
-      <section className="card" aria-labelledby="run-title">
-        <div className="row-between">
+      <section className="wb-card grid gap-4" aria-labelledby="run-title">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div aria-live="polite">
-            <h2 id="run-title">
-              {passed} of {results.length} vectors pass
-            </h2>
-            <p className="small muted">Run at {ranAt.toLocaleTimeString()} with @coreflow/sdk 0.1.0-alpha.</p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 id="run-title" className="text-lg font-bold tracking-[-0.02em] text-[var(--text)]">
+                {passed} of {results.length} vectors pass
+              </h2>
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700">
+                {validCount} valid · {invalidCount} invalid
+              </span>
+            </div>
+            <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)]">
+              Executed locally at {ranAt.toLocaleTimeString()} through @coreflow/sdk.
+            </p>
           </div>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              setResults(runAllVectors());
-              setRanAt(new Date());
-            }}
-          >
-            Run again
-          </button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-1 text-xs">
+              {(
+                [
+                  { id: 'all', label: `All (${results.length})` },
+                  { id: 'valid', label: `Valid (${validCount})` },
+                  { id: 'invalid', label: `Invalid (${invalidCount})` },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setFilter(f.id)}
+                  className={`rounded-lg px-2.5 py-1 font-semibold transition cursor-pointer ${
+                    filter === f.id
+                      ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setResults(runAllVectors());
+                setRanAt(new Date());
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--surface-2)] cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              Run again
+            </button>
+          </div>
         </div>
-        <div className="table-wrap">
-          <table>
+
+        <div className="wb-table-wrap">
+          <table className="wb-table">
             <caption className="visually-hidden">Result of each test vector</caption>
             <thead>
               <tr>
@@ -178,18 +229,27 @@ export function Vectors() {
               </tr>
             </thead>
             <tbody>
-              {results.map((r) => (
+              {visible.map((r) => (
                 <tr key={`${r.kind}-${r.vector.name}`}>
-                  <th scope="row">
-                    <code>{r.vector.name}</code>
-                    <div className="small muted" style={{ fontWeight: 400 }}>
+                  <th scope="row" className="min-w-[180px]">
+                    <div className="flex items-center gap-2">
+                      <code className="text-xs font-semibold text-[var(--text)]">{r.vector.name}</code>
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
+                          r.kind === 'valid' ? 'bg-emerald-500/12 text-emerald-700' : 'bg-rose-500/12 text-rose-700'
+                        }`}
+                      >
+                        {r.kind}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-xs font-normal text-[var(--text-muted)]">
                       {r.kind === 'valid' ? r.vector.description : r.vector.reason}
                     </div>
                   </th>
-                  <td>{r.expectation}</td>
+                  <td className="text-xs text-[var(--text)]">{r.expectation}</td>
                   <td>
                     {r.ok ? <Status kind="pass">Pass</Status> : <Status kind="fail">Fail</Status>}
-                    <ul className="small muted" style={{ margin: '4px 0 0', paddingLeft: '1.1em' }}>
+                    <ul className="mt-1 list-disc pl-4 text-xs text-[var(--text-muted)]">
                       {r.checks.map((c) => (
                         <li key={c.label}>
                           <span className="visually-hidden">{c.ok ? 'passed: ' : 'failed: '}</span>
@@ -200,11 +260,11 @@ export function Vectors() {
                     </ul>
                   </td>
                   <td>
-                    <div className="row" style={{ flexWrap: 'nowrap' }}>
+                    <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        className="btn btn-sm"
                         aria-label={`Verify ${r.vector.name}`}
+                        className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[#FA5D19] hover:text-[#FA5D19] cursor-pointer"
                         onClick={() =>
                           openInVerify({
                             claimJSON: prettyJSON(vectorClaimJSON(r.vector.claim)),
@@ -221,8 +281,8 @@ export function Vectors() {
                       {r.preimageHex ? (
                         <button
                           type="button"
-                          className="btn btn-sm"
                           aria-label={`Inspect ${r.vector.name}`}
+                          className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[#FA5D19] hover:text-[#FA5D19] cursor-pointer"
                           onClick={() =>
                             openInInspect({
                               preimageHex: r.preimageHex!,
@@ -243,7 +303,7 @@ export function Vectors() {
             </tbody>
           </table>
         </div>
-        <p className="hint">
+        <p className="text-xs text-[var(--text-muted)]">
           For invalid vectors, Inspect opens the preimage the verifier would build. Signature vectors fail there because
           the issuer signed different bytes.
         </p>

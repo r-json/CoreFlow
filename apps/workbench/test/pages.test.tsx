@@ -16,22 +16,50 @@ async function openAt(route: string) {
 }
 
 /** Wait until the page whose title is `title` is shown. */
-const page = (title: string) => screen.findByRole('heading', { level: 1, name: title });
+const page = (title: string | RegExp) => screen.findByRole('heading', { level: 1, name: title });
+
+const LANDING_TITLE = /Let your Soroban contract trust off-chain facts\./;
 
 describe('navigation', () => {
   it('marks the current page and moves between pages', async () => {
     const user = await openAt('#/');
-    await page('CoreFlow Kit Workbench');
+    await page(LANDING_TITLE);
     const nav = screen.getByRole('navigation', { name: 'Workbench' });
     expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
     await user.click(within(nav).getByRole('link', { name: 'Error codes' }));
     await page('Error codes');
-    expect(within(nav).getByRole('link', { name: 'Error codes' })).toHaveAttribute('aria-current', 'page');
+    const wbNav = screen.getByRole('navigation', { name: 'Workbench' });
+    expect(within(wbNav).getByRole('link', { name: 'Error codes' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('falls back to the overview for an unknown route', async () => {
     await openAt('#/nope');
-    await page('CoreFlow Kit Workbench');
+    await page(LANDING_TITLE);
+  });
+});
+
+describe('Landing page', () => {
+  it('shows plain-English positioning, copyable scaffold pill, and hands a real-world preset into the Workbench', async () => {
+    const user = await openAt('#/');
+    await page(LANDING_TITLE);
+    expect(screen.getByText('npx @coreflow/cli create my-app')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'PAGASA Signal #3 Relief' }));
+    expect(screen.getByText('Parametric Relief · PAGASA Signal #3 Raised → Unlock Farmer Payout')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Inspect & Verify/i }));
+    await page('Compose & sign');
+    expect((screen.getByLabelText('Claim type name') as HTMLInputElement).value).toBe('relief.pagasa.signal.v1');
+    expect((screen.getByLabelText('Subject') as HTMLInputElement).value).toBe('municipality:PH-0517-naga');
+  });
+
+  it('toggles the interactive Replay 1106 preview in the Developer Experience showcase', async () => {
+    const user = await openAt('#/');
+    await page(LANDING_TITLE);
+    expect(screen.getByText('Exit 0')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Test Replay 1106' }));
+    expect(await screen.findByText('Exit 1')).toBeInTheDocument();
+    expect(screen.getByText(/"ClaimAlreadyUsed"/)).toBeInTheDocument();
   });
 });
 
@@ -64,6 +92,36 @@ describe('Compose & sign', () => {
     await user.click(screen.getByLabelText(/My own issuer/));
     expect(screen.getByLabelText('Issuer public key')).toBeInTheDocument();
     expect(screen.queryByLabelText(/secret/i)).toBeNull();
+  });
+
+  it('runs all 1-click Break It on Purpose attack simulations and updates the live pipeline & CLI output', async () => {
+    const user = await openAt('#/compose');
+    await page('Compose & sign');
+
+    await user.click(screen.getByRole('button', { name: 'Simulate Replay (1106)' }));
+    expect(screen.getByTestId('pipeline-step-replay')).toHaveAttribute('data-state', 'fail');
+    expect(screen.getByText(/Blocked at Step 4: 1106 · ClaimAlreadyUsed/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Tamper 1 Byte' }));
+    expect(screen.getByTestId('pipeline-step-signature')).toHaveAttribute('data-state', 'fail');
+    expect(screen.getByText(/Byte 150 Tampered/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Wrong Contract Binding' }));
+    expect(screen.getByTestId('pipeline-step-binding')).toHaveAttribute('data-state', 'fail');
+    expect(screen.getByText(/Cross-Contract Replay Prevented/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Expire Window' }));
+    expect(screen.getByTestId('pipeline-step-window')).toHaveAttribute('data-state', 'fail');
+    expect(screen.getByText(/Blocked at Step 3: 1103 · ClaimExpired/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'CLI Equivalent' }));
+    expect(screen.getByLabelText('@coreflow/cli · explain').textContent).toContain('coreflow explain 1103');
+
+    await user.click(screen.getByRole('tab', { name: 'JSON Output' }));
+    expect(screen.getByLabelText('coreflow verify --json output').textContent).toContain('"ClaimExpired"');
+
+    await user.click(screen.getByRole('button', { name: 'Verify Clean Claim' }));
+    expect(screen.getByText('Passes the off-chain checks now')).toBeInTheDocument();
   });
 
   it('hands the signed claim to Verify, which passes it', async () => {
@@ -169,7 +227,7 @@ describe('reference pages', () => {
 describe('theme', () => {
   it('applies and clears an explicit theme', async () => {
     const user = await openAt('#/');
-    await page('CoreFlow Kit Workbench');
+    await page(LANDING_TITLE);
     await user.click(screen.getByRole('button', { name: 'Dark' }));
     expect(document.documentElement.dataset.theme).toBe('dark');
     await user.click(screen.getByRole('button', { name: 'System' }));
