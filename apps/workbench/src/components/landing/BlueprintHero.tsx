@@ -1,0 +1,212 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, Check, CloudRain, Copy, Flag, PackageCheck, Terminal } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { REAL_WORLD_PRESETS, type PresetId } from '../../lib/presets';
+import { useHandoff } from '../../state';
+import { SparkleStar } from '../BrandMark';
+
+const SCAFFOLD_CMD = 'npx @coreflow/cli create my-app';
+
+const PRESET_ICONS: Record<PresetId, typeof PackageCheck> = {
+  delivery: PackageCheck,
+  typhoon: CloudRain,
+  milestone: Flag,
+};
+
+export function BlueprintHero() {
+  const { openInCompose } = useHandoff();
+  const [selectedId, setSelectedId] = useState<PresetId>('delivery');
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
+
+  const activePreset = REAL_WORLD_PRESETS.find((p) => p.id === selectedId) ?? REAL_WORLD_PRESETS[0]!;
+  const ActiveIcon = PRESET_ICONS[activePreset.id];
+
+  async function copyScaffold() {
+    try {
+      await navigator.clipboard.writeText(SCAFFOLD_CMD);
+      setCopied(true);
+      window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard blocked in some headless browsers; ignore cleanly.
+    }
+  }
+
+  return (
+    <section className="relative overflow-hidden border-b border-dashed border-[var(--border)] pb-14 pt-7 md:pb-16 md:pt-10">
+      {/* Firecrawl Blueprint Grid Canvas */}
+      <div className="blueprint-grid pointer-events-none absolute inset-0 opacity-95" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: 'radial-gradient(ellipse 84% 74% at 50% 42%, transparent 0%, var(--bg) 96%)',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Delicate Lower-Edge Dot-Matrix Flanks */}
+      <div
+        className="blueprint-dot-flank pointer-events-none absolute bottom-0 left-0 hidden h-32 w-64 opacity-60 lg:block"
+        style={{ maskImage: 'linear-gradient(to top right, black, transparent 78%)' }}
+        aria-hidden="true"
+      />
+      <div
+        className="blueprint-dot-flank pointer-events-none absolute bottom-0 right-0 hidden h-32 w-64 opacity-60 lg:block"
+        style={{ maskImage: 'linear-gradient(to top left, black, transparent 78%)' }}
+        aria-hidden="true"
+      />
+
+      {/* Symmetrical Monospace Corner Blueprint Tags */}
+      <div
+        className="pointer-events-none mx-auto hidden max-w-6xl items-center justify-between px-6 font-mono text-[10.5px] font-medium tracking-[0.14em] text-[var(--text-muted)]/75 lg:flex"
+        aria-hidden="true"
+      >
+        <span>[ 256 BYTES ]</span>
+        <span>[ ED25519 ]</span>
+      </div>
+
+      {/* Two Gentle Pulsing #FA5D19 Star Sparkles on Symmetric Grid Intersections */}
+      <div className="pointer-events-none absolute left-[11%] top-32 hidden lg:block" aria-hidden="true">
+        <SparkleStar className="h-4 w-4" />
+      </div>
+      <div className="pointer-events-none absolute right-[11%] top-32 hidden lg:block" aria-hidden="true">
+        <SparkleStar className="h-4 w-4" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6">
+        {/* Top Pill */}
+        <a
+          href="#how-it-works"
+          onClick={(e) => {
+            e.preventDefault();
+            document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+          }}
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/95 px-3.5 py-1 text-xs font-medium text-[var(--text-muted)] no-underline shadow-xs transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+        >
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FA5D19]" aria-hidden="true" />
+          <span>Built for Soroban developers · Rust + TypeScript byte-identical</span>
+          <ArrowRight className="h-3 w-3 shrink-0 text-[#FA5D19]" aria-hidden="true" />
+        </a>
+
+        {/* Massive Centered Headline */}
+        <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-bold tracking-[-0.04em] leading-[1.05] text-[var(--text)] sm:text-5xl md:text-6xl">
+          Let your Soroban contract trust <span className="whitespace-nowrap text-[#FA5D19]">off-chain</span> facts.
+        </h1>
+
+        {/* Plain-English Subtitle */}
+        <p className="mx-auto mt-3.5 max-w-2xl text-[15px] leading-relaxed text-[var(--text-muted)] md:text-[16.5px]">
+          Your backend signs a 256-byte event—&lsquo;parcel delivered&rsquo;, &lsquo;milestone passed&rsquo;, or
+          &lsquo;typhoon signal raised&rsquo;—with Ed25519. Your contract verifies issuer, contract binding, expiry, and
+          replay protection in one call.
+        </p>
+
+        {/* Positioning Sub-line */}
+        <p className="mx-auto mt-2 max-w-2xl font-mono text-xs text-[var(--text-muted)]">
+          No oracle network to run · No funded backend Stellar wallet required (0 XLM gas to sign).
+        </p>
+
+        {/* Clerk-Style Copyable Scaffold Pill */}
+        <div className="mt-5 flex justify-center">
+          <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5 pl-4 shadow-sm">
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-[var(--text)] sm:text-[13px]">
+              <Terminal className="h-3.5 w-3.5 shrink-0 text-[#FA5D19]" aria-hidden="true" />
+              <code>{SCAFFOLD_CMD}</code>
+            </span>
+            <button
+              type="button"
+              onClick={copyScaffold}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#27272A] cursor-pointer"
+            >
+              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              <span aria-live="polite">{copied ? 'Copied' : 'Copy command'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Firecrawl-Style Interactive Claim Preview Card (Above the Fold) */}
+        <div className="mx-auto mt-6 max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-left shadow-[0_12px_40px_-12px_rgba(0,0,0,0.12)]">
+          {/* Top Human-Readable Live Preview Bar */}
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-3.5">
+            <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text)]">
+                <ActiveIcon className="h-3.5 w-3.5 text-[#FA5D19]" aria-hidden="true" />
+                LIVE CLAIM PREVIEW
+              </span>
+              <span className="rounded bg-emerald-500/12 px-2 py-0.5 font-semibold text-emerald-700">
+                256 B · Ed25519 · {activePreset.replayMode}
+              </span>
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePreset.id}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16 }}
+                className="mt-2.5 grid gap-1.5"
+              >
+                <p className="text-sm font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[15px]">
+                  {activePreset.heroTitle}
+                </p>
+                <p className="text-xs leading-relaxed text-[var(--text-muted)]">{activePreset.story}</p>
+                <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5">
+                    type: {activePreset.claimTypeName}
+                  </span>
+                  <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5">
+                    subject: {activePreset.subject}
+                  </span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Bottom Bar: 3 Clickable Scenario Pills + Vivid Signal Orange CTA */}
+          <div className="mt-3 flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Choose a real-world scenario">
+              {REAL_WORLD_PRESETS.map((preset) => {
+                const isSelected = preset.id === activePreset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedId(preset.id)}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                      isSelected
+                        ? 'border-[#FA5D19]/45 bg-[#FFF3ED] font-semibold text-[#C2410C]'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => openInCompose(activePreset.id)}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FA5D19] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#E04D0E] cursor-pointer"
+            >
+              Inspect &amp; Verify
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Symmetrical Bottom Corner Blueprint Tags */}
+      <div
+        className="pointer-events-none mx-auto mt-10 hidden max-w-6xl items-center justify-between px-6 font-mono text-[10.5px] font-medium tracking-[0.14em] text-[var(--text-muted)]/70 lg:flex"
+        aria-hidden="true"
+      >
+        <span>[ 1106 REPLAY ]</span>
+        <span>[ NO-ORACLE ]</span>
+      </div>
+    </section>
+  );
+}
