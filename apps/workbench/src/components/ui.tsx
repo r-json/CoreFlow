@@ -292,10 +292,9 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
-  // Move focus to the page title on navigation so screen readers announce the new page.
+  // Move focus to the page title on in-app nav transitions without stealing initial load focus from the skip link.
   useEffect(() => {
-    if (document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('nav'))
-      return;
+    if (!document.activeElement?.closest('nav')) return;
     ref.current?.focus({ preventScroll: true });
   }, []);
   return (
