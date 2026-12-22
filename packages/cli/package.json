@@ -1,0 +1,57 @@
+{
+  "name": "@coreflow/cli",
+  "version": "0.1.0-alpha",
+  "description": "Command-line toolkit for signing, verifying, inspecting, diffing, and explaining CoreFlow Soroban claims.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/r-json/CoreFlow.git",
+    "directory": "packages/cli"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "coreflow": "./dist/bin.js"
+  },
+  "main": "./dist/cli.js",
+  "types": "./dist/cli.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/cli.d.ts",
+      "import": "./dist/cli.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "stellar",
+    "soroban",
+    "ed25519",
+    "signed-claims",
+    "attestation",
+    "cli"
+  ],
+  "scripts": {
+    "setup": "npm --prefix ../sdk ci && npm --prefix ../sdk run build && npm ci",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@coreflow/sdk": "^0.1.0-alpha"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "~5.6.3",
+    "vitest": "^4.1.8"
+  }
+}
