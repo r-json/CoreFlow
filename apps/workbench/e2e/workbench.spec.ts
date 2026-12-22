@@ -30,6 +30,32 @@ test('every page renders without console errors or sideways scrolling', async ({
   expect(errors).toEqual([]);
 });
 
+test('landing hero preset hands off to Workbench and attack simulator catches tamper & replay', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./#/');
+  await expect(
+    page.getByRole('heading', { level: 1, name: /Let your Soroban contract trust off-chain facts/ }),
+  ).toBeVisible();
+  await expect(page.getByText('npx @coreflow/cli create my-app', { exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'PAGASA Signal #3 Relief' }).click();
+  await page.getByRole('button', { name: /Inspect & Verify/ }).click();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Compose & sign' })).toBeVisible();
+  await expect(page.getByText('OFFLINE MODE · ZERO NETWORK CALLS')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Tamper 1 Byte' }).click();
+  await expect(page.getByText(/Byte 150 Tampered/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Simulate Replay (1106)' }).click();
+  await expect(page.getByText(/Blocked at Step 4: 1106 · ClaimAlreadyUsed/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Verify Clean Claim' }).click();
+  await expect(page.getByText('Passes the off-chain checks now')).toBeVisible();
+  await noHorizontalScroll(page);
+  expect(errors).toEqual([]);
+});
+
 test('compose, sign and verify a claim, then see expiry fail', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('./#/compose');
@@ -80,4 +106,18 @@ test('keyboard: skip link reaches the content and the error lookup works', async
   await expect(page.locator('#main')).toBeFocused();
   await page.getByLabel('Error text or code').fill('HostError: Error(Contract, #1106)');
   await expect(page.getByText('1106 ClaimAlreadyUsed')).toBeVisible();
+});
+
+test('desktop 1280px and 1440px viewports have zero horizontal scroll', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop viewport audit');
+  const errors = watchErrors(page);
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const r of ['', 'compose', 'inspect']) {
+      await page.goto(`./#/${r}`);
+      await expect(page.locator('h1')).toBeVisible();
+      await noHorizontalScroll(page);
+    }
+  }
+  expect(errors).toEqual([]);
 });

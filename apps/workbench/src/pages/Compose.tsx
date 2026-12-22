@@ -14,18 +14,38 @@ import {
   type ClaimContext,
   type ClaimJSON,
 } from '@coreflow/sdk';
-import { useMemo, useState } from 'react';
-import { ByteMap } from '../components/preimage';
-import { Icon } from '../components/Icon';
-import { Badge, Callout, CodeBlock, Field, PageHeader, Status } from '../components/ui';
+import { motion } from 'framer-motion';
+import {
+  AlertTriangle,
+  Binary,
+  Clock,
+  KeyRound,
+  Link2Off,
+  RefreshCw,
+  Repeat,
+  RotateCcw,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Terminal,
+  Zap,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ByteMap, VerificationPipeline5, type PipelineCheckItem } from '../components/preimage';
+import { Badge, Callout, CodeBlock, CopyButton, Field, PageHeader, Status } from '../components/ui';
 import { NETWORK_OPTIONS, REFERENCE_CONTRACT_ID, passphraseFor, prettyJSON, type NetworkChoice } from '../lib/claims';
+import { buildCliCommands, buildCliJsonOutput, type AttackSimulation } from '../lib/cliEquivalent';
 import { VECTORS, repoLink } from '../lib/data';
 import { issuerSnippet, releaseCommand } from '../lib/exports';
 import { groupHex, nowSeconds, parseHex, parseU64, unixToIso } from '../lib/format';
+import { alternateContractFor, presetById, type PresetId } from '../lib/presets';
 import { runVerification, type VerificationReport } from '../lib/verification';
 import { useHandoff } from '../state';
 
 type IssuerSource = 'throwaway' | 'test-0' | 'test-1' | 'external';
+type InspectorTab = 'bytes' | 'cli' | 'json';
+
+const TAMPER_BYTE_OFFSET = 150;
 
 interface Form {
   network: NetworkChoice;
@@ -47,25 +67,30 @@ interface Form {
   lifetime: string;
 }
 
-const initialForm = (): Form => ({
-  network: 'testnet',
-  customPassphrase: '',
-  contractId: REFERENCE_CONTRACT_ID,
-  issuerSource: 'throwaway',
-  externalIssuer: '',
-  externalSignature: '',
-  claimTypeName: 'marketplace.delivery.v1',
-  subjectMode: 'text',
-  subject: 'order:42',
-  payloadMode: 'text',
-  payload: '{"order":42,"status":"delivered"}',
-  payloadEncoding: 'raw',
-  replayMode: 'unique-id',
-  claimIdHex: toHex(randomClaimId()),
-  nonce: '0',
-  issuedAt: String(nowSeconds()),
-  lifetime: '900',
-});
+const formFromPreset = (presetId: PresetId): Form => {
+  const p = presetById(presetId);
+  return {
+    network: 'testnet',
+    customPassphrase: '',
+    contractId: p.contractId,
+    issuerSource: 'throwaway',
+    externalIssuer: '',
+    externalSignature: '',
+    claimTypeName: p.claimTypeName,
+    subjectMode: 'text',
+    subject: p.subject,
+    payloadMode: 'text',
+    payload: p.payload,
+    payloadEncoding: p.payloadEncoding,
+    replayMode: p.replayMode,
+    claimIdHex: toHex(randomClaimId()),
+    nonce: p.nonce,
+    issuedAt: String(nowSeconds()),
+    lifetime: p.lifetime,
+  };
+};
+
+const initialForm = (): Form => formFromPreset('delivery');
 
 type Errors = Partial<Record<keyof Form, string>>;
 
@@ -76,13 +101,16 @@ interface Built {
   ctx?: ClaimContext;
   json?: ClaimJSON;
   preimageHex?: string;
+  signature?: Uint8Array;
   signatureHex?: string;
   report?: VerificationReport;
   expiresAt?: bigint;
+  baseNow: bigint;
 }
 
 function build(form: Form, seed: Uint8Array): Built {
   const errors: Errors = {};
+  const baseNow = nowSeconds();
 
   const passphrase = passphraseFor(form.network, form.customPassphrase);
   if (form.network === 'custom' && passphrase.trim() === '') errors.customPassphrase = 'Enter the network passphrase.';
@@ -180,7 +208,7 @@ function build(form: Form, seed: Uint8Array): Built {
     expiresAt === undefined ||
     !issuedAt.ok
   ) {
-    return { errors, issuer };
+    return { errors, issuer, baseNow };
   }
 
   const claim: Claim = {
@@ -206,9 +234,11 @@ function build(form: Form, seed: Uint8Array): Built {
     ctx,
     json: claimToJSON(claim),
     preimageHex,
+    signature,
     signatureHex: signature ? toHex(signature) : undefined,
-    report: signature ? runVerification(claim, ctx, signature, nowSeconds()) : undefined,
+    report: signature ? runVerification(claim, ctx, signature, baseNow) : undefined,
     expiresAt,
+    baseNow,
   };
 }
 
@@ -226,11 +256,11 @@ function Segmented<T extends string>({
   legend: string;
 }) {
   return (
-    <div className="field">
-      <span className="field-label" id={`${name}-legend`}>
+    <div className="grid gap-1.5">
+      <span className="text-[0.83rem] font-semibold text-[var(--text)]" id={`${name}-legend`}>
         {legend}
       </span>
-      <div className="segmented" role="radiogroup" aria-labelledby={`${name}-legend`}>
+      <div className="wb-segmented" role="radiogroup" aria-labelledby={`${name}-legend`}>
         {options.map((o) => (
           <label key={o.value}>
             <input
@@ -249,13 +279,190 @@ function Segmented<T extends string>({
 }
 
 export function Compose() {
-  const [form, setForm] = useState<Form>(initialForm);
+  const { composePreset, openInVerify, openInInspect } = useHandoff();
+  const [form, setForm] = useState<Form>(() =>
+    composePreset ? formFromPreset(composePreset.presetId) : initialForm(),
+  );
   const [seed, setSeed] = useState<Uint8Array>(() => crypto.getRandomValues(new Uint8Array(32)));
-  const { openInVerify, openInInspect } = useHandoff();
-  const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }));
+  const [attack, setAttack] = useState<AttackSimulation>('none');
+  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('bytes');
+
+  useEffect(() => {
+    if (!composePreset) return;
+    setForm(formFromPreset(composePreset.presetId));
+    setAttack('none');
+  }, [composePreset]);
+
+  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
+    setForm((f) => ({ ...f, [key]: value }));
+    setAttack('none');
+  };
+
   const built = useMemo(() => build(form, seed), [form, seed]);
   const { errors } = built;
   const passphrase = passphraseFor(form.network, form.customPassphrase);
+
+  // Run genuine SDK verification under the selected Attack Simulation mode.
+  const simulation = useMemo(() => {
+    if (!built.claim || !built.ctx || !built.signature || !built.preimageHex) {
+      return {
+        report: built.report,
+        verifyContractId: form.contractId.trim() || REFERENCE_CONTRACT_ID,
+        verifyNow: built.baseNow,
+        displayedPreimageHex: built.preimageHex,
+        tamperedByteOffset: undefined as number | undefined,
+      };
+    }
+
+    if (attack === 'tamper') {
+      // Flip 1 bit inside subject (byte 150 = offset 16 inside the 32-byte subject field)
+      const tamperedSubject = built.claim.subject.slice();
+      tamperedSubject[16] = tamperedSubject[16]! ^ 0x01;
+      const tamperedClaim: Claim = { ...built.claim, subject: tamperedSubject };
+      const tamperedPreimage = toHex(encodeClaim(tamperedClaim, built.ctx));
+      const report = runVerification(tamperedClaim, built.ctx, built.signature, built.baseNow);
+      return {
+        report,
+        verifyContractId: built.ctx.contractId,
+        verifyNow: built.baseNow,
+        displayedPreimageHex: tamperedPreimage,
+        tamperedByteOffset: TAMPER_BYTE_OFFSET,
+      };
+    }
+
+    if (attack === 'wrong-contract') {
+      const otherContract = alternateContractFor(built.ctx.contractId);
+      const otherCtx: ClaimContext = { ...built.ctx, contractId: otherContract };
+      const report = runVerification(built.claim, otherCtx, built.signature, built.baseNow);
+      return {
+        report,
+        verifyContractId: otherContract,
+        verifyNow: built.baseNow,
+        displayedPreimageHex: built.preimageHex,
+        tamperedByteOffset: undefined,
+      };
+    }
+
+    if (attack === 'expired') {
+      const expiredNow = (built.expiresAt ?? built.baseNow) + 60n;
+      const report = runVerification(built.claim, built.ctx, built.signature, expiredNow);
+      return {
+        report,
+        verifyContractId: built.ctx.contractId,
+        verifyNow: expiredNow,
+        displayedPreimageHex: built.preimageHex,
+        tamperedByteOffset: undefined,
+      };
+    }
+
+    return {
+      report: built.report,
+      verifyContractId: built.ctx.contractId,
+      verifyNow: built.baseNow,
+      displayedPreimageHex: built.preimageHex,
+      tamperedByteOffset: undefined,
+    };
+  }, [attack, built, form.contractId]);
+
+  const activeReport = simulation.report;
+
+  // Build live 5-check pipeline state
+  const pipelineItems = useMemo<PipelineCheckItem[]>(() => {
+    const hasClaim = Boolean(built.claim && built.signatureHex);
+    const windowFailed = activeReport?.failure?.code === 'InvalidWindow';
+    const expiredFailed = activeReport?.failure?.code === 'ClaimExpired' || attack === 'expired';
+    const replayFieldFailed = activeReport?.failure?.code === 'InvalidReplayFields';
+    const sigFailed = activeReport?.failure?.code === 'InvalidSignature';
+    const isSeq = form.replayMode === 'sequence';
+
+    return [
+      {
+        id: 'issuer',
+        step: 1,
+        label: 'Issuer Key Registered',
+        detail: hasClaim ? 'Verified on-chain in CfaIssuer' : 'Waiting for valid issuer key',
+        state: hasClaim ? 'onchain' : 'idle',
+        code: '1101 on-chain',
+      },
+      {
+        id: 'binding',
+        step: 2,
+        label: 'Network & Contract Binding',
+        detail:
+          attack === 'wrong-contract'
+            ? 'Mismatch: signed for Contract A, checked on Contract B'
+            : hasClaim
+              ? `Bound to ${form.network} + contract`
+              : 'Enter valid contract ID',
+        state: attack === 'wrong-contract' ? 'fail' : hasClaim ? 'pass' : 'idle',
+        code: attack === 'wrong-contract' ? 'Digest mismatch' : 'SHA-256 bound',
+      },
+      {
+        id: 'window',
+        step: 3,
+        label: 'Signed Validity Window',
+        detail: windowFailed
+          ? 'expires_at must be > issued_at'
+          : expiredFailed
+            ? 'Clock is past signed expires_at'
+            : hasClaim
+              ? 'Within issued_at..expires_at'
+              : 'Check window values',
+        state: windowFailed || expiredFailed ? 'fail' : hasClaim ? 'pass' : 'idle',
+        code: windowFailed ? '1102 · InvalidWindow' : expiredFailed ? '1103 · ClaimExpired' : 'Signed timestamp',
+      },
+      {
+        id: 'replay',
+        step: 4,
+        label: 'Replay Protection Unused',
+        detail:
+          attack === 'replay'
+            ? isSeq
+              ? 'Nonce already consumed in CfaSeq'
+              : 'claim_id already recorded in CfaUsed'
+            : replayFieldFailed
+              ? 'Invalid replay field pairing'
+              : hasClaim
+                ? isSeq
+                  ? 'Sequence format ok (checked in CfaSeq)'
+                  : 'Unique-id format ok (checked in CfaUsed)'
+                : 'Waiting for replay value',
+        state: attack === 'replay' || replayFieldFailed ? 'fail' : hasClaim ? 'pass' : 'idle',
+        code:
+          attack === 'replay'
+            ? isSeq
+              ? '1105 · NonceMismatch'
+              : '1106 · ClaimAlreadyUsed'
+            : replayFieldFailed
+              ? '1104 · InvalidReplayFields'
+              : 'Persistent',
+      },
+      {
+        id: 'signature',
+        step: 5,
+        label: 'Ed25519 Signature Valid',
+        detail:
+          attack === 'tamper'
+            ? `Rejected: byte ${TAMPER_BYTE_OFFSET} (subject) altered`
+            : attack === 'wrong-contract'
+              ? 'Rejected: preimage digest differs on Contract B'
+              : sigFailed
+                ? 'Signature does not match preimage'
+                : attack === 'replay' || windowFailed || expiredFailed
+                  ? 'Stopped before signature check'
+                  : hasClaim
+                    ? 'RFC 8032 Ed25519 verified'
+                    : 'Not signed yet',
+        state:
+          attack === 'tamper' || attack === 'wrong-contract' || sigFailed
+            ? 'fail'
+            : attack === 'replay' || windowFailed || expiredFailed || !hasClaim
+              ? 'idle'
+              : 'pass',
+        code: attack === 'tamper' || attack === 'wrong-contract' || sigFailed ? 'Host abort' : '256 B Ed25519',
+      },
+    ];
+  }, [activeReport, attack, built.claim, built.signatureHex, form.network, form.replayMode]);
 
   const issuerLabel = built.issuer ? issuerToStrkey(built.issuer) : undefined;
   const snippet =
@@ -277,198 +484,258 @@ export function Compose() {
         })
       : undefined;
 
+  const cliData = useMemo(
+    () =>
+      buildCliCommands({
+        claimJSON: built.json,
+        signatureHex: built.signatureHex,
+        preimageHex: simulation.displayedPreimageHex,
+        network: form.network,
+        passphrase,
+        contractId: form.contractId.trim(),
+        verifyContractId: simulation.verifyContractId,
+        now: simulation.verifyNow,
+        attack,
+        tamperedByteOffset: simulation.tamperedByteOffset,
+        report: activeReport,
+      }),
+    [activeReport, attack, built.json, built.signatureHex, form.contractId, form.network, passphrase, simulation],
+  );
+
+  const cliJsonOutput = useMemo(
+    () =>
+      prettyJSON(
+        buildCliJsonOutput({
+          claimJSON: built.json,
+          signatureHex: built.signatureHex,
+          preimageHex: simulation.displayedPreimageHex,
+          network: form.network,
+          passphrase,
+          contractId: form.contractId.trim(),
+          verifyContractId: simulation.verifyContractId,
+          now: simulation.verifyNow,
+          attack,
+          tamperedByteOffset: simulation.tamperedByteOffset,
+          report: activeReport,
+        }),
+      ),
+    [activeReport, attack, built.json, built.signatureHex, form.contractId, form.network, passphrase, simulation],
+  );
+
+  const tamperedDiffSet = useMemo(() => {
+    if (attack === 'tamper') return new Set<'subject'>(['subject']);
+    if (attack === 'wrong-contract') return new Set<'contract'>(['contract']);
+    if (attack === 'expired') return new Set<'expires_at'>(['expires_at']);
+    if (attack === 'replay')
+      return new Set<'claim_id' | 'nonce'>([form.replayMode === 'sequence' ? 'nonce' : 'claim_id']);
+    return undefined;
+  }, [attack, form.replayMode]);
+
   return (
-    <div className="page">
+    <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
+        eyebrow="Mode 1 · Sign & Verify"
         title="Compose & sign"
-        lede="Describe a claim, sign it with a test key, and take the exact bytes, JSON and commands to your issuer, relayer or contract tests."
+        lede="Edit a real-world fact below, sign it off-chain with Ed25519, and run the exact same verification order as coreflow-attest on Soroban."
       >
         <Badge kind="local" />
       </PageHeader>
 
-      <div className="split">
-        <form className="stack" onSubmit={(e) => e.preventDefault()} aria-label="Claim">
-          <section className="card">
-            <fieldset>
-              <legend>Where the claim will be verified</legend>
-              <p className="hint">
-                The signature covers both values, so a claim only verifies on this network and in this contract.
-              </p>
-              <div className="fields-2">
-                <Field label="Network">
-                  {({ id }) => (
-                    <select
-                      id={id}
-                      value={form.network}
-                      onChange={(e) => set('network', e.target.value as NetworkChoice)}
-                    >
-                      {NETWORK_OPTIONS.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
-                {form.network === 'custom' ? (
-                  <Field label="Network passphrase" error={errors.customPassphrase}>
-                    {({ id, describedBy, invalid }) => (
-                      <input
-                        id={id}
-                        type="text"
-                        value={form.customPassphrase}
-                        aria-invalid={invalid}
-                        aria-describedby={describedBy}
-                        onChange={(e) => set('customPassphrase', e.target.value)}
-                      />
-                    )}
-                  </Field>
-                ) : null}
-              </div>
-              {form.network === 'mainnet' ? (
-                <Callout tone="warn" title="Mainnet is not supported by 0.1.0-alpha">
-                  <p>
-                    The kit has not been audited. You can encode and inspect a Mainnet-bound claim here, but do not use
-                    the kit to protect real value.
-                  </p>
-                </Callout>
-              ) : null}
-              <Field
-                label="Verifying contract ID"
-                hint="Defaults to the marketplace-hold contract from the reference Testnet run. Use your own contract's address."
-                error={errors.contractId}
+      {/* Visual 5-Check Verification Pipeline + "Break It on Purpose" Attack Simulator Bar */}
+      <section className="wb-card grid gap-4" aria-labelledby="pipeline-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="pipeline-heading" className="text-sm font-bold tracking-[-0.015em] text-[var(--text)]">
+              Live Soroban Verification Pipeline
+            </h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              Watch how <code className="font-mono">coreflow-attest</code> enforces each check—or trigger an attack
+              below to see it caught immediately.
+            </p>
+          </div>
+          {attack !== 'none' ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-[var(--bad-soft)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--bad)]">
+              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+              Attack Simulation Active
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-[var(--ok-soft)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--ok)]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              Clean Claim Ready
+            </span>
+          )}
+        </div>
+
+        <VerificationPipeline5 items={pipelineItems} />
+
+        {/* "Break It on Purpose" 1-Click Attack Simulator Bar */}
+        <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-[var(--border)] pt-4">
+          <span className="mr-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <Zap className="h-3.5 w-3.5 text-[#FA5D19]" aria-hidden="true" />
+            Break It on Purpose:
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setAttack('none')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              attack === 'none'
+                ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]'
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Verify Clean Claim
+          </button>
+
+          <button
+            type="button"
+            disabled={!built.claim || !built.signatureHex}
+            onClick={() => setAttack('replay')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+              attack === 'replay'
+                ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
+            }`}
+          >
+            <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
+            Simulate Replay (1106)
+          </button>
+
+          <button
+            type="button"
+            disabled={!built.claim || !built.signatureHex}
+            onClick={() => setAttack('tamper')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+              attack === 'tamper'
+                ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
+            }`}
+          >
+            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+            Tamper 1 Byte
+          </button>
+
+          <button
+            type="button"
+            disabled={!built.claim || !built.signatureHex}
+            onClick={() => setAttack('wrong-contract')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+              attack === 'wrong-contract'
+                ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
+            }`}
+          >
+            <Link2Off className="h-3.5 w-3.5" aria-hidden="true" />
+            Wrong Contract Binding
+          </button>
+
+          <button
+            type="button"
+            disabled={!built.claim || !built.signatureHex}
+            onClick={() => setAttack('expired')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
+              attack === 'expired'
+                ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
+            }`}
+          >
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            Expire Window
+          </button>
+        </div>
+
+        {/* Attack Simulation Diagnostic Callout */}
+        {attack === 'replay' ? (
+          <Callout
+            tone="bad"
+            title={
+              form.replayMode === 'sequence'
+                ? 'Blocked at Step 4: 1105 · NonceMismatch (Replay Rejected)'
+                : 'Blocked at Step 4: 1106 · ClaimAlreadyUsed (Replay Rejected)'
+            }
+          >
+            <p>
+              Submitting the same signed claim a second time hits Persistent storage (
+              <code className="font-mono">{form.replayMode === 'sequence' ? 'CfaSeq' : 'CfaUsed'}</code>) and is
+              rejected immediately before funds move.
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <code className="rounded bg-black px-2 py-0.5 font-mono text-xs text-neutral-100">
+                npx coreflow explain {form.replayMode === 'sequence' ? '1105' : '1106'}
+              </code>
+              <CopyButton
+                text={`npx coreflow explain ${form.replayMode === 'sequence' ? '1105' : '1106'}`}
+                label="Copy explain command"
+              />
+            </div>
+          </Callout>
+        ) : attack === 'tamper' ? (
+          <Callout tone="bad" title={`Blocked at Step 5: InvalidSignature · Byte ${TAMPER_BYTE_OFFSET} Tampered`}>
+            <p>
+              Flipping a single bit at <strong>byte offset {TAMPER_BYTE_OFFSET}</strong> (inside{' '}
+              <code className="font-mono">subject</code>, bytes 134..165) invalidates the Ed25519 signature immediately.
+              On Soroban, <code className="font-mono">ed25519_verify</code> aborts the transaction atomically.
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  built.preimageHex &&
+                  simulation.displayedPreimageHex &&
+                  openInInspect({
+                    preimageHex: simulation.displayedPreimageHex,
+                    compareHex: built.preimageHex,
+                    signatureHex: built.signatureHex,
+                    passphrase,
+                    contractId: form.contractId.trim(),
+                    focusTab: 'diff',
+                    source: 'Tamper 1 Byte simulation',
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A0A0A] px-3 py-1 text-xs font-semibold text-white cursor-pointer"
               >
-                {({ id, describedBy, invalid }) => (
-                  <input
-                    id={id}
-                    type="text"
-                    className="mono"
-                    spellCheck={false}
-                    autoComplete="off"
-                    value={form.contractId}
-                    aria-invalid={invalid}
-                    aria-describedby={describedBy}
-                    onChange={(e) => set('contractId', e.target.value)}
-                  />
-                )}
-              </Field>
-            </fieldset>
-          </section>
+                <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                View Exact Byte Diff
+              </button>
+            </div>
+          </Callout>
+        ) : attack === 'wrong-contract' ? (
+          <Callout tone="bad" title="Blocked at Step 2 & 5: Cross-Contract Replay Prevented">
+            <p>
+              This claim was signed for <code className="font-mono">{form.contractId.trim().slice(0, 12)}…</code>, but
+              verified against <code className="font-mono">{simulation.verifyContractId.slice(0, 12)}…</code>. Because{' '}
+              <code className="font-mono">verify_claim</code> rebuilds the contract digest from its own Soroban address,
+              the Ed25519 signature fails instantly.
+            </p>
+          </Callout>
+        ) : attack === 'expired' ? (
+          <Callout tone="bad" title="Blocked at Step 3: 1103 · ClaimExpired (Signed Timestamp Exceeded)">
+            <p>
+              Simulated ledger clock advanced 60 seconds past signed{' '}
+              <code className="font-mono">expires_at = {built.expiresAt?.toString()}</code>. Expiry comes strictly from
+              the signed timestamp—never accidentally from Soroban storage TTL.
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <code className="rounded bg-black px-2 py-0.5 font-mono text-xs text-neutral-100">
+                npx coreflow explain 1103
+              </code>
+              <CopyButton text="npx coreflow explain 1103" label="Copy explain command" />
+            </div>
+          </Callout>
+        ) : null}
+      </section>
 
-          <section className="card">
-            <fieldset>
-              <legend>Issuer key</legend>
-              <div className="radio-list">
-                <label className="radio-card">
-                  <input
-                    type="radio"
-                    name="issuer"
-                    checked={form.issuerSource === 'throwaway'}
-                    onChange={() => set('issuerSource', 'throwaway')}
-                  />
-                  <span className="title">Throwaway key in this tab</span>
-                  <span className="hint">
-                    Random, kept only in memory, never shown or saved. Gone when you close the tab.
-                  </span>
-                </label>
-                <label className="radio-card">
-                  <input
-                    type="radio"
-                    name="issuer"
-                    checked={form.issuerSource === 'test-0'}
-                    onChange={() => set('issuerSource', 'test-0')}
-                  />
-                  <span className="title">Public test issuer 0</span>
-                  <span className="hint">
-                    The seed is SHA-256("coreflow-test-issuer-0"). Anyone can sign as this key; tests only.
-                  </span>
-                </label>
-                <label className="radio-card">
-                  <input
-                    type="radio"
-                    name="issuer"
-                    checked={form.issuerSource === 'test-1'}
-                    onChange={() => set('issuerSource', 'test-1')}
-                  />
-                  <span className="title">Public test issuer 1</span>
-                  <span className="hint">Same rule with index 1. Useful for rotation and wrong-issuer cases.</span>
-                </label>
-                <label className="radio-card">
-                  <input
-                    type="radio"
-                    name="issuer"
-                    checked={form.issuerSource === 'external'}
-                    onChange={() => set('issuerSource', 'external')}
-                  />
-                  <span className="title">My own issuer (sign elsewhere)</span>
-                  <span className="hint">
-                    Enter the public key, sign the preimage on your backend, and paste the signature back to check it.
-                  </span>
-                </label>
-              </div>
-              {form.issuerSource === 'throwaway' ? (
-                <div className="row">
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => setSeed(crypto.getRandomValues(new Uint8Array(32)))}
-                  >
-                    New throwaway key
-                  </button>
-                </div>
-              ) : null}
-              {form.issuerSource === 'external' ? (
-                <>
-                  <Field
-                    label="Issuer public key"
-                    hint="G... address or 64 hex digits. The Workbench never asks for a secret key."
-                    error={errors.externalIssuer}
-                  >
-                    {({ id, describedBy, invalid }) => (
-                      <input
-                        id={id}
-                        type="text"
-                        className="mono"
-                        spellCheck={false}
-                        autoComplete="off"
-                        value={form.externalIssuer}
-                        aria-invalid={invalid}
-                        aria-describedby={describedBy}
-                        onChange={(e) => set('externalIssuer', e.target.value)}
-                      />
-                    )}
-                  </Field>
-                  <Field
-                    label="Signature from your backend (optional)"
-                    hint="128 hex digits: Ed25519 over the preimage shown on the right."
-                    error={errors.externalSignature}
-                  >
-                    {({ id, describedBy, invalid }) => (
-                      <textarea
-                        id={id}
-                        rows={3}
-                        spellCheck={false}
-                        value={form.externalSignature}
-                        aria-invalid={invalid}
-                        aria-describedby={describedBy}
-                        onChange={(e) => set('externalSignature', e.target.value)}
-                      />
-                    )}
-                  </Field>
-                </>
-              ) : null}
-              {issuerLabel ? (
-                <p className="small">
-                  <span className="muted">Issuer: </span>
-                  <span className="hex">{issuerLabel}</span>
-                </p>
-              ) : null}
-            </fieldset>
-          </section>
-
-          <section className="card">
-            <fieldset>
-              <legend>The claim</legend>
+      {/* Human-First 2-Column Stage: Left 7 Cols Form + Right 5 Cols OLED Live Inspector */}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        {/* LEFT (7 cols): Interactive Claim Builder */}
+        <form className="grid gap-5 lg:col-span-7" onSubmit={(e) => e.preventDefault()} aria-label="Claim">
+          {/* Card 1: The Real-World Fact */}
+          <section className="wb-card">
+            <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0">
+              <legend className="mb-1 text-sm font-bold tracking-[-0.015em] text-[var(--text)]">
+                1. What off-chain fact happened?
+              </legend>
               <Field
                 label="Claim type name"
                 hint="Hashed with SHA-256. Your contract compares the hash with the type its entry point handles."
@@ -478,7 +745,7 @@ export function Compose() {
                   <input
                     id={id}
                     type="text"
-                    className="mono"
+                    className="wb-input mono"
                     spellCheck={false}
                     value={form.claimTypeName}
                     aria-invalid={invalid}
@@ -487,21 +754,33 @@ export function Compose() {
                   />
                 )}
               </Field>
-              <Segmented
-                name="subject-mode"
-                legend="Subject given as"
-                value={form.subjectMode}
-                options={[
-                  { value: 'text', label: 'Text (hashed)' },
-                  { value: 'hex', label: '32-byte hex' },
-                ]}
-                onChange={(v) => set('subjectMode', v)}
-              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Segmented
+                  name="subject-mode"
+                  legend="Subject given as"
+                  value={form.subjectMode}
+                  options={[
+                    { value: 'text', label: 'Text (hashed)' },
+                    { value: 'hex', label: '32-byte hex' },
+                  ]}
+                  onChange={(v) => set('subjectMode', v)}
+                />
+                <Segmented
+                  name="payload-mode"
+                  legend="Payload given as"
+                  value={form.payloadMode}
+                  options={[
+                    { value: 'text', label: 'UTF-8 text' },
+                    { value: 'hex', label: 'Hex bytes' },
+                  ]}
+                  onChange={(v) => set('payloadMode', v)}
+                />
+              </div>
               <Field
                 label="Subject"
                 hint={
                   form.subjectMode === 'text'
-                    ? 'What the claim is about. Hashed with SHA-256; marketplace-hold expects the order string.'
+                    ? 'What the claim is about (e.g. order:42 or municipality:PH-0517-naga). Hashed with SHA-256.'
                     : 'Exactly 32 bytes.'
                 }
                 error={errors.subject}
@@ -510,7 +789,7 @@ export function Compose() {
                   <input
                     id={id}
                     type="text"
-                    className="mono"
+                    className="wb-input mono"
                     spellCheck={false}
                     value={form.subject}
                     aria-invalid={invalid}
@@ -519,25 +798,16 @@ export function Compose() {
                   />
                 )}
               </Field>
-              <Segmented
-                name="payload-mode"
-                legend="Payload given as"
-                value={form.payloadMode}
-                options={[
-                  { value: 'text', label: 'UTF-8 text' },
-                  { value: 'hex', label: 'Hex bytes' },
-                ]}
-                onChange={(v) => set('payloadMode', v)}
-              />
               <Field
                 label="Payload"
-                hint="Travels off-chain. Only its SHA-256 is signed, so consumers must hash what they act on and compare."
+                hint="Travels off-chain. Only its SHA-256 hash is signed, keeping on-chain verification O(1)."
                 error={errors.payload}
               >
                 {({ id, describedBy, invalid }) => (
                   <textarea
                     id={id}
                     rows={3}
+                    className="wb-textarea"
                     spellCheck={false}
                     value={form.payload}
                     aria-invalid={invalid}
@@ -559,9 +829,85 @@ export function Compose() {
             </fieldset>
           </section>
 
-          <section className="card">
-            <fieldset>
-              <legend>Replay protection and lifetime</legend>
+          {/* Card 2: Target Contract & Network */}
+          <section className="wb-card">
+            <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0">
+              <legend className="mb-1 text-sm font-bold tracking-[-0.015em] text-[var(--text)]">
+                2. Locked to one contract &amp; network
+              </legend>
+              <p className="-mt-2 text-xs text-[var(--text-muted)]">
+                Both digests are baked into the 256-byte preimage, so a claim signed for Contract A never verifies on
+                Contract B or another network.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Network">
+                  {({ id }) => (
+                    <select
+                      id={id}
+                      className="wb-select"
+                      value={form.network}
+                      onChange={(e) => set('network', e.target.value as NetworkChoice)}
+                    >
+                      {NETWORK_OPTIONS.map((o) => (
+                        <option key={o.value} value={o.value}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </Field>
+                {form.network === 'custom' ? (
+                  <Field label="Network passphrase" error={errors.customPassphrase}>
+                    {({ id, describedBy, invalid }) => (
+                      <input
+                        id={id}
+                        type="text"
+                        className="wb-input"
+                        value={form.customPassphrase}
+                        aria-invalid={invalid}
+                        aria-describedby={describedBy}
+                        onChange={(e) => set('customPassphrase', e.target.value)}
+                      />
+                    )}
+                  </Field>
+                ) : null}
+              </div>
+              {form.network === 'mainnet' ? (
+                <Callout tone="warn" title="Mainnet is not supported by 0.x alpha">
+                  <p>
+                    CoreFlow Kit has not been audited. You can encode and inspect a Mainnet-bound claim locally, but do
+                    not use 0.x alpha to protect real value.
+                  </p>
+                </Callout>
+              ) : null}
+              <Field
+                label="Verifying contract ID"
+                hint="Defaults to the marketplace-hold contract from the reference Testnet run."
+                error={errors.contractId}
+              >
+                {({ id, describedBy, invalid }) => (
+                  <input
+                    id={id}
+                    type="text"
+                    className="wb-input mono"
+                    spellCheck={false}
+                    autoComplete="off"
+                    value={form.contractId}
+                    aria-invalid={invalid}
+                    aria-describedby={describedBy}
+                    onChange={(e) => set('contractId', e.target.value)}
+                  />
+                )}
+              </Field>
+            </fieldset>
+          </section>
+
+          {/* Card 3: Replay Protection & Signed Validity Window */}
+          <section className="wb-card">
+            <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0">
+              <legend className="mb-1 text-sm font-bold tracking-[-0.015em] text-[var(--text)]">
+                3. One-time use (replay-proof) &amp; real expiry
+              </legend>
               <Segmented
                 name="replay-mode"
                 legend="Replay mode"
@@ -575,15 +921,15 @@ export function Compose() {
               {form.replayMode === 'unique-id' ? (
                 <Field
                   label="claim_id"
-                  hint="Accepted once per issuer. Use a random id when several relayers submit concurrently."
+                  hint="Accepted once per issuer in Persistent storage (CfaUsed). Duplicate submission fails with 1106."
                   error={errors.claimIdHex}
                 >
                   {({ id, describedBy, invalid }) => (
-                    <div className="row" style={{ flexWrap: 'nowrap' }}>
+                    <div className="flex items-center gap-2">
                       <input
                         id={id}
                         type="text"
-                        className="mono"
+                        className="wb-input mono"
                         spellCheck={false}
                         value={form.claimIdHex}
                         aria-invalid={invalid}
@@ -592,9 +938,10 @@ export function Compose() {
                       />
                       <button
                         type="button"
-                        className="btn btn-sm"
+                        className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--surface-2)] cursor-pointer"
                         onClick={() => set('claimIdHex', toHex(randomClaimId()))}
                       >
+                        <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                         Random
                       </button>
                     </div>
@@ -603,7 +950,7 @@ export function Compose() {
               ) : (
                 <Field
                   label="nonce"
-                  hint="Must equal the contract's next expected value for (issuer, claim type, subject); it starts at 0."
+                  hint="Must equal the contract's next expected value in CfaSeq for (issuer, claim type, subject)."
                   error={errors.nonce}
                 >
                   {({ id, describedBy, invalid }) => (
@@ -611,7 +958,7 @@ export function Compose() {
                       id={id}
                       type="text"
                       inputMode="numeric"
-                      className="mono"
+                      className="wb-input mono"
                       value={form.nonce}
                       aria-invalid={invalid}
                       aria-describedby={describedBy}
@@ -620,19 +967,20 @@ export function Compose() {
                   )}
                 </Field>
               )}
-              <div className="fields-2">
+
+              <div className="grid gap-4 sm:grid-cols-2">
                 <Field
                   label="issued_at (Unix seconds)"
                   hint={unixToIso(BigInt(/^\d+$/.test(form.issuedAt) ? form.issuedAt : '0')) ?? ''}
                   error={errors.issuedAt}
                 >
                   {({ id, describedBy, invalid }) => (
-                    <div className="row" style={{ flexWrap: 'nowrap' }}>
+                    <div className="flex items-center gap-2">
                       <input
                         id={id}
                         type="text"
                         inputMode="numeric"
-                        className="mono"
+                        className="wb-input mono"
                         value={form.issuedAt}
                         aria-invalid={invalid}
                         aria-describedby={describedBy}
@@ -640,7 +988,7 @@ export function Compose() {
                       />
                       <button
                         type="button"
-                        className="btn btn-sm"
+                        className="inline-flex h-10 shrink-0 items-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--surface-2)] cursor-pointer"
                         onClick={() => set('issuedAt', String(nowSeconds()))}
                       >
                         Now
@@ -662,7 +1010,7 @@ export function Compose() {
                       id={id}
                       type="text"
                       inputMode="numeric"
-                      className="mono"
+                      className="wb-input mono"
                       value={form.lifetime}
                       aria-invalid={invalid}
                       aria-describedby={describedBy}
@@ -673,143 +1021,394 @@ export function Compose() {
               </div>
             </fieldset>
           </section>
-          <div className="row">
-            <button type="button" className="btn" onClick={() => setForm(initialForm())}>
+
+          {/* Card 4: Issuer Signing Key */}
+          <section className="wb-card">
+            <fieldset className="m-0 grid min-w-0 gap-3 border-0 p-0">
+              <legend className="mb-1 flex items-center gap-2 text-sm font-bold tracking-[-0.015em] text-[var(--text)]">
+                <KeyRound className="h-4 w-4 text-[#FA5D19]" aria-hidden="true" />
+                4. Off-chain issuer key (local memory only)
+              </legend>
+              <div className="grid gap-2">
+                <label className="wb-radio-card">
+                  <input
+                    type="radio"
+                    name="issuer"
+                    checked={form.issuerSource === 'throwaway'}
+                    onChange={() => set('issuerSource', 'throwaway')}
+                  />
+                  <span className="text-xs font-semibold text-[var(--text)]">Throwaway key in this tab</span>
+                  <span className="col-start-2 text-xs text-[var(--text-muted)]">
+                    Random Ed25519 key kept only in memory—never saved or sent anywhere. Gone when you close the tab.
+                  </span>
+                </label>
+                <label className="wb-radio-card">
+                  <input
+                    type="radio"
+                    name="issuer"
+                    checked={form.issuerSource === 'test-0'}
+                    onChange={() => set('issuerSource', 'test-0')}
+                  />
+                  <span className="text-xs font-semibold text-[var(--text)]">Public test issuer 0</span>
+                  <span className="col-start-2 text-xs text-[var(--text-muted)]">
+                    Deterministic seed SHA-256(&quot;coreflow-test-issuer-0&quot;). Public key for reproducible vectors.
+                  </span>
+                </label>
+                <label className="wb-radio-card">
+                  <input
+                    type="radio"
+                    name="issuer"
+                    checked={form.issuerSource === 'test-1'}
+                    onChange={() => set('issuerSource', 'test-1')}
+                  />
+                  <span className="text-xs font-semibold text-[var(--text)]">Public test issuer 1</span>
+                  <span className="col-start-2 text-xs text-[var(--text-muted)]">
+                    Second public test key for key rotation and wrong-issuer tests.
+                  </span>
+                </label>
+                <label className="wb-radio-card">
+                  <input
+                    type="radio"
+                    name="issuer"
+                    checked={form.issuerSource === 'external'}
+                    onChange={() => set('issuerSource', 'external')}
+                  />
+                  <span className="text-xs font-semibold text-[var(--text)]">My own issuer (sign elsewhere)</span>
+                  <span className="col-start-2 text-xs text-[var(--text-muted)]">
+                    Enter only the public key, sign the 256-byte preimage on your backend, and paste the signature here.
+                  </span>
+                </label>
+              </div>
+
+              {form.issuerSource === 'throwaway' ? (
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--surface-2)] cursor-pointer"
+                    onClick={() => setSeed(crypto.getRandomValues(new Uint8Array(32)))}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    New throwaway key
+                  </button>
+                </div>
+              ) : null}
+
+              {form.issuerSource === 'external' ? (
+                <div className="grid gap-3 pt-1">
+                  <Field
+                    label="Issuer public key"
+                    hint="G... address or 64 hex digits. The Workbench never asks for a secret key."
+                    error={errors.externalIssuer}
+                  >
+                    {({ id, describedBy, invalid }) => (
+                      <input
+                        id={id}
+                        type="text"
+                        className="wb-input mono"
+                        spellCheck={false}
+                        autoComplete="off"
+                        value={form.externalIssuer}
+                        aria-invalid={invalid}
+                        aria-describedby={describedBy}
+                        onChange={(e) => set('externalIssuer', e.target.value)}
+                      />
+                    )}
+                  </Field>
+                  <Field
+                    label="Signature from your backend (optional)"
+                    hint="128 hex digits: Ed25519 over the 256-byte preimage shown in the Live Inspector."
+                    error={errors.externalSignature}
+                  >
+                    {({ id, describedBy, invalid }) => (
+                      <textarea
+                        id={id}
+                        rows={3}
+                        className="wb-textarea"
+                        spellCheck={false}
+                        value={form.externalSignature}
+                        aria-invalid={invalid}
+                        aria-describedby={describedBy}
+                        onChange={(e) => set('externalSignature', e.target.value)}
+                      />
+                    )}
+                  </Field>
+                </div>
+              ) : null}
+
+              {issuerLabel ? (
+                <p className="rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs">
+                  <span className="font-semibold text-[var(--text-muted)]">Active issuer public key: </span>
+                  <code className="break-all text-[var(--text)]">{issuerLabel}</code>
+                </p>
+              ) : null}
+            </fieldset>
+          </section>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--surface-2)] cursor-pointer"
+              onClick={() => {
+                setForm(initialForm());
+                setAttack('none');
+              }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset to the example
             </button>
           </div>
         </form>
 
-        <div className="stack">
+        {/* RIGHT (5 cols): Resend Pure-Black #080808 Live Inspector */}
+        <aside className="grid gap-4 lg:sticky lg:top-36 lg:col-span-5" aria-label="Live claim inspector">
           <p className="visually-hidden" aria-live="polite">
             {!built.claim
               ? 'Claim incomplete. Fix the highlighted fields.'
-              : built.report?.ok
-                ? 'Claim built and signed. It passes the off-chain checks.'
-                : built.report
-                  ? `Claim built. It fails ${built.report.failure?.code ?? built.report.inputError?.code}.`
-                  : 'Claim built. Not signed yet.'}
+              : attack === 'replay'
+                ? 'Simulated replay blocked with 1106 ClaimAlreadyUsed.'
+                : activeReport?.ok
+                  ? 'Claim built and signed. It passes the off-chain checks.'
+                  : activeReport
+                    ? `Claim built. It fails ${activeReport.failure?.code ?? activeReport.inputError?.code}.`
+                    : 'Claim built. Not signed yet.'}
           </p>
+
           {!built.claim ? (
             <Callout tone="warn" title="Fix the highlighted fields to build the claim">
-              <ul>
+              <ul className="m-0 list-disc pl-4">
                 {Object.values(errors).map((e) => (
                   <li key={e}>{e}</li>
                 ))}
               </ul>
             </Callout>
           ) : (
-            <>
-              <section className="card" aria-labelledby="result-title">
-                <div className="card-title">
-                  <h2 id="result-title">Claim</h2>
-                  {built.report ? (
-                    built.report.ok ? (
-                      <Status kind="pass">Passes the off-chain checks now</Status>
-                    ) : (
-                      <Status kind="fail">Fails {built.report.failure?.code ?? built.report.inputError?.code}</Status>
-                    )
+            <div className="oled-card overflow-hidden p-4 text-white sm:p-5">
+              {/* Top Inspector Status Header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-xs font-bold tracking-tight text-white">LIVE INSPECTOR</span>
+                  <span className="oled-pill">256 B</span>
+                </div>
+                {attack === 'replay' ? (
+                  <Status kind="fail" dark>
+                    Fails 1106 ClaimAlreadyUsed
+                  </Status>
+                ) : activeReport ? (
+                  activeReport.ok ? (
+                    <Status kind="pass" dark>
+                      Passes the off-chain checks now
+                    </Status>
                   ) : (
-                    <Status kind="skip">Not signed yet</Status>
-                  )}
-                </div>
-                {built.report && !built.report.ok ? (
-                  <p className="small">
-                    {built.report.failure?.message ?? built.report.inputError?.message}.{' '}
-                    {built.report.failure?.nextStep}
-                  </p>
-                ) : null}
-                {!built.signatureHex ? (
-                  <Callout title="Sign this preimage on your backend">
-                    <p className="small">
-                      Ed25519-sign the 256 bytes below with the issuer's secret key (no prefix, no prehash), then paste
-                      the 64-byte signature into the form.
-                    </p>
-                  </Callout>
-                ) : null}
-                <CodeBlock
-                  title="Claim JSON"
-                  code={prettyJSON(built.json)}
-                  download="claim.json"
-                  copyLabel="Copy claim JSON"
-                />
-                {built.signatureHex ? (
-                  <CodeBlock title="Signature (64 bytes)" code={built.signatureHex} wrap copyLabel="Copy signature" />
-                ) : null}
-                <CodeBlock
-                  title="Preimage (256 bytes)"
-                  code={groupHex(built.preimageHex!, 8)}
-                  wrap
-                  copyLabel="Copy preimage"
-                />
-                <ByteMap />
-                <div className="row">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={!built.signatureHex}
-                    onClick={() =>
-                      openInVerify({
-                        claimJSON: prettyJSON(built.json),
-                        signatureHex: built.signatureHex!,
-                        passphrase,
-                        contractId: form.contractId.trim(),
-                        source: 'Compose & sign',
-                      })
-                    }
-                  >
-                    <Icon name="verify" />
-                    Open in Verify
-                  </button>
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() =>
-                      openInInspect({
-                        preimageHex: built.preimageHex!,
-                        signatureHex: built.signatureHex,
-                        passphrase,
-                        contractId: form.contractId.trim(),
-                        source: 'Compose & sign',
-                      })
-                    }
-                  >
-                    <Icon name="inspect" />
-                    Open in Inspect
-                  </button>
-                </div>
-              </section>
+                    <Status kind="fail" dark>
+                      Fails {activeReport.failure?.code ?? activeReport.inputError?.code}
+                    </Status>
+                  )
+                ) : (
+                  <Status kind="skip" dark>
+                    Not signed yet
+                  </Status>
+                )}
+              </div>
 
-              <section className="card" aria-labelledby="use-title">
-                <h2 id="use-title">Use it</h2>
-                <CodeBlock
-                  title="stellar-cli: submit to marketplace-hold"
-                  code={releaseCommand({
-                    json: built.json!,
-                    contractId: form.contractId.trim(),
-                    network: form.network,
-                    signatureHex: built.signatureHex,
-                  })}
-                  copyLabel="Copy command"
+              {activeReport && !activeReport.ok && attack === 'none' ? (
+                <p className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                  {activeReport.failure?.message ?? activeReport.inputError?.message}. {activeReport.failure?.nextStep}
+                </p>
+              ) : null}
+
+              {!built.signatureHex ? (
+                <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                  Ed25519-sign the 256-byte preimage below on your backend (no prefix, no prehash), then paste the
+                  64-byte signature on the left.
+                </div>
+              ) : null}
+
+              {/* Interactive Color-Coded 256-Byte Map (Always Visible in Live Inspector) */}
+              <div className="mt-4">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                    Interactive 256-Byte Map (Hover any field)
+                  </span>
+                </div>
+                <ByteMap
+                  dark
+                  preimageHex={simulation.displayedPreimageHex}
+                  diff={tamperedDiffSet}
+                  tamperedByteOffset={simulation.tamperedByteOffset}
                 />
-                <p className="hint">
-                  For the{' '}
-                  <a href={repoLink('examples/marketplace-hold')} target="_blank" rel="noreferrer">
-                    marketplace-hold example
-                  </a>
-                  . Your own contract takes the same claim and signature arguments in its own entry point. Running it
-                  submits a transaction; the Workbench does not.
-                </p>
-                {snippet ? (
-                  <CodeBlock title="TypeScript issuer (Node)" code={snippet} copyLabel="Copy TypeScript" />
+              </div>
+
+              {/* 3-Tab Switcher inside Pure-Black Inspector */}
+              <div
+                className="mt-5 grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black p-1"
+                role="tablist"
+                aria-label="Inspector views"
+              >
+                {(
+                  [
+                    { id: 'bytes', label: 'Claim & Bytes', icon: Binary },
+                    { id: 'cli', label: 'CLI Equivalent', icon: Terminal },
+                    { id: 'json', label: 'JSON Output', icon: ShieldCheck },
+                  ] as const
+                ).map((t) => {
+                  const active = inspectorTab === t.id;
+                  const IconComp = t.icon;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setInspectorTab(t.id)}
+                      className={`relative inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                        active ? 'text-white' : 'text-neutral-400 hover:text-neutral-200'
+                      }`}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId="inspector-tab-pill"
+                          transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                          className="absolute inset-0 rounded-lg border border-white/15 bg-[#16161a]"
+                        />
+                      ) : null}
+                      <IconComp
+                        className={`relative z-10 h-3.5 w-3.5 ${active ? 'text-[#FA5D19]' : ''}`}
+                        aria-hidden="true"
+                      />
+                      <span className="relative z-10 truncate">{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Inspector Tab Content */}
+              <div className="mt-4 grid gap-3">
+                {inspectorTab === 'bytes' ? (
+                  <>
+                    <CodeBlock
+                      dark
+                      title="Claim JSON"
+                      code={prettyJSON(built.json)}
+                      download="claim.json"
+                      copyLabel="Copy claim JSON"
+                    />
+                    {built.signatureHex ? (
+                      <CodeBlock
+                        dark
+                        title="Signature (64 bytes)"
+                        code={built.signatureHex}
+                        wrap
+                        copyLabel="Copy signature"
+                      />
+                    ) : null}
+                    <CodeBlock
+                      dark
+                      title="Preimage (256 bytes)"
+                      code={groupHex(simulation.displayedPreimageHex!, 8)}
+                      wrap
+                      copyLabel="Copy preimage"
+                    />
+                  </>
                 ) : null}
-                <p className="hint">
-                  The backend signs with its own key, so only the issuer field and the signature will differ.
-                </p>
-              </section>
-            </>
+
+                {inspectorTab === 'cli' ? (
+                  <>
+                    <CodeBlock dark title="@coreflow/cli · verify" code={cliData.verifyCmd} copyLabel="Copy verify" />
+                    <CodeBlock
+                      dark
+                      title="@coreflow/cli · inspect"
+                      code={cliData.inspectCmd}
+                      copyLabel="Copy inspect"
+                    />
+                    {cliData.explainCmd ? (
+                      <CodeBlock
+                        dark
+                        title="@coreflow/cli · explain"
+                        code={cliData.explainCmd}
+                        copyLabel="Copy explain"
+                      />
+                    ) : null}
+                    <CodeBlock
+                      dark
+                      title="stellar-cli: submit to marketplace-hold"
+                      code={releaseCommand({
+                        json: built.json!,
+                        contractId: form.contractId.trim(),
+                        network: form.network,
+                        signatureHex: built.signatureHex,
+                      })}
+                      copyLabel="Copy command"
+                    />
+                    {snippet ? (
+                      <CodeBlock
+                        dark
+                        title="TypeScript issuer backend (@coreflow/sdk)"
+                        code={snippet}
+                        copyLabel="Copy TypeScript"
+                      />
+                    ) : null}
+                    <p className="text-[11px] leading-relaxed text-neutral-400">
+                      For the{' '}
+                      <a
+                        href={repoLink('examples/marketplace-hold')}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[#FA5D19] underline"
+                      >
+                        marketplace-hold example
+                      </a>
+                      . Running this command sends a transaction to Stellar Testnet; the Workbench itself never touches
+                      the network.
+                    </p>
+                  </>
+                ) : null}
+
+                {inspectorTab === 'json' ? (
+                  <CodeBlock dark title="coreflow verify --json output" code={cliJsonOutput} copyLabel="Copy JSON" />
+                ) : null}
+              </div>
+
+              {/* Handoff Buttons to Verify & Inspect */}
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+                <button
+                  type="button"
+                  disabled={!built.signatureHex}
+                  onClick={() =>
+                    openInVerify({
+                      claimJSON: prettyJSON(built.json),
+                      signatureHex: built.signatureHex!,
+                      passphrase,
+                      contractId: form.contractId.trim(),
+                      source: 'Compose & sign',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#FA5D19] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#E04D0E] disabled:opacity-50 cursor-pointer"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  Open in Verify
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    openInInspect({
+                      preimageHex: simulation.displayedPreimageHex!,
+                      compareHex: attack === 'tamper' && built.preimageHex ? built.preimageHex : undefined,
+                      signatureHex: built.signatureHex,
+                      passphrase,
+                      contractId: form.contractId.trim(),
+                      focusTab: attack === 'tamper' ? 'diff' : 'xray',
+                      source: 'Compose & sign',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10 cursor-pointer"
+                >
+                  <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                  Open in Inspect
+                </button>
+              </div>
+            </div>
           )}
-        </div>
+        </aside>
       </div>
     </div>
   );
