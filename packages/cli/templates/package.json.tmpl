@@ -1,0 +1,29 @@
+{
+  "name": "{{PROJECT_NAME}}",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Claim-gated Soroban project scaffolded by @coreflow/cli ({{REPLAY_MODE}} replay mode).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "bindings": "npx @stellar/stellar-sdk generate --wasm ./target/wasm32v1-none/release/{{CRATE_NAME}}.wasm --output-dir ./bindings --contract-name {{CONTRACT_STRUCT}} --overwrite",
+    "sign": "npm run build --silent && node dist/src/sign-claim.js",
+    "testnet": "npm run build --silent && node dist/src/testnet-run.js",
+    "test": "vitest run",
+    "mutation": "bash scripts/mutation-check.sh"
+  },
+  "dependencies": {
+    "@coreflow/sdk": "{{SDK_DEPENDENCY}}",
+    "@stellar/stellar-sdk": "^15.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "typescript": "~5.6.3",
+    "vitest": "^3.2.4"
+  }
+}

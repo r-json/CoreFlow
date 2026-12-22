@@ -22,13 +22,15 @@
 | `verify-and-gate` | Read-only | Node `22.14+`, Rust `1.97.1` (`wasm32v1-none`) | Runs full test, typecheck, `fmt`, `clippy`, `wasm32v1-none` check, and mutation suites for `packages/attest`, `packages/sdk`, `packages/test-vectors`, and `packages/cli` (if present). | None (blocks all publish jobs on failure) |
 | `publish-npm` | GitHub OIDC Trusted Publishing (`id-token: write`, **no `NODE_AUTH_TOKEN` secret**) | Node `22.14+`, npm CLI `>=11.5.1` (auto-provenance) | Verifies `publishConfig.access = "public"` and matching `repository.url`; publishes in dependency order: `@coreflow/test-vectors` → `@coreflow/sdk` → `@coreflow/cli` (conditional if `packages/cli` exists). | `@coreflow/test-vectors`, `@coreflow/sdk`, `@coreflow/cli` (v0.2+) |
 | `publish-crates` | `rust-lang/crates-io-auth-action@v1` (`id-token: write`, short-lived token, **no static `CARGO_REGISTRY_TOKEN`**) | Rust `1.97.1` | Runs `cargo publish --dry-run --locked` before `cargo publish --locked`. | `coreflow-attest` |
-| `clean-install` | Public registry read-only (runs `needs: [publish-npm, publish-crates]`) | 4-job matrix: `os: [ubuntu-latest, macos-latest]` × `node: [22, 24]` + Rust `1.97.1` | Waits for registry propagation (bounded retry loop); creates an empty temp TS project (`npm install @coreflow/sdk@<ver> @coreflow/test-vectors@<ver>`), runs `npm audit signatures`, verifies all 16 vectors in TS; creates an empty temp Rust crate (`cargo add coreflow-attest@=<ver> --features testutils`, `soroban-sdk = "=29.0.1"`), runs all 16 vectors in Rust. | Clean-install verification report |
+| `clean-install` | Public registry read-only (runs `needs: [publish-npm, publish-crates]`) | 4-job matrix: `os: [ubuntu-latest, macos-latest]` × `node: [22, 24]` + Rust `1.97.1` | Waits for registry propagation (bounded retry loop); creates an empty temp TS project (`npm install @coreflow/sdk@<ver> @coreflow/test-vectors@<ver>`), runs `npm audit signatures`, verifies all 16 vectors in TS; creates an empty temp Rust crate (`cargo add coreflow-attest@=<ver> --features testutils`, `soroban-sdk = "=29.0.1"`), runs all 16 vectors in Rust (including `u64::MAX -> NonceOverflow`). | Clean-install verification report |
+| `github-release` | `contents: write` only (isolated from OIDC publish jobs) | Node `22` | Runs `scripts/generate-release-manifest.mjs` to emit `SHA256SUMS.txt`, `release-metadata.json`, changelog excerpt, and CI provenance links, then attaches artifacts to the GitHub Release. | `SHA256SUMS.txt`, `release-metadata.json`, GitHub Release |
 
 ### 1.3 Packaging Hardening Identified During Audit
 
-1. **`packages/sdk/package.json` & `packages/test-vectors/package.json`:** Add `"publishConfig": { "access": "public" }` so scoped `@coreflow/*` packages publish cleanly under npm trusted publishing without needing manual `--access public` overrides.
-2. **`packages/attest/Cargo.toml`:** Add `exclude = ["scripts/", "test_snapshots/", "tests/vectors.rs"]` (or exclude `tests/` from the `.crate` archive while preserving monorepo `cargo test --all-features`) because `tests/vectors.rs` reads `../test-vectors/vectors/claim-v1.json` outside the crate directory, which would otherwise break standalone `.crate` testing. Confirm with `cargo publish --dry-run`.
-3. **One-Time Registry Bootstrap (Owner Action Before Tagging `v0.1.1`):** Ensure the `@coreflow` npm scope and `coreflow-attest` crate have GitHub Actions trusted publisher rules bound to `r-json/CoreFlow` + `.github/workflows/release.yml`.
+1. **`packages/sdk/package.json` & `packages/test-vectors/package.json`:** Added `"publishConfig": { "access": "public" }` and verified exact GitHub casing (`git+https://github.com/r-json/CoreFlow.git`) via `scripts/verify-release-versions.mjs` so scoped `@coreflow/*` packages publish cleanly under npm trusted publishing (`registry-url: 'https://registry.npmjs.org'`, `package-manager-cache: false`, zero `NODE_AUTH_TOKEN`).
+2. **`packages/attest/Cargo.toml`:** Added `exclude = ["scripts/", "test_snapshots/", "tests/"]` and verified `cargo publish --dry-run --locked` passes offline (17 files, 28.9 KiB), while `packages/attest` keeps running `cargo test --all-features` against `packages/test-vectors` in monorepo CI and in the `clean-install` matrix.
+3. **One-Time Registry Bootstrap (`docs/kit/releasing.md`):** Documented the one-time `0.1.0-alpha` bootstrap publish (with `--tag alpha` on npm) required because neither npm nor crates.io permits attaching Trusted Publishing to a non-existent package/crate, followed by binding `release.yml` (filename only on npmjs.com) on both registries, revoking any temporary bootstrap token, and pushing tag `v0.1.1` purely through OIDC.
+4. **Release Automation Scripts (`scripts/`):** Added `scripts/verify-release-versions.mjs` (+ `.test.mjs`) and `scripts/generate-release-manifest.mjs` (+ `.test.mjs`) to enforce tag-to-manifest parity, `Cargo.lock` sync, `publishConfig`, `repository.url` casing, and release checksum manifests.
 
 ---
 
@@ -52,6 +54,7 @@ packages/cli/
 │   ├── bin.ts              # CLI entrypoint, exit-code dispatch, global --json / --help / --version
 │   ├── cli.ts              # Pure command dispatcher (injectable stdin/stdout/stderr/env for tests)
 │   ├── exitCodes.ts        # Documented stable exit codes
+│   ├── format.ts           # Shared hex/time formatting aligned with apps/workbench
 │   ├── catalog.ts          # Shared error explanations (1101–1109, SDK, Host Error(Crypto, InvalidInput))
 │   ├── io.ts               # Safe JSON/hex/file reading & secret loader (env/file only; rejects CLI args)
 │   └── commands/
@@ -60,23 +63,25 @@ packages/cli/
 │       ├── inspect.ts      # Week 1: inspect
 │       ├── diff.ts         # Week 1: diff
 │       ├── explain.ts      # Week 1: explain
-│       └── doctor.ts       # Week 2: doctor
+│       ├── doctor.ts       # Week 2: doctor
+│       └── create.ts       # Week 2: create
 └── test/
+    ├── helpers.ts
     ├── sign.test.ts
     ├── verify.test.ts
     ├── inspect.test.ts
     ├── diff.test.ts
     ├── explain.test.ts
-    └── vectors-parity.test.ts
+    └── golden-parity.test.ts  # Week 2: 16-vector Workbench parity
 ```
 
 ### 2.2 Documented Exit-Code Contract
 
 | Exit Code | Constant | Meaning |
 | --- | --- | --- |
-| `0` | `EXIT_OK` | Command succeeded (`verify` passed all off-chain checks, `diff` found 0 differences, `sign`/`inspect`/`explain` succeeded). |
+| `0` | `EXIT_OK` | Command succeeded (`verify` passed all off-chain checks, `diff` identical, `sign`/`inspect`/`explain` succeeded — including `explain` unknown-code caveat responses). |
 | `1` | `EXIT_VERIFICATION_FAILED` | Domain check failed (`verify` detected `1102`/`1103`/`1104`/`InvalidSignature`, `diff` found ≥1 differing field, or `doctor` check failed in Week 2). |
-| `2` | `EXIT_USAGE_OR_INPUT` | Invalid CLI flags, missing/malformed JSON/hex input, rejected raw secret passed via CLI flag, or unrecognized error query in `explain`. |
+| `2` | `EXIT_USAGE_OR_INPUT` | Invalid CLI flags, missing/malformed JSON/hex input, or rejected raw secret passed via CLI flag. |
 | `3` | `EXIT_IO_OR_ENV` | Unreadable key/claim file or missing secret environment variable (`--key-env`). |
 
 ### 2.3 Week 1 Command Specifications (All Support `--json`)

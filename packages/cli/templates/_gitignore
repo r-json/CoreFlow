@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+bindings/
+evidence/
+.env
+.env.*
+*.log
+*.wasm
+SHA256SUMS.txt

@@ -17,9 +17,20 @@ This repository holds two things, documented separately:
 | [kit/roadmap.md](kit/roadmap.md) | The proposed v0.2.0-alpha plan: deliverables and acceptance checks. |
 | [kit/releasing.md](kit/releasing.md) | OIDC trusted publishing runbook (one-time bootstrap, `v0.1.1` proof, and `v0.2.0-alpha`). |
 | [../apps/workbench](../apps/workbench) | The Workbench browser tool. |
-| [../packages/sdk](../packages/sdk), [../packages/attest](../packages/attest), [../packages/test-vectors](../packages/test-vectors) | Package documentation. |
+| [../packages/sdk](../packages/sdk), [../packages/attest](../packages/attest), [../packages/test-vectors](../packages/test-vectors), [../packages/cli](../packages/cli) | Package documentation. |
 | [../examples/marketplace-hold](../examples/marketplace-hold) | The worked example and its Testnet end-to-end script. |
 | [evidence/testnet-archive/kit-e2e](evidence/testnet-archive/kit-e2e/manifest.json) | Archived Horizon responses for the kit's Testnet runs. |
+
+## CoreFlow Kit `v0.2.0-alpha` Governance, Design Plans & Sprint Closure Packs
+
+Program governance and PUP CCIS SE2 documentation for the approved 4-week (160h) Instawards SOW on `kit/v0.2.0-alpha`:
+
+| Area | Documents |
+|---|---|
+| Engineering Rules & Planning | [../CLAUDE.md](../CLAUDE.md), [01-project-planning-and-risk-analysis.md](01-project-planning-and-risk-analysis.md), [02-requirements-and-project-planning.md](02-requirements-and-project-planning.md) |
+| Weekly Software Design Plans | [03-software-design-plan-week1.md](03-software-design-plan-week1.md), [03-software-design-plan-week2.md](03-software-design-plan-week2.md) |
+| Sprint 1 Closure Pack (`696651c`, `663ad66`) | [release-notes-v0.1.1-sprint1.md](sprint-1/release-notes-v0.1.1-sprint1.md), [user-story-report.md](sprint-1/user-story-report.md), [test-case-report.md](sprint-1/test-case-report.md), [planned-vs-actual.md](sprint-1/planned-vs-actual.md), [sprint-sign-off.md](sprint-1/sprint-sign-off.md), [retrospective.md](sprint-1/retrospective.md) |
+| Sprint 2 Closure Pack (`8b6d9a7`) | [release-notes-sprint2-cli-scaffold.md](sprint-2/release-notes-sprint2-cli-scaffold.md), [user-story-report.md](sprint-2/user-story-report.md), [test-case-report.md](sprint-2/test-case-report.md), [planned-vs-actual.md](sprint-2/planned-vs-actual.md), [sprint-sign-off.md](sprint-2/sprint-sign-off.md), [retrospective.md](sprint-2/retrospective.md) |
 
 ## CoreFlow payroll app (reference application)
 

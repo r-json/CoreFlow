@@ -1,0 +1,28 @@
+# `@coreflow/cli`
+
+> **Unaudited, Stellar Testnet only.** Do not use to protect real value.
+
+Command-line toolkit for [CoreFlow Kit](https://github.com/r-json/CoreFlow): sign, verify, inspect, diff, explain, validate toolchains, and scaffold claim-gated Soroban workspaces (`docs/kit/claim-format.md`, wire version 1).
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `coreflow sign` | Build and sign a 256-byte wire-v1 claim using an issuer key loaded strictly from `--key-env` or `--key-file` (never CLI arguments). |
+| `coreflow verify` | Pre-verify a claim off-chain in exact Soroban verifier order (`1101–1109`) and exit non-zero on failure. |
+| `coreflow inspect` | Decode a 256-byte claim preimage into all 14 fields with byte offsets, sizes, hex values, and meanings. |
+| `coreflow diff` | Compare two 256-byte preimages byte-for-byte, identifying every differing field and first differing byte offset. |
+| `coreflow explain` | Map contract error codes (`1101–1109`), `Error(Contract, #XXXX)`, `Error(Crypto, InvalidInput)`, and SDK errors to causes and next steps. |
+| `coreflow doctor` | Validate local Node.js (`>=22`), Rust toolchain pinned in `rust-toolchain.toml`, `wasm32v1-none` target on that pinned toolchain, and Stellar CLI `30.0+`. |
+| `coreflow create` | Scaffold a complete claim-gated Soroban Cargo workspace + TypeScript package (`--replay sequence` or `--replay unique-id`), exact-auth tests (no `mock_all_auths`), mutation check, typed bindings script, Testnet runner, and SEP-55 attested WASM workflow. |
+
+Every command supports `--json` and emits valid JSON on `stdout` across all exit codes:
+
+- `0` — Success (`verify` passed all off-chain checks, `diff` identical, `doctor` all checks pass, `sign`/`inspect`/`explain`/`create` succeeded)
+- `1` — Verification, diff, or toolchain check failure (`1102`/`1103`/`1104`/`InvalidSignature`/`IssuerMismatch`/preimage differences/`doctor` failure)
+- `2` — Usage, flag, or malformed input error (including rejected raw secret CLI arguments or non-empty target directory without `--force`)
+- `3` — Missing/unreadable file or unset secret environment variable
+
+## License
+
+Apache-2.0
