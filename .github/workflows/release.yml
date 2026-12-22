@@ -50,7 +50,7 @@ jobs:
           components: clippy, rustfmt
 
       - name: Run release script unit tests
-        run: node --test scripts/verify-release-versions.test.mjs scripts/generate-release-manifest.test.mjs
+        run: node --test scripts/tests/verify-release-versions.mjs scripts/tests/generate-release-manifest.mjs
 
       - name: Validate release tag against all package manifests
         id: meta

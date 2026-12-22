@@ -4,10 +4,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { verifyReleaseVersions, computeNpmDistTag } from './verify-release-versions.mjs';
+import { verifyReleaseVersions, computeNpmDistTag } from '../verify-release-versions.mjs';
 
-const REPO_ROOT = path.resolve(import.meta.dirname, '..');
-const SCRIPT_PATH = path.join(import.meta.dirname, 'verify-release-versions.mjs');
+const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
+const SCRIPT_PATH = path.resolve(import.meta.dirname, '..', 'verify-release-versions.mjs');
 
 function makeFixtureRepo(overrides = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'coreflow-release-test-'));
