@@ -171,7 +171,7 @@ jobs:
       - name: Pack @coreflow/cli and @coreflow/sdk tarballs and smoke-test clean install
         run: |
           mkdir -p "$GITHUB_WORKSPACE/cli-tarballs"
-          npm --prefix ../sdk pack --pack-destination "$GITHUB_WORKSPACE/cli-tarballs"
+          (cd ../sdk && npm pack --pack-destination "$GITHUB_WORKSPACE/cli-tarballs")
           npm pack --pack-destination "$GITHUB_WORKSPACE/cli-tarballs"
           SDK_TGZ="$(ls "$GITHUB_WORKSPACE"/cli-tarballs/coreflow-sdk-*.tgz)"
           CLI_TGZ="$(ls "$GITHUB_WORKSPACE"/cli-tarballs/coreflow-cli-*.tgz)"
