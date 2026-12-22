@@ -250,12 +250,6 @@ jobs:
             ~/.cargo/git
           key: kit-scaffold-cargo-${{ runner.os }}-${{ hashFiles('packages/attest/Cargo.lock') }}
 
-      - name: Build local @coreflow/sdk for scaffold --sdk-path
-        working-directory: packages/sdk
-        run: |
-          npm ci
-          npm run build
-
       - name: Download @coreflow/cli CI tarballs
         uses: actions/download-artifact@v4
         with:
@@ -275,7 +269,7 @@ jobs:
             npx coreflow create /tmp/scaffold-demo \
               --replay "${{ matrix.replay }}" \
               --attest-path "$GITHUB_WORKSPACE/packages/attest" \
-              --sdk-path "$GITHUB_WORKSPACE/packages/sdk" \
+              --sdk-path "$SDK_TGZ" \
               --json
           )
 
