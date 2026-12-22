@@ -5,6 +5,12 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows [Semantic Versioning](https://semver.org/) (the 0.x series may
 change the API between minor versions).
 
+## [0.1.1] - 2026-12-23
+
+### Changed
+- First crates.io OIDC Trusted Publishing release (`rust-lang/crates-io-auth-action`) proving automated registry publishing and the 4-job `clean-install` matrix.
+- Excluded monorepo-only `scripts/`, `test_snapshots/`, and `tests/` from the published `.crate` archive so `cargo publish --locked` builds cleanly standalone.
+
 ## [0.1.0-alpha] - 2026-10-18
 
 ### Added

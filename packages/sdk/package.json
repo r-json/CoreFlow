@@ -1,6 +1,6 @@
 {
   "name": "@coreflow/sdk",
-  "version": "0.1.0-alpha",
+  "version": "0.1.1",
   "description": "Encode, sign and verify signed claims for Soroban contracts.",
   "type": "module",
   "license": "Apache-2.0",
