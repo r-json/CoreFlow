@@ -99,6 +99,7 @@ test('recorded Testnet claims re-verify offline', async ({ page }) => {
 test('keyboard: skip link reaches the content and the error lookup works', async ({ page, isMobile }) => {
   test.skip(isMobile, 'keyboard flow checked on desktop');
   await page.goto('./#/errors');
+  await expect(page.getByRole('heading', { level: 1, name: 'Error codes' })).toBeVisible();
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await expect(skip).toBeFocused();
