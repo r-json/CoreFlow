@@ -1,22 +1,36 @@
 {
-  "buildCommand": "npm run vercel-build",
-  "installCommand": "npm install",
-  "outputDirectory": ".next",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm --prefix packages/sdk ci && npm --prefix packages/sdk run build && npm --prefix apps/workbench ci",
+  "buildCommand": "npm --prefix apps/workbench run build",
+  "outputDirectory": "apps/workbench/dist",
   "git": {
     "deploymentEnabled": {
-      "main": false,
-      "feat/*": false,
-      "fix/*": false
+      "main": true
     }
   },
-  "crons": [
+  "headers": [
     {
-      "path": "/api/indexer/run",
-      "schedule": "0 0 * * *"
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
-      "path": "/api/reconciliation/run",
-      "schedule": "30 0 * * *"
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
     }
   ]
 }

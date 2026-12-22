@@ -28,7 +28,7 @@ export function LandingNavbar() {
       {/* Clerk-style Slim Black Announcement Ribbon */}
       <div className="flex min-h-9 w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-black px-4 py-2 text-center text-xs text-neutral-300">
         <span className="font-medium text-neutral-200">
-          CoreFlow Kit <span className="mx-1 text-neutral-600">·</span> Apache-2.0{' '}
+          CoreFlow <span className="mx-1 text-neutral-600">·</span> Apache-2.0{' '}
           <span className="mx-1 text-neutral-600">·</span> Stellar Testnet Only{' '}
           <span className="text-amber-400">(Unaudited Alpha)</span>
         </span>
@@ -53,7 +53,7 @@ export function LandingNavbar() {
             className="flex shrink-0 items-center gap-2 text-[var(--text)] no-underline sm:gap-2.5"
           >
             <CoreFlowMark className="h-5" />
-            <span className="whitespace-nowrap text-sm font-bold tracking-[-0.025em]">CoreFlow Kit</span>
+            <span className="whitespace-nowrap text-sm font-bold tracking-[-0.025em]">CoreFlow</span>
             <span className="hidden items-center gap-1 whitespace-nowrap rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-muted)] lg:inline-flex">
               <span>v0.2</span>
               <span className="text-[#0070F3]">alpha</span>

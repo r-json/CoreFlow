@@ -1,6 +1,6 @@
 # marketplace-hold
 
-A worked example of CoreFlow Kit: a payment hold that is released by a signed
+A worked example of CoreFlow: a payment hold that is released by a signed
 delivery claim.
 
 **Status: 0.1.0-alpha - unaudited, testnet only.**

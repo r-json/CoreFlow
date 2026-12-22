@@ -2,7 +2,7 @@
 
 > **Unaudited, Stellar Testnet only.** Do not use to protect real value.
 
-Command-line toolkit for [CoreFlow Kit](https://github.com/r-json/CoreFlow): sign, verify, inspect, diff, explain, validate toolchains, and scaffold claim-gated Soroban workspaces (`docs/kit/claim-format.md`, wire version 1).
+Command-line toolkit for [CoreFlow](https://github.com/r-json/CoreFlow): sign, verify, inspect, diff, explain, validate toolchains, and scaffold claim-gated Soroban workspaces (`docs/kit/claim-format.md`, wire version 1).
 
 ## Commands
 

@@ -1,7 +1,7 @@
 {
   "name": "@coreflow/workbench",
   "version": "0.1.0-alpha",
-  "description": "CoreFlow Kit Workbench: compose, sign, inspect and verify signed claims for Soroban contracts in the browser.",
+  "description": "CoreFlow Workbench: compose, sign, inspect and verify signed claims for Soroban contracts in the browser.",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",

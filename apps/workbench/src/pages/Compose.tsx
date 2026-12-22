@@ -875,8 +875,8 @@ export function Compose() {
               {form.network === 'mainnet' ? (
                 <Callout tone="warn" title="Mainnet is not supported by 0.x alpha">
                   <p>
-                    CoreFlow Kit has not been audited. You can encode and inspect a Mainnet-bound claim locally, but do
-                    not use 0.x alpha to protect real value.
+                    CoreFlow has not been audited. You can encode and inspect a Mainnet-bound claim locally, but do not
+                    use 0.x alpha to protect real value.
                   </p>
                 </Callout>
               ) : null}
