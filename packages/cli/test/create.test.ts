@@ -110,17 +110,21 @@ describe('coreflow create scaffold', () => {
     }
   });
 
-  it('preserves all template files (including _gitignore and _github/workflows/release-wasm.yml) inside npm pack --dry-run', () => {
-    const out = execFileSync('npm', ['pack', '--dry-run', '--json'], {
-      cwd: CLI_DIR,
-      encoding: 'utf8',
-    });
-    const parsed = JSON.parse(out) as [{ files: { path: string }[] }];
-    const filePaths = parsed[0].files.map((f) => f.path);
-    expect(filePaths).toContain('templates/_gitignore');
-    expect(filePaths).toContain('templates/_github/workflows/release-wasm.yml');
-    expect(filePaths).toContain('templates/contracts/src/lib.rs.tmpl');
-    expect(filePaths).toContain('templates/contracts/tests/contract.rs.tmpl');
-    expect(filePaths).toContain('templates/scripts/mutation-check.sh.tmpl');
-  });
+  it(
+    'preserves all template files (including _gitignore and _github/workflows/release-wasm.yml) inside npm pack --dry-run',
+    () => {
+      const out = execFileSync('npm', ['pack', '--dry-run', '--json'], {
+        cwd: CLI_DIR,
+        encoding: 'utf8',
+      });
+      const parsed = JSON.parse(out) as [{ files: { path: string }[] }];
+      const filePaths = parsed[0].files.map((f) => f.path);
+      expect(filePaths).toContain('templates/_gitignore');
+      expect(filePaths).toContain('templates/_github/workflows/release-wasm.yml');
+      expect(filePaths).toContain('templates/contracts/src/lib.rs.tmpl');
+      expect(filePaths).toContain('templates/contracts/tests/contract.rs.tmpl');
+      expect(filePaths).toContain('templates/scripts/mutation-check.sh.tmpl');
+    },
+    20_000,
+  );
 });

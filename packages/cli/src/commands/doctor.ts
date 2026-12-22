@@ -33,7 +33,11 @@ export interface DoctorCheck {
 const DEFAULT_PROBE: DoctorProbe = {
   nodeVersion: process.versions.node,
   exec: (cmd, args) => {
-    const r = spawnSync(cmd, args, { encoding: 'utf8' });
+    const r = spawnSync(cmd, args, {
+      encoding: 'utf8',
+      timeout: 4000,
+      env: { ...process.env, RUSTUP_AUTO_INSTALL: '0' },
+    });
     if (r.error) {
       return { ok: false, stdout: '', stderr: r.error.message };
     }
