@@ -1,0 +1,3142 @@
+{
+  "schemaVersion": 1,
+  "vectorsVersion": 1,
+  "verify": {
+    "sequence-first": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "pass"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ]
+    },
+    "sequence-next": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "pass"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ]
+    },
+    "unique-id": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000100000000000000003a9cca63531df92dbe9bea1d34211f9798de8f858811ee8c3e42c4d118963632000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "pass"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ]
+    },
+    "xdr-payload": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef1203818dadffa8e5e059553682b826333b8de4a057dfc3f723d223d2a0c7f3547d739f406a65b7ca2bd3160d608aa5f39ffd6299c0f3582cf7bac5d9aabb2302fcd4015bc627523e9b2ece0b4d39873c7b3018a7a46e0c96e4c3fe6dd1e62605725010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "pass"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ]
+    },
+    "u64-extremes": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b200000ffffffffffffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffff",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "pass"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ]
+    },
+    "mainnet-second-issuer": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "preimageHex": "4346434c00017ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a979253b0edfebadba9bd8e04b8ef82e2271841882087a78092e0e7c0c99067814d4c1b57789af50fc5471fcab4277b9617fa03cca9ba8e4085dd1488f4be582775c461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a15e03a86f3d71c032fd597dfc3e881a56a01850467348d58f15af98c5715ea6c373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "pass"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ]
+    },
+    "expired": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790003601",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "fail"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "not-reached"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "not-reached"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "ClaimExpired",
+        "message": "claim expired at 1790003600, now is 1790003601",
+        "nextStep": "Ask the issuer for a fresh claim.",
+        "onChainCode": 1103
+      }
+    },
+    "empty-window": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790000000",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab13b80",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "fail"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "not-reached"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "not-reached"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "not-reached"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "InvalidWindow",
+        "message": "expiresAt must be later than issuedAt",
+        "nextStep": "expires_at must be later than issued_at.",
+        "onChainCode": 1102
+      }
+    },
+    "sequence-with-claim-id": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "fail"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "not-reached"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "InvalidReplayFields",
+        "message": "sequence claims must not carry a claim_id",
+        "nextStep": "Sequence claims need a zero claim_id; unique-id claims need nonce = 0.",
+        "onChainCode": 1104
+      }
+    },
+    "unique-id-with-nonce": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000100000000000000005ad11aeaba09c54d5f3d74fd42805b832c40a6973e9693fbab6b5c1b3bbefc12000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "fail"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "not-reached"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "InvalidReplayFields",
+        "message": "unique-id claims must carry nonce 0",
+        "nextStep": "Sequence claims need a zero claim_id; unique-id claims need nonce = 0.",
+        "onChainCode": 1104
+      }
+    },
+    "other-network": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "fail"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "InvalidSignature",
+        "message": "signature does not match this claim, network and contract",
+        "nextStep": "The signature does not match this claim under this network and contract. Re-sign with the issuer key using the same claim and context."
+      }
+    },
+    "other-contract": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "fail"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "InvalidSignature",
+        "message": "signature does not match this claim, network and contract",
+        "nextStep": "The signature does not match this claim under this network and contract. Re-sign with the issuer key using the same claim and context."
+      }
+    },
+    "tampered-subject": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ad4dda5eb099587801d5c1e2058c172599aef02233dd9f346c11b2b5dadd00b9b373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "fail"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "InvalidSignature",
+        "message": "signature does not match this claim, network and contract",
+        "nextStep": "The signature does not match this claim under this network and contract. Re-sign with the issuer key using the same claim and context."
+      }
+    },
+    "tampered-expiry": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab157a0",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "fail"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "InvalidSignature",
+        "message": "signature does not match this claim, network and contract",
+        "nextStep": "The signature does not match this claim under this network and contract. Re-sign with the issuer key using the same claim and context."
+      }
+    },
+    "wrong-issuer-key": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "fail"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "InvalidSignature",
+        "message": "signature does not match this claim, network and contract",
+        "nextStep": "The signature does not match this claim under this network and contract. Re-sign with the issuer key using the same claim and context."
+      }
+    },
+    "zero-signature": {
+      "ok": false,
+      "exitCode": 1,
+      "now": "1790000060",
+      "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd4728942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087ada68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006ab13b80000000006ab14990",
+      "steps": [
+        {
+          "n": 1,
+          "id": "registry",
+          "title": "Issuer registered",
+          "rule": "The issuer key is in the contract's issuer registry (1101).",
+          "note": "Registry state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 2,
+          "id": "window",
+          "title": "Validity window",
+          "rule": "expires_at is later than issued_at (1102).",
+          "status": "pass"
+        },
+        {
+          "n": 3,
+          "id": "expiry",
+          "title": "Not expired",
+          "rule": "The current time is at or before expires_at (1103).",
+          "status": "pass"
+        },
+        {
+          "n": 4,
+          "id": "replay-fields",
+          "title": "Replay fields",
+          "rule": "Sequence claims carry a zero claim_id; unique-id claims carry nonce 0 (1104).",
+          "status": "pass"
+        },
+        {
+          "n": 5,
+          "id": "replay-state",
+          "title": "Not replayed",
+          "rule": "Sequence: nonce equals the next expected value (1105). Unique-id: never accepted before (1106).",
+          "note": "Replay state lives on-chain. Only the contract can check it.",
+          "status": "contract-only"
+        },
+        {
+          "n": 6,
+          "id": "signature",
+          "title": "Signature",
+          "rule": "Ed25519 over the 256-byte preimage, rebuilt for this network and contract.",
+          "status": "fail"
+        },
+        {
+          "n": 7,
+          "id": "consume",
+          "title": "Consume",
+          "rule": "The contract stores nonce + 1 (overflow is 1107) or records the claim_id.",
+          "note": "A write the contract makes when it accepts the claim.",
+          "status": "contract-only"
+        }
+      ],
+      "failure": {
+        "code": "InvalidSignature",
+        "message": "signature does not match this claim, network and contract",
+        "nextStep": "The signature does not match this claim under this network and contract. Re-sign with the issuer key using the same claim and context."
+      }
+    }
+  },
+  "inspect": {
+    "sequence-first": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "sequence-next": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000001",
+          "meaning": "Sequence number 1",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "unique-id": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "01",
+          "meaning": "1: unique-id",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "0, as unique-id mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "3a9cca63531df92dbe9bea1d34211f9798de8f858811ee8c3e42c4d118963632",
+          "meaning": "One-time identifier, accepted once per issuer",
+          "tone": "neutral"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "xdr-payload": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "3818dadffa8e5e059553682b826333b8de4a057dfc3f723d223d2a0c7f3547d7",
+          "meaning": "SHA-256 of a claim type name not listed here",
+          "tone": "neutral"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "39f406a65b7ca2bd3160d608aa5f39ffd6299c0f3582cf7bac5d9aabb2302fcd",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "4015bc627523e9b2ece0b4d39873c7b3018a7a46e0c96e4c3fe6dd1e62605725",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "01",
+          "meaning": "1: XDR ScVal",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "u64-extremes": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "ffffffffffffffff",
+          "meaning": "Sequence number 18446744073709551615",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "0 = 1970-01-01T00:00:00Z (now)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "ffffffffffffffff",
+          "meaning": "18446744073709551615 (beyond any calendar date)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "mainnet-second-issuer": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "7ac33997544e3175d266bd022439b22cdb16508c01163f26e5cb2a3e1045a979",
+          "meaning": "Matches \"Public Global Stellar Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "253b0edfebadba9bd8e04b8ef82e2271841882087a78092e0e7c0c99067814d4",
+          "meaning": "Matches CBA7D5OGSJGEYXP6PPDJJEGIJ2YCIF52XBLZ63K6FQLYMJG4TD7TX5BZ",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "c1b57789af50fc5471fcab4277b9617fa03cca9ba8e4085dd1488f4be582775c",
+          "meaning": "GDA3K54JV5IPYVDR7SVUE55ZMF72APGKTOUOICC52FEI6S7FQJ3VZDNR",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "15e03a86f3d71c032fd597dfc3e881a56a01850467348d58f15af98c5715ea6c",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "expired": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790003601",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 h ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (now)",
+          "tone": "warn"
+        }
+      ],
+      "warnings": [
+        "This claim has expired; a contract would now reject it with 1103 ClaimExpired."
+      ]
+    },
+    "empty-window": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000000",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (now)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (now)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": [
+        "expires_at is not later than issued_at; the contract rejects it with 1102 InvalidWindow."
+      ]
+    },
+    "sequence-with-claim-id": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "unique-id-with-nonce": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "01",
+          "meaning": "1: unique-id",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "0, as unique-id mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "5ad11aeaba09c54d5f3d74fd42805b832c40a6973e9693fbab6b5c1b3bbefc12",
+          "meaning": "One-time identifier, accepted once per issuer",
+          "tone": "neutral"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "other-network": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "other-contract": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "tampered-subject": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "d4dda5eb099587801d5c1e2058c172599aef02233dd9f346c11b2b5dadd00b9b",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "tampered-expiry": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab157a0",
+          "meaning": "1790007200 = 2026-09-21T16:13:20Z (in 1 h)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "wrong-issuer-key": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    },
+    "zero-signature": {
+      "ok": true,
+      "exitCode": 0,
+      "now": "1790000060",
+      "rows": [
+        {
+          "name": "magic",
+          "offset": 0,
+          "size": 4,
+          "hex": "4346434c",
+          "meaning": "\"CFCL\", the CoreFlow claim marker",
+          "tone": "ok"
+        },
+        {
+          "name": "version",
+          "offset": 4,
+          "size": 2,
+          "hex": "0001",
+          "meaning": "Wire version 1 (claim-format v0.1)",
+          "tone": "ok"
+        },
+        {
+          "name": "network_id",
+          "offset": 6,
+          "size": 32,
+          "hex": "cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472",
+          "meaning": "Matches \"Test SDF Network ; September 2015\"",
+          "tone": "ok"
+        },
+        {
+          "name": "contract",
+          "offset": 38,
+          "size": 32,
+          "hex": "8942a92d87fed72917e382d023f50e155473a669bb0fbed2a6a29444a0b69672",
+          "meaning": "Matches CBWDWZ64DEYTQ4GUFIJAX73W4YSXWYC776N6N3L7M3OMHZNALI2A4I25",
+          "tone": "ok"
+        },
+        {
+          "name": "issuer",
+          "offset": 70,
+          "size": 32,
+          "hex": "b35fe662038bcced74729876b2bf3cd3875594e93626e7890b2bc70821eef120",
+          "meaning": "GCZV7ZTCAOF4Z3LUOKMHNMV7HTJYOVMU5E3CNZ4JBMV4OCBB53YSAGDJ",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_type",
+          "offset": 102,
+          "size": 32,
+          "hex": "461dc67f71d6957f2f6f9b872cf4c4f113f79ca3007af51f8ad7701ed22b087a",
+          "meaning": "SHA-256(\"marketplace.delivery.v1\")",
+          "tone": "ok"
+        },
+        {
+          "name": "subject",
+          "offset": 134,
+          "size": 32,
+          "hex": "da68380de022bac727782efee3c495d4ae08ba3233b4976543cb5247b100424a",
+          "meaning": "Chosen by the application, e.g. SHA-256(\"order:42\")",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_hash",
+          "offset": 166,
+          "size": 32,
+          "hex": "373e0712c83cffe15ff427b60e788b549f82496fe5fd5391f7921832b04c6b20",
+          "meaning": "SHA-256 of the off-chain payload",
+          "tone": "neutral"
+        },
+        {
+          "name": "payload_encoding",
+          "offset": 198,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: raw bytes",
+          "tone": "neutral"
+        },
+        {
+          "name": "replay_mode",
+          "offset": 199,
+          "size": 1,
+          "hex": "00",
+          "meaning": "0: sequence",
+          "tone": "neutral"
+        },
+        {
+          "name": "nonce",
+          "offset": 200,
+          "size": 8,
+          "hex": "0000000000000000",
+          "meaning": "Sequence number 0",
+          "tone": "neutral"
+        },
+        {
+          "name": "claim_id",
+          "offset": 208,
+          "size": 32,
+          "hex": "0000000000000000000000000000000000000000000000000000000000000000",
+          "meaning": "All zero, as sequence mode requires",
+          "tone": "ok"
+        },
+        {
+          "name": "issued_at",
+          "offset": 240,
+          "size": 8,
+          "hex": "000000006ab13b80",
+          "meaning": "1790000000 = 2026-09-21T14:13:20Z (1 min ago)",
+          "tone": "neutral"
+        },
+        {
+          "name": "expires_at",
+          "offset": 248,
+          "size": 8,
+          "hex": "000000006ab14990",
+          "meaning": "1790003600 = 2026-09-21T15:13:20Z (in 59 min)",
+          "tone": "neutral"
+        }
+      ],
+      "warnings": []
+    }
+  },
+  "explain": {
+    "1101": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "1101",
+      "entries": [
+        {
+          "scope": "kit",
+          "code": 1101,
+          "name": "IssuerNotRegistered",
+          "meaning": "The signing key is not in this contract's issuer registry.",
+          "nextStep": "The signing key is not registered on this contract; register it or sign with a registered key.",
+          "step": 1
+        }
+      ]
+    },
+    "1102": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "1102",
+      "entries": [
+        {
+          "scope": "kit",
+          "code": 1102,
+          "name": "InvalidWindow",
+          "meaning": "expires_at is not later than issued_at.",
+          "nextStep": "expires_at must be later than issued_at.",
+          "step": 2
+        }
+      ]
+    },
+    "1103": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "1103",
+      "entries": [
+        {
+          "scope": "kit",
+          "code": 1103,
+          "name": "ClaimExpired",
+          "meaning": "The ledger time is past expires_at.",
+          "nextStep": "Ask the issuer for a fresh claim.",
+          "step": 3
+        }
+      ]
+    },
+    "1104": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "1104",
+      "entries": [
+        {
+          "scope": "kit",
+          "code": 1104,
+          "name": "InvalidReplayFields",
+          "meaning": "A sequence claim carries a claim_id, a unique-id claim carries a nonce, or payload_encoding is not 0 or 1.",
+          "nextStep": "Sequence claims need a zero claim_id; unique-id claims need nonce = 0.",
+          "step": 4
+        }
+      ]
+    },
+    "1105": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "1105",
+      "entries": [
+        {
+          "scope": "kit",
+          "code": 1105,
+          "name": "NonceMismatch",
+          "meaning": "The nonce is not the next expected value for (issuer, claim_type, subject).",
+          "nextStep": "Read the expected nonce for this scope and sign with it.",
+          "step": 5
+        }
+      ]
+    },
+    "1106": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "1106",
+      "entries": [
+        {
+          "scope": "kit",
+          "code": 1106,
+          "name": "ClaimAlreadyUsed",
+          "meaning": "This (issuer, claim_id) was already accepted.",
+          "nextStep": "This claim was already accepted; it cannot be submitted twice.",
+          "step": 5
+        }
+      ]
+    },
+    "1107": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "1107",
+      "entries": [
+        {
+          "scope": "kit",
+          "code": 1107,
+          "name": "NonceOverflow",
+          "meaning": "The sequence for this scope reached the u64 maximum.",
+          "nextStep": "The sequence for this scope is exhausted; use a new subject.",
+          "step": 7
+        }
+      ]
+    },
+    "1108": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "1108",
+      "entries": [
+        {
+          "scope": "kit",
+          "code": 1108,
+          "name": "IssuerAlreadyRegistered",
+          "meaning": "register was called for a key that is already registered.",
+          "nextStep": "Nothing to do - the key is already registered."
+        }
+      ]
+    },
+    "1109": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "1109",
+      "entries": [
+        {
+          "scope": "kit",
+          "code": 1109,
+          "name": "IssuerNotFound",
+          "meaning": "revoke or rotate was called for a key that is not registered.",
+          "nextStep": "The key to revoke or rotate is not registered."
+        }
+      ]
+    },
+    "9999": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "9999",
+      "entries": [],
+      "caveat": "Contract error 9999 is not a coreflow-attest code (those are 1101-1109)."
+    },
+    "Error(Crypto, InvalidInput)": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "Error(Crypto, InvalidInput)",
+      "entries": [
+        {
+          "scope": "host",
+          "name": "Error(Crypto, InvalidInput)",
+          "meaning": "The host's ed25519_verify rejected a signature and aborted the invocation, so no contract error number is returned. Seen in recorded Testnet runs of the payroll reference contract.",
+          "nextStep": "Run verifyClaim (or the Verify page) with the same claim, network and contract to find which check fails before you submit.",
+          "step": 6
+        }
+      ]
+    },
+    "InvalidSignature": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "InvalidSignature",
+      "entries": [
+        {
+          "scope": "sdk",
+          "name": "InvalidSignature",
+          "meaning": "The signature does not match the claim under this network and contract. On-chain there is no error number: the host aborts the whole transaction (see Error(Crypto, InvalidInput) below).",
+          "nextStep": "The signature does not match this claim under this network and contract. Re-sign with the issuer key using the same claim and context.",
+          "step": 6
+        }
+      ]
+    },
+    "IssuerMismatch": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "IssuerMismatch",
+      "entries": [
+        {
+          "scope": "sdk",
+          "name": "IssuerMismatch",
+          "meaning": "signClaim was given a secret key whose public key is not claim.issuer.",
+          "nextStep": "Sign with the secret key that matches claim.issuer, or set claim.issuer to the signing key."
+        }
+      ]
+    },
+    "InvalidInput": {
+      "ok": true,
+      "exitCode": 0,
+      "matched": "InvalidInput",
+      "entries": [
+        {
+          "scope": "sdk",
+          "name": "InvalidInput",
+          "meaning": "An argument has the wrong type or length, an integer does not fit in a u64, or an id is not a valid strkey.",
+          "nextStep": "Check the argument against the documented type: byte arrays have fixed lengths, integers must fit in a u64, ids must be valid strkeys."
+        }
+      ]
+    }
+  }
+}

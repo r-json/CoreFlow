@@ -36,6 +36,95 @@ export function computeNpmDistTag(version) {
   return /^[A-Za-z][0-9A-Za-z-]*$/.test(firstId) ? firstId : 'next';
 }
 
+function parseSemver(raw) {
+  const m = SEMVER_RE.exec(raw.trim());
+  if (!m) return null;
+  return {
+    major: Number(m[1]),
+    minor: Number(m[2]),
+    patch: Number(m[3]),
+    prerelease: m[4] ? m[4].split('.') : [],
+  };
+}
+
+function compareIdentifiers(a, b) {
+  const aNum = /^\d+$/.test(a);
+  const bNum = /^\d+$/.test(b);
+  if (aNum && bNum) return Number(a) - Number(b);
+  if (aNum) return -1;
+  if (bNum) return 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function compareSemver(a, b) {
+  if (a.major !== b.major) return a.major - b.major;
+  if (a.minor !== b.minor) return a.minor - b.minor;
+  if (a.patch !== b.patch) return a.patch - b.patch;
+  const ap = a.prerelease;
+  const bp = b.prerelease;
+  if (ap.length === 0 && bp.length === 0) return 0;
+  if (ap.length === 0) return 1;
+  if (bp.length === 0) return -1;
+  const len = Math.max(ap.length, bp.length);
+  for (let i = 0; i < len; i++) {
+    if (ap[i] === undefined) return -1;
+    if (bp[i] === undefined) return 1;
+    const cmp = compareIdentifiers(ap[i], bp[i]);
+    if (cmp !== 0) return cmp;
+  }
+  return 0;
+}
+
+/**
+ * Evaluate whether `version` satisfies a single npm semver range (`X.Y.Z`,
+ * `=X.Y.Z`, `^X.Y.Z`, or `~X.Y.Z`), enforcing npm 0.x caret ceilings and
+ * prerelease opt-in rules.
+ */
+export function semverSatisfies(version, range) {
+  const v = parseSemver(version);
+  if (!v || typeof range !== 'string') return false;
+  const trimmed = range.trim();
+  const opMatch = /^(\^|~|=)?(.+)$/.exec(trimmed);
+  if (!opMatch) return false;
+  const op = opMatch[1] ?? '=';
+  const target = parseSemver(opMatch[2]);
+  if (!target) return false;
+
+  // npm prerelease rule: a prerelease version only matches a comparator on the
+  // same [major, minor, patch] tuple that itself declares a prerelease tag.
+  if (v.prerelease.length > 0) {
+    if (
+      target.prerelease.length === 0 ||
+      v.major !== target.major ||
+      v.minor !== target.minor ||
+      v.patch !== target.patch
+    ) {
+      return false;
+    }
+  }
+
+  if (op === '=') {
+    return compareSemver(v, target) === 0;
+  }
+
+  if (compareSemver(v, target) < 0) return false;
+
+  let upper;
+  if (op === '~') {
+    upper = { major: target.major, minor: target.minor + 1, patch: 0, prerelease: [] };
+  } else {
+    // Caret (^)
+    if (target.major > 0) {
+      upper = { major: target.major + 1, minor: 0, patch: 0, prerelease: [] };
+    } else if (target.minor > 0) {
+      upper = { major: 0, minor: target.minor + 1, patch: 0, prerelease: [] };
+    } else {
+      upper = { major: 0, minor: 0, patch: target.patch + 1, prerelease: [] };
+    }
+  }
+  return compareSemver(v, upper) < 0;
+}
+
 function parseCargoPackageSection(tomlText) {
   const lines = tomlText.split(/\r?\n/);
   let inPackage = false;
@@ -163,6 +252,17 @@ function validateNpmPackage(root, relDir, expectedName, expectedVersion, errors,
   for (const [dep, spec] of Object.entries(pkg.dependencies ?? {})) {
     if (typeof spec === 'string' && /^(file:|link:|workspace:)/.test(spec)) {
       errors.push(`${expectedName}: dependency "${dep}" uses non-publishable specifier "${spec}"`);
+    }
+  }
+
+  if (expectedName === '@coreflow/cli') {
+    const sdkSpec = pkg.dependencies?.['@coreflow/sdk'];
+    if (typeof sdkSpec !== 'string') {
+      errors.push(`${expectedName}: missing required dependency "@coreflow/sdk"`);
+    } else if (!/^(file:|link:|workspace:)/.test(sdkSpec) && !semverSatisfies(expectedVersion, sdkSpec)) {
+      errors.push(
+        `${expectedName}: dependency "@coreflow/sdk": "${sdkSpec}" does not satisfy target release version "${expectedVersion}"`,
+      );
     }
   }
 

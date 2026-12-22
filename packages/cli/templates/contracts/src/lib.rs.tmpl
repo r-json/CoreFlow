@@ -1,0 +1,267 @@
+//! Claim-gated Soroban contract scaffolded by `@coreflow/cli`.
+//!
+//! - Replay mode: `{{REPLAY_MODE}}` (`{{REPLAY_MODE_RUST}}`)
+//! - Claim type: `SHA-256("{{CLAIM_TYPE}}")`
+//! - Status: unaudited starter template, Stellar Testnet only.
+#![no_std]
+
+use coreflow_attest::{registry, replay, verify_claim, AttestError, Claim, ReplayMode};
+use soroban_sdk::{
+    contract, contracterror, contractevent, contractimpl, contracttype, Address, Bytes, BytesN, Env,
+};
+
+const CLAIM_TYPE_LABEL: &[u8] = b"{{CLAIM_TYPE}}";
+const REQUIRED_REPLAY_MODE: ReplayMode = {{REPLAY_MODE_RUST}};
+
+const INSTANCE_TTL_THRESHOLD: u32 = 17_280;
+const INSTANCE_TTL_EXTEND: u32 = 17_280 * 30;
+const PERSISTENT_TTL_THRESHOLD: u32 = 17_280;
+const PERSISTENT_TTL_EXTEND: u32 = 17_280 * 90;
+
+/// Contract error codes. Codes 1-4 are host-specific; codes 1101-1109 mirror
+/// `coreflow_attest::AttestError` verbatim so clients see one code catalog.
+#[contracterror]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u32)]
+pub enum ContractError {
+    /// Claim `claim_type` does not match `SHA-256("{{CLAIM_TYPE}}")`.
+    WrongClaimType = 1,
+    /// Claim `subject` does not match the configured expected subject.
+    WrongSubject = 2,
+    /// Claim `replay_mode` does not match this contract's configured replay mode.
+    WrongReplayMode = 3,
+    /// Admin has not configured an expected subject yet via `set_subject`.
+    SubjectNotConfigured = 4,
+
+    IssuerNotRegistered = 1101,
+    InvalidWindow = 1102,
+    ClaimExpired = 1103,
+    InvalidReplayFields = 1104,
+    NonceMismatch = 1105,
+    ClaimAlreadyUsed = 1106,
+    NonceOverflow = 1107,
+    IssuerAlreadyRegistered = 1108,
+    IssuerNotFound = 1109,
+}
+
+impl From<AttestError> for ContractError {
+    fn from(e: AttestError) -> Self {
+        match e {
+            AttestError::IssuerNotRegistered => ContractError::IssuerNotRegistered,
+            AttestError::InvalidWindow => ContractError::InvalidWindow,
+            AttestError::ClaimExpired => ContractError::ClaimExpired,
+            AttestError::InvalidReplayFields => ContractError::InvalidReplayFields,
+            AttestError::NonceMismatch => ContractError::NonceMismatch,
+            AttestError::ClaimAlreadyUsed => ContractError::ClaimAlreadyUsed,
+            AttestError::NonceOverflow => ContractError::NonceOverflow,
+            AttestError::IssuerAlreadyRegistered => ContractError::IssuerAlreadyRegistered,
+            AttestError::IssuerNotFound => ContractError::IssuerNotFound,
+        }
+    }
+}
+
+#[contracttype]
+#[derive(Clone)]
+enum DataKey {
+    Admin,
+    ExpectedSubject,
+    ActionCount(BytesN<32>),
+    LastPayload(BytesN<32>),
+}
+
+#[contractevent]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ActionExecuted {
+    #[topic]
+    pub subject: BytesN<32>,
+    pub issuer: BytesN<32>,
+    pub payload_hash: BytesN<32>,
+    pub count: u64,
+}
+
+#[contract]
+pub struct {{CONTRACT_STRUCT}};
+
+#[contractimpl]
+impl {{CONTRACT_STRUCT}} {
+    /// Deploy-time setup: store the admin address.
+    ///
+    /// Register trusted issuer keys and set the expected subject in follow-up
+    /// admin-authorized calls (`add_issuer`, `set_subject`).
+    pub fn __constructor(env: Env, admin: Address) {
+        env.storage().instance().set(&DataKey::Admin, &admin);
+        Self::extend_instance(&env);
+    }
+
+    /// Trust an Ed25519 issuer public key (admin only).
+    pub fn add_issuer(env: Env, issuer: BytesN<32>) -> Result<(), ContractError> {
+        Self::require_admin(&env);
+        registry::register(&env, &issuer)?;
+        Ok(())
+    }
+
+    /// Revoke an Ed25519 issuer public key immediately (admin only).
+    pub fn remove_issuer(env: Env, issuer: BytesN<32>) -> Result<(), ContractError> {
+        Self::require_admin(&env);
+        registry::revoke(&env, &issuer)?;
+        Ok(())
+    }
+
+    /// Atomically replace an existing issuer key with a new key (admin only).
+    pub fn rotate_issuer(env: Env, old: BytesN<32>, new: BytesN<32>) -> Result<(), ContractError> {
+        Self::require_admin(&env);
+        registry::rotate(&env, &old, &new)?;
+        Ok(())
+    }
+
+    /// Configure the expected 32-byte subject digest that `act` will accept (admin only).
+    pub fn set_subject(env: Env, subject: BytesN<32>) -> Result<(), ContractError> {
+        Self::require_admin(&env);
+        env.storage()
+            .instance()
+            .set(&DataKey::ExpectedSubject, &subject);
+        Ok(())
+    }
+
+    /// Execute the claim-gated action. Callable by any relayer holding a valid
+    /// issuer-signed claim.
+    ///
+    /// Host checks (`claim_type`, `subject`, `replay_mode`) run before
+    /// `verify_claim` so malformed or misdirected claims fail cheaply without
+    /// consuming replay state.
+    pub fn act(env: Env, claim: Claim, signature: BytesN<64>) -> Result<u64, ContractError> {
+        Self::extend_instance(&env);
+
+        // check:claim-type begin
+        if claim.claim_type != Self::expected_claim_type(&env) {
+            return Err(ContractError::WrongClaimType);
+        }
+        // check:claim-type end
+
+        // check:subject begin
+        let expected_subject: BytesN<32> = env
+            .storage()
+            .instance()
+            .get(&DataKey::ExpectedSubject)
+            .ok_or(ContractError::SubjectNotConfigured)?;
+        if claim.subject != expected_subject {
+            return Err(ContractError::WrongSubject);
+        }
+        // check:subject end
+
+        // check:replay-mode begin
+        if claim.replay_mode != REQUIRED_REPLAY_MODE {
+            return Err(ContractError::WrongReplayMode);
+        }
+        // check:replay-mode end
+
+        // check:verify-claim begin
+        verify_claim(&env, &claim, &signature)?;
+        // check:verify-claim end
+        let _ = &signature;
+
+        let count_key = DataKey::ActionCount(claim.subject.clone());
+        let mut next_count: u64 = env.storage().persistent().get(&count_key).unwrap_or(0u64);
+
+        // check:record-action begin
+        next_count = next_count.saturating_add(1);
+        env.storage().persistent().set(&count_key, &next_count);
+        env.storage().persistent().extend_ttl(
+            &count_key,
+            PERSISTENT_TTL_THRESHOLD,
+            PERSISTENT_TTL_EXTEND,
+        );
+        let payload_key = DataKey::LastPayload(claim.subject.clone());
+        env.storage()
+            .persistent()
+            .set(&payload_key, &claim.payload_hash);
+        env.storage().persistent().extend_ttl(
+            &payload_key,
+            PERSISTENT_TTL_THRESHOLD,
+            PERSISTENT_TTL_EXTEND,
+        );
+        // check:record-action end
+
+        ActionExecuted {
+            subject: claim.subject,
+            issuer: claim.issuer,
+            payload_hash: claim.payload_hash,
+            count: next_count,
+        }
+        .publish(&env);
+
+        Ok(next_count)
+    }
+
+    /// True if `issuer` is currently registered.
+    pub fn is_issuer(env: Env, issuer: BytesN<32>) -> bool {
+        registry::is_registered(&env, &issuer)
+    }
+
+    /// Next expected nonce for a `sequence`-mode claim scope.
+    pub fn next_nonce(
+        env: Env,
+        issuer: BytesN<32>,
+        claim_type: BytesN<32>,
+        subject: BytesN<32>,
+    ) -> u64 {
+        replay::next_nonce(&env, &issuer, &claim_type, &subject)
+    }
+
+    /// True if a `unique-id`-mode `claim_id` from `issuer` was already consumed.
+    pub fn is_claim_used(env: Env, issuer: BytesN<32>, claim_id: BytesN<32>) -> bool {
+        replay::is_used(&env, &issuer, &claim_id)
+    }
+
+    /// Number of accepted `act` calls recorded for `subject`.
+    pub fn action_count(env: Env, subject: BytesN<32>) -> u64 {
+        env.storage()
+            .persistent()
+            .get(&DataKey::ActionCount(subject))
+            .unwrap_or(0u64)
+    }
+
+    /// Most recent accepted `payload_hash` recorded for `subject`.
+    pub fn last_payload(env: Env, subject: BytesN<32>) -> Option<BytesN<32>> {
+        env.storage()
+            .persistent()
+            .get(&DataKey::LastPayload(subject))
+    }
+
+    /// Currently configured expected subject digest, if set.
+    pub fn expected_subject(env: Env) -> Option<BytesN<32>> {
+        env.storage().instance().get(&DataKey::ExpectedSubject)
+    }
+
+    /// Expected `claim_type` digest (`SHA-256("{{CLAIM_TYPE}}")`).
+    pub fn claim_type_hash(env: Env) -> BytesN<32> {
+        Self::expected_claim_type(&env)
+    }
+
+    fn expected_claim_type(env: &Env) -> BytesN<32> {
+        env.crypto()
+            .sha256(&Bytes::from_slice(env, CLAIM_TYPE_LABEL))
+            .to_bytes()
+    }
+
+    /// Enforce authorization from the stored admin. `coreflow-attest` never
+    /// authorizes callers, so every registry and subject change goes through here.
+    fn require_admin(env: &Env) {
+        let admin: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Admin)
+            .expect("admin is set by the constructor");
+        // check:admin-auth begin
+        admin.require_auth();
+        // check:admin-auth end
+        let _ = &admin;
+        Self::extend_instance(env);
+    }
+
+    fn extend_instance(env: &Env) {
+        env.storage()
+            .instance()
+            .extend_ttl(INSTANCE_TTL_THRESHOLD, INSTANCE_TTL_EXTEND);
+    }
+}

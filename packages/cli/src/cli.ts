@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { runCreate } from './commands/create.js';
 import { runDiff } from './commands/diff.js';
+import { runDoctor } from './commands/doctor.js';
 import { runExplain } from './commands/explain.js';
 import { runInspect } from './commands/inspect.js';
 import { runSign } from './commands/sign.js';
@@ -39,6 +41,8 @@ Commands:
   inspect   Decode a 256-byte claim preimage into its 14 fields
   diff      Compare two 256-byte preimages byte-for-byte
   explain   Explain a contract error code (1101-1109), host trap, or SDK error
+  doctor    Validate Node.js, pinned Rust toolchain, wasm32v1-none, and Stellar CLI 30.0+
+  create    Scaffold a claim-gated Soroban workspace (--replay sequence|unique-id)
 
 Global options:
   --json       Emit deterministic machine-readable JSON on stdout for all exit codes
@@ -58,7 +62,12 @@ export async function runCli(argv: string[], io: CliIO): Promise<ExitCode> {
   try {
     if (argv.length === 0 || argv[0] === '--help' || argv[0] === '-h') {
       if (jsonMode) {
-        emitJson(io, { ok: true, exitCode: EXIT_OK, version: PKG_VERSION, commands: ['sign', 'verify', 'inspect', 'diff', 'explain'] });
+        emitJson(io, {
+          ok: true,
+          exitCode: EXIT_OK,
+          version: PKG_VERSION,
+          commands: ['sign', 'verify', 'inspect', 'diff', 'explain', 'doctor', 'create'],
+        });
       } else {
         io.stdout(HELP_TEXT);
       }
@@ -86,12 +95,16 @@ export async function runCli(argv: string[], io: CliIO): Promise<ExitCode> {
         return await runDiff(rest, io, jsonMode);
       case 'explain':
         return await runExplain(rest, io, jsonMode);
+      case 'doctor':
+        return await runDoctor(rest, io, jsonMode);
+      case 'create':
+        return await runCreate(rest, io, jsonMode);
       default:
         throw new CliFailure(
           EXIT_USAGE_OR_INPUT,
           'UnknownCommand',
           `Unknown command "${command}".`,
-          'Run "coreflow --help" to list available commands: sign, verify, inspect, diff, explain.',
+          'Run "coreflow --help" to list available commands: sign, verify, inspect, diff, explain, doctor, create.',
         );
     }
   } catch (err) {

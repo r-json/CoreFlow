@@ -1,0 +1,246 @@
+#!/usr/bin/env node
+/**
+ * Off-chain issuer claim signer for {{PROJECT_NAME}} ({{REPLAY_MODE}} replay mode).
+ *
+ * Security hygiene:
+ * - Loads the Ed25519 issuer secret ONLY from an environment variable (--key-env,
+ *   default COREFLOW_ISSUER_SECRET) or an explicit local file (--key-file).
+ * - Rejects raw secret CLI arguments (--secret, --key, --private-key, --issuer-secret).
+ * - Never prints or logs secret key material.
+ * - Refuses Stellar Mainnet passphrases (Testnet only).
+ */
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+import { Keypair } from '@stellar/stellar-sdk';
+import {
+  claimType,
+  fromHex,
+  randomClaimId,
+  sha256,
+  signClaim,
+  toHex,
+  verifyClaim,
+  type Claim,
+} from '@coreflow/sdk';
+
+export const DEFAULT_CLAIM_TYPE = '{{CLAIM_TYPE}}';
+export const DEFAULT_REPLAY_MODE: 'sequence' | 'unique-id' = '{{REPLAY_MODE}}';
+export const TESTNET_PASSPHRASE = 'Test SDF Network ; September 2015';
+export const MAINNET_PASSPHRASE = 'Public Global Stellar Network ; September 2015';
+export const FORBIDDEN_SECRET_FLAGS = ['--secret', '--key', '--private-key', '--issuer-secret'] as const;
+
+export interface LoadedIssuerKey {
+  secret: Uint8Array;
+  publicKey: Uint8Array;
+}
+
+function decodeIssuerSecret(raw: string): LoadedIssuerKey {
+  const trimmed = raw.trim();
+  if (/^S[A-Z2-7]{55}$/.test(trimmed)) {
+    const kp = Keypair.fromSecret(trimmed);
+    return {
+      secret: new Uint8Array(kp.rawSecretKey()),
+      publicKey: new Uint8Array(kp.rawPublicKey()),
+    };
+  }
+  const normalized = trimmed.startsWith('0x') || trimmed.startsWith('0X') ? trimmed.slice(2) : trimmed;
+  if (/^[0-9a-fA-F]{64}$/.test(normalized)) {
+    const secret = fromHex(normalized);
+    const kp = Keypair.fromRawEd25519Seed(Buffer.from(secret));
+    return {
+      secret,
+      publicKey: new Uint8Array(kp.rawPublicKey()),
+    };
+  }
+  throw new Error(
+    'Issuer secret must be a 64-char hex Ed25519 seed or a Stellar S... strkey (key content redacted).',
+  );
+}
+
+export function loadIssuerKey(options: {
+  argv: string[];
+  keyEnv?: string;
+  keyFile?: string;
+  env?: NodeJS.ProcessEnv;
+}): LoadedIssuerKey {
+  for (const arg of options.argv) {
+    const flag = arg.split('=')[0] ?? arg;
+    if ((FORBIDDEN_SECRET_FLAGS as readonly string[]).includes(flag)) {
+      throw new Error(
+        `Refusing forbidden CLI secret flag "${flag}". Pass secrets via --key-env or --key-file only.`,
+      );
+    }
+  }
+  if (options.keyEnv && options.keyFile) {
+    throw new Error('Specify only one of --key-env or --key-file, not both.');
+  }
+  if (options.keyFile) {
+    const content = fs.readFileSync(options.keyFile, 'utf8');
+    return decodeIssuerSecret(content);
+  }
+  const envName = options.keyEnv ?? 'COREFLOW_ISSUER_SECRET';
+  const raw = (options.env ?? process.env)[envName];
+  if (!raw || raw.trim().length === 0) {
+    throw new Error(`Issuer secret environment variable "${envName}" is not set.`);
+  }
+  return decodeIssuerSecret(raw);
+}
+
+export interface SignClaimInput {
+  issuer: LoadedIssuerKey;
+  contractId: string;
+  subjectLabel: string;
+  payloadText: string;
+  networkPassphrase?: string;
+  nonce?: bigint;
+  claimIdHex?: string;
+  nowSeconds?: bigint;
+  ttlSeconds?: bigint;
+}
+
+export interface SignedClaimArtifact {
+  claim: Claim;
+  contractClaimJson: {
+    issuer: string;
+    claim_type: string;
+    subject: string;
+    payload_hash: string;
+    payload_encoding: 0;
+    replay_mode: 0 | 1;
+    nonce: number;
+    claim_id: string;
+    issued_at: number;
+    expires_at: number;
+  };
+  signatureHex: string;
+  preimageHex: string;
+}
+
+export function buildAndSignClaim(input: SignClaimInput): SignedClaimArtifact {
+  const networkPassphrase = input.networkPassphrase ?? TESTNET_PASSPHRASE;
+  if (networkPassphrase.trim() === MAINNET_PASSPHRASE) {
+    throw new Error('Refusing Stellar Mainnet passphrase: this starter template is Testnet-only.');
+  }
+
+  const now = input.nowSeconds ?? BigInt(Math.floor(Date.now() / 1000));
+  const ttl = input.ttlSeconds ?? 900n;
+  const subject = sha256(input.subjectLabel);
+  const payloadHash = sha256(input.payloadText);
+
+  const replay: Claim['replay'] =
+    DEFAULT_REPLAY_MODE === 'sequence'
+      ? { mode: 'sequence', nonce: input.nonce ?? 0n }
+      : {
+          mode: 'unique-id',
+          claimId: input.claimIdHex ? fromHex(input.claimIdHex) : randomClaimId(),
+        };
+
+  const claim: Claim = {
+    issuer: input.issuer.publicKey,
+    claimType: claimType(DEFAULT_CLAIM_TYPE),
+    subject,
+    payloadHash,
+    payloadEncoding: 'raw',
+    replay,
+    issuedAt: now,
+    expiresAt: now + ttl,
+  };
+
+  const ctx = { networkPassphrase, contractId: input.contractId };
+  const { preimage, signature } = signClaim(claim, ctx, input.issuer.secret);
+  verifyClaim(claim, ctx, signature, { now });
+
+  return {
+    claim,
+    contractClaimJson: {
+      issuer: toHex(claim.issuer),
+      claim_type: toHex(claim.claimType),
+      subject: toHex(claim.subject),
+      payload_hash: toHex(claim.payloadHash),
+      payload_encoding: 0,
+      replay_mode: replay.mode === 'sequence' ? 0 : 1,
+      nonce: replay.mode === 'sequence' ? Number(replay.nonce) : 0,
+      claim_id: replay.mode === 'unique-id' ? toHex(replay.claimId) : '00'.repeat(32),
+      issued_at: Number(claim.issuedAt),
+      expires_at: Number(claim.expiresAt),
+    },
+    signatureHex: toHex(signature),
+    preimageHex: toHex(preimage),
+  };
+}
+
+function main(): void {
+  const argv = process.argv.slice(2);
+  for (const arg of argv) {
+    const flag = arg.split('=')[0] ?? arg;
+    if ((FORBIDDEN_SECRET_FLAGS as readonly string[]).includes(flag)) {
+      throw new Error(
+        `Refusing forbidden CLI secret flag "${flag}". Pass secrets via --key-env or --key-file only.`,
+      );
+    }
+  }
+
+  const parsed = parseArgs({
+    args: argv,
+    options: {
+      contract: { type: 'string' },
+      subject: { type: 'string', default: 'subject:demo-1' },
+      payload: { type: 'string', default: '{"action":"demo"}' },
+      'network-passphrase': { type: 'string', default: TESTNET_PASSPHRASE },
+      'key-env': { type: 'string' },
+      'key-file': { type: 'string' },
+      nonce: { type: 'string', default: '0' },
+      'claim-id': { type: 'string' },
+      ttl: { type: 'string', default: '900' },
+    },
+    strict: true,
+  });
+
+  if (!parsed.values.contract) {
+    throw new Error('Missing required flag --contract <C... contract ID>.');
+  }
+
+  const issuer = loadIssuerKey({
+    argv,
+    keyEnv: parsed.values['key-env'],
+    keyFile: parsed.values['key-file'],
+  });
+
+  const signed = buildAndSignClaim({
+    issuer,
+    contractId: parsed.values.contract,
+    subjectLabel: parsed.values.subject,
+    payloadText: parsed.values.payload,
+    networkPassphrase: parsed.values['network-passphrase'],
+    nonce: BigInt(parsed.values.nonce),
+    claimIdHex: parsed.values['claim-id'],
+    ttlSeconds: BigInt(parsed.values.ttl),
+  });
+
+  process.stdout.write(
+    `${JSON.stringify(
+      {
+        replayMode: DEFAULT_REPLAY_MODE,
+        claimType: DEFAULT_CLAIM_TYPE,
+        contractId: parsed.values.contract,
+        networkPassphrase: parsed.values['network-passphrase'],
+        claim: signed.contractClaimJson,
+        signatureHex: signed.signatureHex,
+        preimageHex: signed.preimageHex,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
+
+const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) {
+  try {
+    main();
+  } catch (err) {
+    process.stderr.write(`Error: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.exit(1);
+  }
+}

@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Mutation check for {{PROJECT_NAME}} ({{CRATE_NAME}}):
+# Deletes every `// check:<name> begin` ... `// check:<name> end` block in turn
+# from a scratch copy and verifies that:
+#   1. The mutated contract still compiles (`cargo test --no-run`), and
+#   2. The exact-auth Rust test suite fails (killing the mutant).
+#
+# Exit: 0 if all mutants compile and are killed; 1 otherwise.
+set -euo pipefail
+
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONTRACT_REL="contracts/{{CRATE_NAME}}"
+SOURCE_REL="$CONTRACT_REL/src/lib.rs"
+WORK="$(mktemp -d)"
+TARGET_DIR="${MUTATION_TARGET_DIR:-$WORK/target}"
+trap 'rm -rf "$WORK"' EXIT
+
+SCRATCH="$WORK/project"
+
+copy_workspace() {
+  rm -rf "$SCRATCH"
+  mkdir -p "$SCRATCH"
+  (
+    cd "$PROJECT_ROOT" && tar \
+      --exclude=./target \
+      --exclude=./node_modules \
+      --exclude=./dist \
+      --exclude=./bindings \
+      --exclude=./evidence \
+      -cf - .
+  ) | (cd "$SCRATCH" && tar -xf -)
+}
+
+run_tests() {
+  (cd "$SCRATCH" && CARGO_TARGET_DIR="$TARGET_DIR" cargo test --quiet >"$SCRATCH/test.log" 2>&1)
+}
+
+mapfile -t CHECKS < <(
+  grep -ho '// check:[a-z-]* begin' "$PROJECT_ROOT/$SOURCE_REL" \
+    | sed -E 's#// check:([a-z-]*) begin#\1#' \
+    | awk '!seen[$0]++'
+)
+
+if [ "${#CHECKS[@]}" -eq 0 ]; then
+  echo "no // check:<name> markers found in $SOURCE_REL" >&2
+  exit 1
+fi
+
+for name in "${CHECKS[@]}"; do
+  begins=$(grep -c "// check:$name begin" "$PROJECT_ROOT/$SOURCE_REL" || true)
+  ends=$(grep -c "// check:$name end" "$PROJECT_ROOT/$SOURCE_REL" || true)
+  if [ "$begins" != "$ends" ]; then
+    echo "check:$name has $begins begin and $ends end markers" >&2
+    exit 1
+  fi
+done
+
+copy_workspace
+echo "baseline: unmodified contract must pass"
+if ! run_tests; then
+  echo "baseline FAILED; refusing to mutate" >&2
+  tail -40 "$SCRATCH/test.log" >&2
+  exit 1
+fi
+
+survivors=0
+printf '\n%-22s %s\n' "check" "result"
+printf '%-22s %s\n' "----------------------" "--------"
+for name in "${CHECKS[@]}"; do
+  copy_workspace
+  awk -v n="$name" '
+    $0 ~ "// check:" n " begin" { skip = 1; next }
+    $0 ~ "// check:" n " end"   { skip = 0; next }
+    !skip { print }
+  ' "$SCRATCH/$SOURCE_REL" >"$SCRATCH/$SOURCE_REL.mut"
+  mv "$SCRATCH/$SOURCE_REL.mut" "$SCRATCH/$SOURCE_REL"
+
+  if cmp -s "$PROJECT_ROOT/$SOURCE_REL" "$SCRATCH/$SOURCE_REL"; then
+    echo "check:$name removed nothing" >&2
+    exit 1
+  fi
+
+  if ! (cd "$SCRATCH" && CARGO_TARGET_DIR="$TARGET_DIR" cargo test --quiet --no-run >"$SCRATCH/build.log" 2>&1); then
+    printf '%-22s %s\n' "$name" "COMPILE-ERROR"
+    tail -20 "$SCRATCH/build.log" >&2
+    survivors=$((survivors + 1))
+    continue
+  fi
+
+  if run_tests; then
+    printf '%-22s %s\n' "$name" "SURVIVED"
+    survivors=$((survivors + 1))
+  else
+    printf '%-22s %s\n' "$name" "KILLED"
+  fi
+done
+
+echo
+if [ "$survivors" -gt 0 ]; then
+  echo "$survivors mutant(s) survived or failed to compile" >&2
+  exit 1
+fi
+echo "all ${#CHECKS[@]} mutants killed"

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { verifyReleaseVersions, computeNpmDistTag } from './verify-release-versions.mjs';
+import { verifyReleaseVersions, computeNpmDistTag, semverSatisfies } from './verify-release-versions.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 const SCRIPT_PATH = path.join(import.meta.dirname, 'verify-release-versions.mjs');
@@ -90,6 +90,23 @@ describe('computeNpmDistTag', () => {
     assert.equal(computeNpmDistTag('0.2.0-alpha'), 'alpha');
     assert.equal(computeNpmDistTag('0.2.0-alpha.0'), 'alpha');
     assert.equal(computeNpmDistTag('1.0.0-rc.1'), 'rc');
+  });
+});
+
+describe('semverSatisfies (npm prerelease & 0.x semantics)', () => {
+  it('enforces npm 0.x caret bounds and prerelease opt-in rules', () => {
+    assert.equal(semverSatisfies('0.2.0-alpha', '^0.2.0-alpha'), true);
+    assert.equal(semverSatisfies('0.2.0-alpha', '0.2.0-alpha'), true);
+    assert.equal(semverSatisfies('0.2.0-alpha', '=0.2.0-alpha'), true);
+    assert.equal(semverSatisfies('0.2.0-alpha', '~0.2.0-alpha'), true);
+    assert.equal(semverSatisfies('0.2.0-alpha', '^0.1.0-alpha'), false);
+    assert.equal(semverSatisfies('0.2.0-alpha', '^0.2.0'), false);
+    assert.equal(semverSatisfies('0.2.0', '^0.2.0-alpha'), true);
+    assert.equal(semverSatisfies('0.1.1', '^0.1.0'), true);
+    assert.equal(semverSatisfies('0.1.1', '^0.1.1'), true);
+    assert.equal(semverSatisfies('0.1.1', '^0.2.0'), false);
+    assert.equal(semverSatisfies('1.2.3', '^1.0.0'), true);
+    assert.equal(semverSatisfies('2.0.0', '^1.0.0'), false);
   });
 });
 
@@ -185,6 +202,21 @@ describe('verifyReleaseVersions', () => {
       const result = verifyReleaseVersions({ root: dir, tag: 'v0.2.0-alpha' });
       assert.equal(result.ok, false);
       assert.ok(result.errors.some((e) => e.includes('file:')));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fails when packages/cli @coreflow/sdk semver range does not satisfy the target release version', () => {
+    const dir = makeFixtureRepo({
+      version: '0.2.0-alpha',
+      includeCli: true,
+      cliDependencies: { '@coreflow/sdk': '^0.1.0-alpha' },
+    });
+    try {
+      const result = verifyReleaseVersions({ root: dir, tag: 'v0.2.0-alpha' });
+      assert.equal(result.ok, false);
+      assert.ok(result.errors.some((e) => e.includes('@coreflow/sdk') && e.includes('0.2.0-alpha')));
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -1,0 +1,64 @@
+# {{PROJECT_NAME}}
+
+Claim-gated Soroban contract workspace scaffolded by `@coreflow/cli` `{{CLI_VERSION}}`.
+
+> **Status:** Unaudited starter template. **Stellar Testnet only.** Do not deploy to Mainnet.
+
+## Configuration
+
+| Setting | Value |
+| --- | --- |
+| Crate / WASM name | `{{CRATE_NAME}}` |
+| Contract struct | `{{CONTRACT_STRUCT}}` |
+| Claim type | `{{CLAIM_TYPE}}` (`SHA-256`) |
+| Replay protection mode | `{{REPLAY_MODE}}` (`{{REPLAY_MODE_RUST}}`) |
+| Replay refusal code | `{{REPLAY_ERROR_CODE}}` (`{{REPLAY_ERROR_NAME}}`) |
+| Soroban SDK | `=29.0.1` (`rust-toolchain.toml`: `1.97.1`, `wasm32v1-none`) |
+
+## Quick Start
+
+```bash
+# 1. Verify local Rust + exact-auth contract tests (no wildcard auth mocks)
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+
+# 2. Run the 6-mutant contract mutation check
+bash scripts/mutation-check.sh
+
+# 3. Build optimized WASM with Stellar CLI 30.0+
+stellar contract build
+
+# 4. Install TypeScript dependencies, generate typed bindings, and run TS tests
+npm install
+npm run bindings
+npm run typecheck
+npm test
+```
+
+## Signing Claims Off-Chain
+
+Load the Ed25519 issuer key from an environment variable or local file only (CLI secret arguments are refused):
+
+```bash
+export COREFLOW_ISSUER_SECRET="<64-hex-seed-or-S-strkey>"
+npm run sign -- --contract <C...> --subject subject:demo-1 --payload '{"ok":true}'
+```
+
+## Stellar Testnet Deploy & Replay Proof
+
+```bash
+npm run testnet
+```
+
+`src/testnet-run.ts` uses throwaway per-run funded Testnet identities, refuses the Mainnet passphrase and Mainnet RPC endpoints, submits a valid claim to `act`, simulates a replay confirming refusal with error `{{REPLAY_ERROR_CODE}}` (`{{REPLAY_ERROR_NAME}}`), and records structured evidence under `evidence/`.
+
+## SEP-55 Attested WASM Release
+
+Push a `v*` tag (or trigger `.github/workflows/release-wasm.yml` via `workflow_dispatch`) to build the contract with `--meta source_repo=github:${{ github.repository }}`, generate `SHA256SUMS.txt`, attach a Sigstore build provenance attestation via `actions/attest-build-provenance`, and verify locally with:
+
+```bash
+gh attestation verify {{CRATE_NAME}}.wasm \
+  --repo <owner>/<repo> \
+  --signer-workflow <owner>/<repo>/.github/workflows/release-wasm.yml
+```

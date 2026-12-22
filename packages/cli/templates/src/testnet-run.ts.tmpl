@@ -1,0 +1,296 @@
+#!/usr/bin/env node
+/**
+ * Reproducible Stellar Testnet deploy-and-run script for {{PROJECT_NAME}}.
+ *
+ *   deploy -> add_issuer -> set_subject -> sign claim -> act (accepted) ->
+ *   simulate replay (refused with contract error {{REPLAY_ERROR_CODE}} / {{REPLAY_ERROR_NAME}})
+ *
+ * TESTNET ONLY:
+ * - Explicitly refuses the Stellar Mainnet passphrase and Mainnet RPC endpoints.
+ * - Uses throwaway per-run funded Testnet accounts and an in-memory issuer key.
+ * - Never prints or writes secret keys.
+ */
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash, randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+import { Keypair } from '@stellar/stellar-sdk';
+import { sha256, toHex } from '@coreflow/sdk';
+import {
+  buildAndSignClaim,
+  DEFAULT_CLAIM_TYPE,
+  DEFAULT_REPLAY_MODE,
+  TESTNET_PASSPHRASE,
+} from './sign-claim.js';
+
+export const MAINNET_PASSPHRASE = 'Public Global Stellar Network ; September 2015';
+export const DEFAULT_RPC_URL = 'https://soroban-testnet.stellar.org';
+export const EXPECTED_REPLAY_ERROR_CODE = {{REPLAY_ERROR_CODE}};
+export const EXPECTED_REPLAY_ERROR_NAME = '{{REPLAY_ERROR_NAME}}';
+
+const MAINNET_HOST_PATTERNS = [
+  /mainnet/i,
+  /pubnet/i,
+  /^horizon\.stellar\.org$/i,
+  /^soroban-rpc\.mainnet\.stellar\.gateway\.fm$/i,
+];
+
+/**
+ * Guardrail: explicitly refuse Stellar Mainnet passphrases or Mainnet RPC URLs.
+ */
+export function assertTestnetOnly(networkPassphrase: string, rpcUrl: string): void {
+  const normalizedPassphrase = networkPassphrase.trim();
+  if (normalizedPassphrase === MAINNET_PASSPHRASE) {
+    throw new Error(
+      `Refusing Mainnet passphrase ("${MAINNET_PASSPHRASE}"). This workflow is strictly Testnet-only.`,
+    );
+  }
+  if (normalizedPassphrase !== TESTNET_PASSPHRASE) {
+    throw new Error(
+      `Unsupported network passphrase "${normalizedPassphrase}". Expected Testnet passphrase "${TESTNET_PASSPHRASE}".`,
+    );
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(rpcUrl);
+  } catch {
+    throw new Error(`Invalid RPC URL "${rpcUrl}".`);
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error(`RPC URL must use https:// (got "${rpcUrl}").`);
+  }
+  const hostAndPath = `${parsed.hostname}${parsed.pathname}`;
+  for (const pattern of MAINNET_HOST_PATTERNS) {
+    if (pattern.test(parsed.hostname) || pattern.test(hostAndPath)) {
+      throw new Error(
+        `Refusing Mainnet RPC endpoint "${rpcUrl}". Use a Stellar Testnet RPC endpoint such as ${DEFAULT_RPC_URL}.`,
+      );
+    }
+  }
+}
+
+function stellarFull(args: string[], cwd?: string): { stdout: string; stderr: string } {
+  const res = spawnSync('stellar', args, {
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+    cwd,
+  });
+  if (res.error) throw res.error;
+  if (res.status !== 0) {
+    const err = new Error(`stellar ${args.slice(0, 2).join(' ')} exited with code ${res.status}`);
+    (err as Error & { stdout?: string; stderr?: string }).stdout = res.stdout ?? '';
+    (err as Error & { stdout?: string; stderr?: string }).stderr = res.stderr ?? '';
+    throw err;
+  }
+  return { stdout: (res.stdout ?? '').trim(), stderr: res.stderr ?? '' };
+}
+
+function findTxHash(text: string): string | null {
+  for (const re of [
+    /Signing transaction:\s*([0-9a-f]{64})/i,
+    /transaction hash is\s*([0-9a-f]{64})/i,
+    /explorer\/testnet\/tx\/([0-9a-f]{64})/i,
+  ]) {
+    const m = re.exec(text);
+    if (m?.[1]) return m[1].toLowerCase();
+  }
+  return null;
+}
+
+async function main(): Promise<void> {
+  const parsed = parseArgs({
+    args: process.argv.slice(2),
+    options: {
+      wasm: { type: 'string' },
+      'rpc-url': { type: 'string', default: DEFAULT_RPC_URL },
+      'network-passphrase': { type: 'string', default: TESTNET_PASSPHRASE },
+      'evidence-out': { type: 'string' },
+    },
+    strict: true,
+  });
+
+  const rpcUrl = parsed.values['rpc-url'];
+  const networkPassphrase = parsed.values['network-passphrase'];
+  assertTestnetOnly(networkPassphrase, rpcUrl);
+
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const projectRoot = path.resolve(here, '..', '..');
+  const wasmPath = parsed.values.wasm
+    ? path.resolve(parsed.values.wasm)
+    : path.join(projectRoot, 'target', 'wasm32v1-none', 'release', '{{CRATE_NAME}}.wasm');
+
+  if (!fs.existsSync(wasmPath)) {
+    console.log('[build] Compiling contract WASM via stellar contract build...');
+    stellarFull(['contract', 'build'], projectRoot);
+  }
+  const wasmBytes = fs.readFileSync(wasmPath);
+  const wasmSha256 = createHash('sha256').update(wasmBytes).digest('hex');
+
+  const startedAt = new Date();
+  const runId = `${startedAt.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14)}-${randomBytes(2).toString('hex')}`;
+  const adminKeyName = `cf-${runId}-admin`;
+  const relayerKeyName = `cf-${runId}-relayer`;
+  const netFlags = ['--rpc-url', rpcUrl, '--network-passphrase', networkPassphrase];
+
+  console.log(`[1/6] Generating funded throwaway Testnet identities (${runId})...`);
+  stellarFull(['keys', 'generate', adminKeyName, '--fund', '--network', 'testnet']);
+  stellarFull(['keys', 'generate', relayerKeyName, '--fund', '--network', 'testnet']);
+  const adminAddress = execFileSync('stellar', ['keys', 'address', adminKeyName], { encoding: 'utf8' }).trim();
+  const relayerAddress = execFileSync('stellar', ['keys', 'address', relayerKeyName], { encoding: 'utf8' }).trim();
+
+  // Throwaway in-memory Ed25519 issuer key; never printed or written to disk.
+  const issuerKp = Keypair.random();
+  const issuer = {
+    secret: new Uint8Array(issuerKp.rawSecretKey()),
+    publicKey: new Uint8Array(issuerKp.rawPublicKey()),
+  };
+  const issuerPubHex = toHex(issuer.publicKey);
+
+  console.log('[2/6] Deploying contract to Stellar Testnet...');
+  const deployOut = stellarFull([
+    'contract',
+    'deploy',
+    '--wasm',
+    wasmPath,
+    '--source',
+    adminKeyName,
+    ...netFlags,
+    '--',
+    '--admin',
+    adminAddress,
+  ]);
+  const contractId = deployOut.stdout.split('\n').pop()?.trim() ?? '';
+  if (!/^C[A-Z2-7]{55}$/.test(contractId)) {
+    throw new Error(`Unexpected contract ID from deploy: "${contractId}"`);
+  }
+  const deployTx = findTxHash(`${deployOut.stderr}\n${deployOut.stdout}`);
+
+  console.log(`[3/6] Registering issuer and setting subject on ${contractId}...`);
+  const subjectLabel = `subject:${runId}`;
+  const subjectHex = toHex(sha256(subjectLabel));
+  const addIssuerOut = stellarFull([
+    'contract',
+    'invoke',
+    '--id',
+    contractId,
+    '--source',
+    adminKeyName,
+    ...netFlags,
+    '--',
+    'add_issuer',
+    '--issuer',
+    issuerPubHex,
+  ]);
+  const setSubjectOut = stellarFull([
+    'contract',
+    'invoke',
+    '--id',
+    contractId,
+    '--source',
+    adminKeyName,
+    ...netFlags,
+    '--',
+    'set_subject',
+    '--subject',
+    subjectHex,
+  ]);
+
+  console.log(`[4/6] Signing valid ${DEFAULT_REPLAY_MODE} claim off-chain...`);
+  const signed = buildAndSignClaim({
+    issuer,
+    contractId,
+    subjectLabel,
+    payloadText: JSON.stringify({ runId, project: '{{PROJECT_NAME}}' }),
+    networkPassphrase,
+    nonce: 0n,
+  });
+
+  console.log('[5/6] Submitting valid claim via relayer account...');
+  const actArgs = (sendMode?: 'no') => [
+    'contract',
+    'invoke',
+    '--id',
+    contractId,
+    '--source',
+    relayerKeyName,
+    ...netFlags,
+    ...(sendMode ? ['--send', sendMode] : []),
+    '--',
+    'act',
+    '--claim',
+    JSON.stringify(signed.contractClaimJson),
+    '--signature',
+    signed.signatureHex,
+  ];
+  const actOut = stellarFull(actArgs());
+  const actTx = findTxHash(`${actOut.stderr}\n${actOut.stdout}`);
+
+  console.log(`[6/6] Simulating replay (expecting Error(Contract, #${EXPECTED_REPLAY_ERROR_CODE}) / ${EXPECTED_REPLAY_ERROR_NAME})...`);
+  let observedReplayCode: number | null = null;
+  let replayDiag = '';
+  try {
+    stellarFull(actArgs('no'));
+    throw new Error('Replay simulation unexpectedly succeeded!');
+  } catch (err) {
+    const e = err as Error & { stdout?: string; stderr?: string };
+    replayDiag = `${e.stderr ?? ''}\n${e.stdout ?? ''}`;
+    const match = /Error\(Contract,\s*#(\d+)\)/.exec(replayDiag);
+    observedReplayCode = match ? Number(match[1]) : null;
+    if (observedReplayCode !== EXPECTED_REPLAY_ERROR_CODE) {
+      throw new Error(
+        `Expected replay error ${EXPECTED_REPLAY_ERROR_CODE} (${EXPECTED_REPLAY_ERROR_NAME}), observed ${observedReplayCode}. Output: ${replayDiag.slice(0, 400)}`,
+      );
+    }
+  }
+
+  const evidence = {
+    project: '{{PROJECT_NAME}}',
+    replayMode: DEFAULT_REPLAY_MODE,
+    claimType: DEFAULT_CLAIM_TYPE,
+    runId,
+    startedAt: startedAt.toISOString(),
+    finishedAt: new Date().toISOString(),
+    rpcUrl,
+    networkPassphrase,
+    wasm: { path: path.relative(projectRoot, wasmPath), bytes: wasmBytes.length, sha256: wasmSha256 },
+    contractId,
+    adminAddress,
+    relayerAddress,
+    issuerPublicKeyHex: issuerPubHex,
+    subjectLabel,
+    subjectHex,
+    transactions: {
+      deploy: deployTx,
+      addIssuer: findTxHash(`${addIssuerOut.stderr}\n${addIssuerOut.stdout}`),
+      setSubject: findTxHash(`${setSubjectOut.stderr}\n${setSubjectOut.stdout}`),
+      act: actTx,
+    },
+    claim: signed.contractClaimJson,
+    signatureHex: signed.signatureHex,
+    preimageHex: signed.preimageHex,
+    replaySimulation: {
+      submitted: false,
+      expectedErrorCode: EXPECTED_REPLAY_ERROR_CODE,
+      expectedErrorName: EXPECTED_REPLAY_ERROR_NAME,
+      observedErrorCode: observedReplayCode,
+    },
+  };
+
+  const outPath =
+    parsed.values['evidence-out'] ??
+    path.join(projectRoot, 'evidence', `testnet-run-${runId}.json`);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, `${JSON.stringify(evidence, null, 2)}\n`);
+  console.log(`PASSED. Contract ${contractId}; replay refused with #${observedReplayCode}. Evidence: ${outPath}`);
+}
+
+const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) {
+  main().catch((err) => {
+    process.stderr.write(`FAILED: ${err instanceof Error ? err.message : String(err)}\n`);
+    process.exit(1);
+  });
+}

@@ -1,0 +1,391 @@
+//! Exact-auth contract tests for `{{CRATE_NAME}}`.
+//!
+//! Every privileged call uses an explicit `mock_auths` entry scoped to the
+//! exact signer and invocation arguments; wildcard authorization is never used.
+
+use coreflow_attest::testutils::{hash, MockIssuer};
+use coreflow_attest::{Claim, ReplayMode};
+use soroban_sdk::testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke};
+use soroban_sdk::{Address, BytesN, Env, IntoVal, InvokeError, Val, Vec};
+
+use {{CRATE_NAME}}::{ContractError, {{CONTRACT_STRUCT}}, {{CONTRACT_STRUCT}}Client};
+
+const T0: u64 = 1_790_000_000;
+const CLAIM_LIFETIME: u64 = 900;
+
+#[derive(Debug, PartialEq, Eq)]
+enum Fail {
+    Contract(ContractError),
+    /// The invocation trapped (authorization rejected or invalid Ed25519 signature).
+    Trap,
+}
+
+fn outcome<T: core::fmt::Debug, E: core::fmt::Debug>(
+    r: Result<Result<T, E>, Result<ContractError, InvokeError>>,
+) -> Result<T, Fail> {
+    match r {
+        Ok(Ok(v)) => Ok(v),
+        Ok(Err(e)) => panic!("unexpected conversion error: {e:?}"),
+        Err(Ok(e)) => Err(Fail::Contract(e)),
+        Err(Err(_)) => Err(Fail::Trap),
+    }
+}
+
+fn contract_err(e: ContractError) -> Fail {
+    Fail::Contract(e)
+}
+
+struct Fx {
+    env: Env,
+    contract: Address,
+    admin: Address,
+    attacker: Address,
+    issuer: MockIssuer,
+    subject: BytesN<32>,
+}
+
+impl Fx {
+    fn new() -> Self {
+        let env = Env::default();
+        env.ledger().set_timestamp(T0 + 60);
+        let admin = Address::generate(&env);
+        let attacker = Address::generate(&env);
+        let issuer = MockIssuer::test(0);
+        let contract = env.register({{CONTRACT_STRUCT}}, (admin.clone(),));
+        let subject = hash(&env, b"subject:demo-1");
+
+        let fx = Fx {
+            env,
+            contract,
+            admin,
+            attacker,
+            issuer,
+            subject,
+        };
+        let issuer_pk = fx.issuer.public_key(&fx.env);
+        fx.add_issuer_as(&fx.admin, &issuer_pk)
+            .expect("admin registers initial issuer");
+        fx.set_subject_as(&fx.admin, &fx.subject)
+            .expect("admin configures initial subject");
+        fx
+    }
+
+    fn new_without_subject() -> Self {
+        let env = Env::default();
+        env.ledger().set_timestamp(T0 + 60);
+        let admin = Address::generate(&env);
+        let attacker = Address::generate(&env);
+        let issuer = MockIssuer::test(0);
+        let contract = env.register({{CONTRACT_STRUCT}}, (admin.clone(),));
+        let subject = hash(&env, b"subject:demo-1");
+
+        let fx = Fx {
+            env,
+            contract,
+            admin,
+            attacker,
+            issuer,
+            subject,
+        };
+        let issuer_pk = fx.issuer.public_key(&fx.env);
+        fx.add_issuer_as(&fx.admin, &issuer_pk)
+            .expect("admin registers initial issuer");
+        fx
+    }
+
+    fn client(&self) -> {{CONTRACT_STRUCT}}Client<'_> {
+        {{CONTRACT_STRUCT}}Client::new(&self.env, &self.contract)
+    }
+
+    fn claim_type(&self) -> BytesN<32> {
+        hash(&self.env, b"{{CLAIM_TYPE}}")
+    }
+
+    fn set_now(&self, t: u64) {
+        self.env.ledger().set_timestamp(t);
+    }
+
+    fn auth<'a>(
+        &'a self,
+        signer: &'a Address,
+        fn_name: &'static str,
+        args: Vec<Val>,
+    ) -> MockAuth<'a> {
+        let invoke: &'a MockAuthInvoke<'a> =
+            std::boxed::Box::leak(std::boxed::Box::new(MockAuthInvoke {
+                contract: &self.contract,
+                fn_name,
+                args,
+                sub_invokes: &[],
+            }));
+        MockAuth {
+            address: signer,
+            invoke,
+        }
+    }
+
+    fn add_issuer_as(&self, signer: &Address, key: &BytesN<32>) -> Result<(), Fail> {
+        let args = (key.clone(),).into_val(&self.env);
+        outcome(
+            self.client()
+                .mock_auths(&[self.auth(signer, "add_issuer", args)])
+                .try_add_issuer(key),
+        )
+    }
+
+    fn remove_issuer_as(&self, signer: &Address, key: &BytesN<32>) -> Result<(), Fail> {
+        let args = (key.clone(),).into_val(&self.env);
+        outcome(
+            self.client()
+                .mock_auths(&[self.auth(signer, "remove_issuer", args)])
+                .try_remove_issuer(key),
+        )
+    }
+
+    fn rotate_issuer_as(
+        &self,
+        signer: &Address,
+        old: &BytesN<32>,
+        new: &BytesN<32>,
+    ) -> Result<(), Fail> {
+        let args = (old.clone(), new.clone()).into_val(&self.env);
+        outcome(
+            self.client()
+                .mock_auths(&[self.auth(signer, "rotate_issuer", args)])
+                .try_rotate_issuer(old, new),
+        )
+    }
+
+    fn set_subject_as(&self, signer: &Address, subject: &BytesN<32>) -> Result<(), Fail> {
+        let args = (subject.clone(),).into_val(&self.env);
+        outcome(
+            self.client()
+                .mock_auths(&[self.auth(signer, "set_subject", args)])
+                .try_set_subject(subject),
+        )
+    }
+
+    fn sign_with(&self, who: &MockIssuer, claim: &Claim) -> BytesN<64> {
+        self.env
+            .as_contract(&self.contract, || who.sign(&self.env, claim))
+    }
+
+    fn build_claim(&self, who: &MockIssuer, subject: &BytesN<32>, index: u64) -> Claim {
+{{VALID_CLAIM_BUILDER}}
+    }
+
+    fn build_wrong_replay_mode_claim(&self) -> Claim {
+{{WRONG_MODE_CLAIM_BUILDER}}
+    }
+
+    fn act(&self, claim: &Claim, sig: &BytesN<64>) -> Result<u64, Fail> {
+        // No caller auth required: anyone holding a valid issuer-signed claim may relay it.
+        outcome(self.client().try_act(claim, sig))
+    }
+}
+
+#[test]
+fn act_accepts_valid_claim_and_records_action() {
+    let fx = Fx::new();
+    let claim0 = fx.build_claim(&fx.issuer, &fx.subject, 0);
+    let sig0 = fx.sign_with(&fx.issuer, &claim0);
+
+    assert_eq!(fx.client().action_count(&fx.subject), 0);
+    assert_eq!(fx.client().last_payload(&fx.subject), None);
+    assert_eq!(fx.act(&claim0, &sig0), Ok(1));
+    assert_eq!(fx.client().action_count(&fx.subject), 1);
+    assert_eq!(
+        fx.client().last_payload(&fx.subject),
+        Some(claim0.payload_hash.clone())
+    );
+
+    let mut claim1 = fx.build_claim(&fx.issuer, &fx.subject, 1);
+    claim1.payload_hash = hash(&fx.env, b"payload-2");
+    let sig1 = fx.sign_with(&fx.issuer, &claim1);
+    assert_eq!(fx.act(&claim1, &sig1), Ok(2));
+    assert_eq!(fx.client().action_count(&fx.subject), 2);
+    assert_eq!(
+        fx.client().last_payload(&fx.subject),
+        Some(claim1.payload_hash)
+    );
+}
+
+#[test]
+fn act_refuses_replay_of_consumed_claim() {
+    let fx = Fx::new();
+    let claim = fx.build_claim(&fx.issuer, &fx.subject, 0);
+    let sig = fx.sign_with(&fx.issuer, &claim);
+
+    assert_eq!(fx.act(&claim, &sig), Ok(1));
+    assert_eq!(
+        fx.act(&claim, &sig),
+        Err(contract_err(ContractError::{{REPLAY_ERROR_VARIANT}}))
+    );
+    assert_eq!(fx.client().action_count(&fx.subject), 1);
+}
+
+#[test]
+fn act_refuses_wrong_claim_type() {
+    let fx = Fx::new();
+    let mut claim = fx.build_claim(&fx.issuer, &fx.subject, 0);
+    claim.claim_type = hash(&fx.env, b"coreflow.other.v1");
+    let sig = fx.sign_with(&fx.issuer, &claim);
+
+    assert_eq!(
+        fx.act(&claim, &sig),
+        Err(contract_err(ContractError::WrongClaimType))
+    );
+    assert_eq!(fx.client().action_count(&fx.subject), 0);
+}
+
+#[test]
+fn act_refuses_unconfigured_or_wrong_subject() {
+    let fx_unset = Fx::new_without_subject();
+    let unset_claim = fx_unset.build_claim(&fx_unset.issuer, &fx_unset.subject, 0);
+    let unset_sig = fx_unset.sign_with(&fx_unset.issuer, &unset_claim);
+    assert_eq!(
+        fx_unset.act(&unset_claim, &unset_sig),
+        Err(contract_err(ContractError::SubjectNotConfigured))
+    );
+
+    let fx = Fx::new();
+    let other_subject = hash(&fx.env, b"subject:other");
+    let claim = fx.build_claim(&fx.issuer, &other_subject, 0);
+    let sig = fx.sign_with(&fx.issuer, &claim);
+    assert_eq!(
+        fx.act(&claim, &sig),
+        Err(contract_err(ContractError::WrongSubject))
+    );
+    assert_eq!(fx.client().action_count(&fx.subject), 0);
+}
+
+#[test]
+fn act_refuses_wrong_replay_mode() {
+    let fx = Fx::new();
+    let claim = fx.build_wrong_replay_mode_claim();
+    assert_ne!(claim.replay_mode, {{REPLAY_MODE_RUST}});
+    let sig = fx.sign_with(&fx.issuer, &claim);
+
+    assert_eq!(
+        fx.act(&claim, &sig),
+        Err(contract_err(ContractError::WrongReplayMode))
+    );
+    assert_eq!(fx.client().action_count(&fx.subject), 0);
+}
+
+#[test]
+fn act_refuses_bad_signature_unregistered_issuer_and_expired_claim() {
+    let fx = Fx::new();
+    let claim = fx.build_claim(&fx.issuer, &fx.subject, 0);
+
+    // Forged signature traps inside Soroban's Ed25519 host check.
+    let forged = fx.sign_with(&MockIssuer::test(1), &claim);
+    assert_eq!(fx.act(&claim, &forged), Err(Fail::Trap));
+
+    // Unregistered issuer is refused with 1101.
+    let stranger = MockIssuer::test(2);
+    let stranger_claim = fx.build_claim(&stranger, &fx.subject, 0);
+    let stranger_sig = fx.sign_with(&stranger, &stranger_claim);
+    assert_eq!(
+        fx.act(&stranger_claim, &stranger_sig),
+        Err(contract_err(ContractError::IssuerNotRegistered))
+    );
+
+    // Expired claim is refused with 1103; expires_at boundary is inclusive.
+    let sig = fx.sign_with(&fx.issuer, &claim);
+    fx.set_now(claim.expires_at + 1);
+    assert_eq!(
+        fx.act(&claim, &sig),
+        Err(contract_err(ContractError::ClaimExpired))
+    );
+    fx.set_now(claim.expires_at);
+    assert_eq!(fx.act(&claim, &sig), Ok(1));
+}
+
+#[test]
+fn admin_manages_issuers_and_rotation() {
+    let fx = Fx::new();
+    let first = fx.issuer.public_key(&fx.env);
+    let successor = MockIssuer::test(1);
+    let second = successor.public_key(&fx.env);
+
+    assert!(fx.client().is_issuer(&first));
+    assert!(!fx.client().is_issuer(&second));
+
+    assert_eq!(
+        fx.add_issuer_as(&fx.admin, &first),
+        Err(contract_err(ContractError::IssuerAlreadyRegistered))
+    );
+    assert_eq!(fx.add_issuer_as(&fx.admin, &second), Ok(()));
+    assert!(fx.client().is_issuer(&second));
+
+    assert_eq!(fx.remove_issuer_as(&fx.admin, &second), Ok(()));
+    assert!(!fx.client().is_issuer(&second));
+    assert_eq!(
+        fx.remove_issuer_as(&fx.admin, &second),
+        Err(contract_err(ContractError::IssuerNotFound))
+    );
+
+    // Rotate first -> second: old issuer is rejected, new issuer is accepted.
+    assert_eq!(fx.rotate_issuer_as(&fx.admin, &first, &second), Ok(()));
+    assert!(!fx.client().is_issuer(&first));
+    assert!(fx.client().is_issuer(&second));
+
+    let old_claim = fx.build_claim(&fx.issuer, &fx.subject, 0);
+    let old_sig = fx.sign_with(&fx.issuer, &old_claim);
+    assert_eq!(
+        fx.act(&old_claim, &old_sig),
+        Err(contract_err(ContractError::IssuerNotRegistered))
+    );
+
+    let new_claim = fx.build_claim(&successor, &fx.subject, 0);
+    let new_sig = fx.sign_with(&successor, &new_claim);
+    assert_eq!(fx.act(&new_claim, &new_sig), Ok(1));
+}
+
+#[test]
+fn non_admin_cannot_manage_issuers_or_subject() {
+    let fx = Fx::new();
+    let first = fx.issuer.public_key(&fx.env);
+    let second = MockIssuer::test(1).public_key(&fx.env);
+    let new_subject = hash(&fx.env, b"subject:hijacked");
+
+    // Attacker authorization is rejected on all 4 admin-gated methods.
+    assert_eq!(fx.add_issuer_as(&fx.attacker, &second), Err(Fail::Trap));
+    assert_eq!(fx.remove_issuer_as(&fx.attacker, &first), Err(Fail::Trap));
+    assert_eq!(
+        fx.rotate_issuer_as(&fx.attacker, &first, &second),
+        Err(Fail::Trap)
+    );
+    assert_eq!(
+        fx.set_subject_as(&fx.attacker, &new_subject),
+        Err(Fail::Trap)
+    );
+
+    // Missing authorization is also rejected on all 4 admin-gated methods.
+    assert_eq!(
+        outcome(fx.client().mock_auths(&[]).try_add_issuer(&second)),
+        Err(Fail::Trap)
+    );
+    assert_eq!(
+        outcome(fx.client().mock_auths(&[]).try_remove_issuer(&first)),
+        Err(Fail::Trap)
+    );
+    assert_eq!(
+        outcome(
+            fx.client()
+                .mock_auths(&[])
+                .try_rotate_issuer(&first, &second)
+        ),
+        Err(Fail::Trap)
+    );
+    assert_eq!(
+        outcome(fx.client().mock_auths(&[]).try_set_subject(&new_subject)),
+        Err(Fail::Trap)
+    );
+
+    // Original registry and subject state remain intact.
+    assert!(fx.client().is_issuer(&first));
+    assert!(!fx.client().is_issuer(&second));
+    assert_eq!(fx.client().expected_subject(), Some(fx.subject.clone()));
+}

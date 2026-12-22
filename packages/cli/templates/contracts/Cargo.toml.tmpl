@@ -1,0 +1,18 @@
+[package]
+name = "{{CRATE_NAME}}"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "=29.0.1"
+coreflow-attest = {{ATTEST_DEPENDENCY}}
+
+[dev-dependencies]
+soroban-sdk = { version = "=29.0.1", features = ["testutils"] }
+coreflow-attest = {{ATTEST_DEV_DEPENDENCY}}

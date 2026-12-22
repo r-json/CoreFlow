@@ -1,0 +1,96 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { Keypair } from '@stellar/stellar-sdk';
+import { fromHex, verifyClaim } from '@coreflow/sdk';
+import {
+  buildAndSignClaim,
+  DEFAULT_REPLAY_MODE,
+  loadIssuerKey,
+  MAINNET_PASSPHRASE,
+  TESTNET_PASSPHRASE,
+} from '../src/sign-claim.js';
+import { assertTestnetOnly, DEFAULT_RPC_URL } from '../src/testnet-run.js';
+
+const DEMO_CONTRACT_ID = 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM';
+
+describe('{{PROJECT_NAME}} off-chain signing and Testnet safety checks', () => {
+  it('encodes, signs, and off-chain verifies a valid {{REPLAY_MODE}} claim', () => {
+    const kp = Keypair.random();
+    const issuer = {
+      secret: new Uint8Array(kp.rawSecretKey()),
+      publicKey: new Uint8Array(kp.rawPublicKey()),
+    };
+    const now = 1_790_000_000n;
+    const signed = buildAndSignClaim({
+      issuer,
+      contractId: DEMO_CONTRACT_ID,
+      subjectLabel: 'subject:demo-1',
+      payloadText: '{"ok":true}',
+      nowSeconds: now,
+      ttlSeconds: 900n,
+      nonce: 0n,
+    });
+
+    expect(signed.preimageHex).toHaveLength(512);
+    expect(signed.signatureHex).toHaveLength(128);
+    expect(signed.claim.replay.mode).toBe(DEFAULT_REPLAY_MODE);
+
+    expect(() =>
+      verifyClaim(
+        signed.claim,
+        { networkPassphrase: TESTNET_PASSPHRASE, contractId: DEMO_CONTRACT_ID },
+        fromHex(signed.signatureHex),
+        { now },
+      ),
+    ).not.toThrow();
+  });
+
+  it('loads issuer keys from env or file, refuses CLI secret flags, and never echoes secrets', () => {
+    const kp = Keypair.random();
+    const secretStr = kp.secret();
+
+    // Forbidden CLI flag is rejected
+    expect(() => loadIssuerKey({ argv: ['--secret', secretStr] })).toThrow(/forbidden CLI secret flag/i);
+    expect(() => loadIssuerKey({ argv: ['--key=deadbeef'] })).toThrow(/forbidden CLI secret flag/i);
+
+    // Loads from env variable cleanly
+    const fromEnv = loadIssuerKey({
+      argv: [],
+      keyEnv: 'MY_ISSUER_KEY',
+      env: { MY_ISSUER_KEY: secretStr },
+    });
+    expect(Buffer.from(fromEnv.publicKey)).toEqual(kp.rawPublicKey());
+
+    // Loads from file cleanly
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cf-key-test-'));
+    const keyFile = path.join(dir, 'issuer.key');
+    fs.writeFileSync(keyFile, `${secretStr}\n`, { mode: 0o600 });
+    try {
+      const fromFile = loadIssuerKey({ argv: [], keyFile });
+      expect(Buffer.from(fromFile.publicKey)).toEqual(kp.rawPublicKey());
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+
+    // Invalid key material error never echoes the raw input
+    const badSecret = 'SUPER_SECRET_INVALID_TOKEN_VALUE_999';
+    let caught = '';
+    try {
+      loadIssuerKey({ argv: [], keyEnv: 'BAD_KEY', env: { BAD_KEY: badSecret } });
+    } catch (err) {
+      caught = err instanceof Error ? err.message : String(err);
+    }
+    expect(caught).toContain('redacted');
+    expect(caught).not.toContain(badSecret);
+  });
+
+  it('explicitly refuses Stellar Mainnet passphrases and Mainnet RPC endpoints', () => {
+    expect(() => assertTestnetOnly(TESTNET_PASSPHRASE, DEFAULT_RPC_URL)).not.toThrow();
+    expect(() => assertTestnetOnly(MAINNET_PASSPHRASE, DEFAULT_RPC_URL)).toThrow(/Mainnet passphrase/i);
+    expect(() => assertTestnetOnly(TESTNET_PASSPHRASE, 'https://mainnet.sorobanrpc.com')).toThrow(/Mainnet RPC/i);
+    expect(() => assertTestnetOnly(TESTNET_PASSPHRASE, 'https://soroban-mainnet.stellar.org')).toThrow(/Mainnet RPC/i);
+    expect(() => assertTestnetOnly(TESTNET_PASSPHRASE, 'http://soroban-testnet.stellar.org')).toThrow(/https/i);
+  });
+});
