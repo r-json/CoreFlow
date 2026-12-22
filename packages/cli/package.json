@@ -1,6 +1,6 @@
 {
   "name": "@coreflow/cli",
-  "version": "0.1.0-alpha",
+  "version": "0.1.1",
   "description": "Command-line toolkit for signing, verifying, inspecting, diffing, explaining, checking toolchains, and scaffolding CoreFlow Soroban claim-gated contracts.",
   "type": "module",
   "license": "Apache-2.0",
@@ -48,7 +48,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@coreflow/sdk": "^0.1.0-alpha"
+    "@coreflow/sdk": "^0.1.1"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",

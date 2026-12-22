@@ -5,9 +5,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { generateReleaseManifest, extractChangelogSection } from './generate-release-manifest.mjs';
+import { generateReleaseManifest, extractChangelogSection } from '../generate-release-manifest.mjs';
 
-const SCRIPT_PATH = path.join(import.meta.dirname, 'generate-release-manifest.mjs');
+const SCRIPT_PATH = path.resolve(import.meta.dirname, '..', 'generate-release-manifest.mjs');
 
 describe('extractChangelogSection', () => {
   it('extracts the exact version section from Keep a Changelog markdown', () => {

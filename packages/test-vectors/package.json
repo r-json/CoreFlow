@@ -1,6 +1,6 @@
 {
   "name": "@coreflow/test-vectors",
-  "version": "0.1.0-alpha",
+  "version": "0.1.1",
   "description": "Shared test vectors and a mock issuer for the CoreFlow signed claim format",
   "type": "module",
   "license": "Apache-2.0",

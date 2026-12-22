@@ -50,7 +50,7 @@ jobs:
           components: clippy, rustfmt
 
       - name: Run release script unit tests
-        run: node --test scripts/verify-release-versions.test.mjs scripts/generate-release-manifest.test.mjs
+        run: node --test scripts/tests/verify-release-versions.mjs scripts/tests/generate-release-manifest.mjs
 
       - name: Validate release tag against all package manifests
         id: meta
@@ -138,18 +138,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # OIDC trusted publishing with auto-provenance: no NODE_AUTH_TOKEN,
-      # cache disabled, and npm CLI upgraded to >= 11.5.1.
-      - name: Setup Node.js 22.16+ (no cache, npm registry)
-        uses: actions/setup-node@v4
+      # OIDC trusted publishing with auto-provenance: omit registry-url so
+      # setup-node never injects a placeholder NODE_AUTH_TOKEN into .npmrc.
+      - name: Setup Node.js 24 (OIDC trusted publishing, no cache)
+        uses: actions/setup-node@v6
         with:
-          node-version: '22.16.0'
-          registry-url: 'https://registry.npmjs.org'
+          node-version: '24'
           package-manager-cache: false
 
       - name: Ensure npm CLI >= 11.5.1 for OIDC trusted publishing
         run: |
-          npm install -g npm@11
           NPM_VER="$(npm --version)"
           echo "Using npm ${NPM_VER}"
           node -e "
@@ -162,13 +160,27 @@ jobs:
 
       - name: Publish @coreflow/test-vectors
         working-directory: packages/test-vectors
+        env:
+          VER: ${{ needs.verify.outputs.version }}
         run: |
+          unset NODE_AUTH_TOKEN NPM_CONFIG_USERCONFIG
+          if [ "$(npm view "@coreflow/test-vectors@${VER}" version 2>/dev/null || true)" = "${VER}" ]; then
+            echo "@coreflow/test-vectors@${VER} is already published on npm; skipping."
+            exit 0
+          fi
           npm ci
           npm publish --provenance --access public --tag "${{ needs.verify.outputs.npm_dist_tag }}"
 
       - name: Publish @coreflow/sdk
         working-directory: packages/sdk
+        env:
+          VER: ${{ needs.verify.outputs.version }}
         run: |
+          unset NODE_AUTH_TOKEN NPM_CONFIG_USERCONFIG
+          if [ "$(npm view "@coreflow/sdk@${VER}" version 2>/dev/null || true)" = "${VER}" ]; then
+            echo "@coreflow/sdk@${VER} is already published on npm; skipping."
+            exit 0
+          fi
           npm ci
           npm run build
           npm publish --provenance --access public --tag "${{ needs.verify.outputs.npm_dist_tag }}"
@@ -176,7 +188,14 @@ jobs:
       - name: Publish @coreflow/cli (when present)
         if: needs.verify.outputs.has_cli == 'true'
         working-directory: packages/cli
+        env:
+          VER: ${{ needs.verify.outputs.version }}
         run: |
+          unset NODE_AUTH_TOKEN NPM_CONFIG_USERCONFIG
+          if [ "$(npm view "@coreflow/cli@${VER}" version 2>/dev/null || true)" = "${VER}" ]; then
+            echo "@coreflow/cli@${VER} is already published on npm; skipping."
+            exit 0
+          fi
           npm ci
           npm run build
           npm publish --provenance --access public --tag "${{ needs.verify.outputs.npm_dist_tag }}"
@@ -194,17 +213,32 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Check if coreflow-attest version is already published
+        id: check
+        env:
+          VER: ${{ needs.verify.outputs.version }}
+        run: |
+          if curl -fsS -A "coreflow-release-ci" "https://crates.io/api/v1/crates/coreflow-attest/${VER}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "coreflow-attest ${VER} is already published on crates.io; skipping re-upload."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install Rust (1.97.1 + wasm32v1-none)
+        if: steps.check.outputs.exists != 'true'
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: '1.97.1'
           targets: wasm32v1-none
 
       - name: Mint short-lived crates.io OIDC token
+        if: steps.check.outputs.exists != 'true'
         id: auth
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
 
       - name: Publish coreflow-attest
+        if: steps.check.outputs.exists != 'true'
         working-directory: packages/attest
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

@@ -4,7 +4,7 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.1.1] - 2026-12-23
 
 ### Added
 
@@ -15,7 +15,10 @@ All notable changes to this package are documented here. The format follows
 - `identifyNetwork` and `KNOWN_NETWORKS`; `issuerFromStrkey` and `issuerToStrkey`.
 - Tests for all of the above against the shared vectors; the mutation check now also covers `verifyPreimage`'s signature check (8 checks).
 
-These additions are used by the CoreFlow Kit Workbench (`apps/workbench`). They are not in a tagged release yet.
+### Changed
+
+- First GitHub OIDC Trusted Publishing release proving automated npm provenance (`npm audit signatures`) and the 4-job cross-OS/Node `clean-install` matrix.
+- Added `"publishConfig": { "access": "public" }` for scoped registry publication.
 
 ## [0.1.0-alpha] - 2026-10-18
 
