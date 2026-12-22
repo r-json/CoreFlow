@@ -9,6 +9,9 @@ repository = "https://github.com/r-json/CoreFlow"
 readme = "README.md"
 keywords = ["soroban", "stellar", "attestation", "ed25519", "claims"]
 categories = ["cryptography", "no-std"]
+# Keep monorepo-only tests (which read ../test-vectors/vectors/claim-v1.json),
+# mutation scripts, and test snapshots out of the published .crate tarball.
+exclude = ["scripts/", "test_snapshots/", "tests/"]
 
 [lib]
 crate-type = ["rlib"]

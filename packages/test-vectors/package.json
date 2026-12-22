@@ -4,6 +4,9 @@
   "description": "Shared test vectors and a mock issuer for the CoreFlow signed claim format",
   "type": "module",
   "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/r-json/CoreFlow.git",
