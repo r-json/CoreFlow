@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -100,13 +101,24 @@ describe('coreflow doctor', () => {
     }
   });
 
-  it('passes live on this workstation via coreflow doctor --json against packages/attest/rust-toolchain.toml', async () => {
+  it('runs live via coreflow doctor --json against packages/attest/rust-toolchain.toml', async () => {
     const tcPath = path.resolve(import.meta.dirname, '../../attest/rust-toolchain.toml');
     const res = await invokeCli(['doctor', '--toolchain-file', tcPath, '--json']);
-    expect(res.exitCode).toBe(EXIT_OK);
     expect(res.stderr).toBe('');
     const out = JSON.parse(res.stdout);
-    expect(out.ok).toBe(true);
-    expect(out.checks.every((c: { status: string }) => c.status === 'pass')).toBe(true);
+    expect(out.pinnedRust).toBe('1.97.1');
+    expect(out.checks).toHaveLength(4);
+    expect(out.checks.find((c: { id: string }) => c.id === 'node')?.status).toBe('pass');
+
+    const hasStellar = spawnSync('stellar', ['--version'], { encoding: 'utf8' }).status === 0;
+    const hasPinnedRust = spawnSync('rustc', ['+1.97.1', '--version'], { encoding: 'utf8' }).status === 0;
+    if (hasStellar && hasPinnedRust) {
+      expect(res.exitCode).toBe(EXIT_OK);
+      expect(out.ok).toBe(true);
+      expect(out.checks.every((c: { status: string }) => c.status === 'pass')).toBe(true);
+    } else {
+      // On Node-only CI runners (e.g. `cli` job; `scaffold-e2e` validates live exit 0 with full Rust + Stellar CLI).
+      expect([EXIT_OK, EXIT_VERIFICATION_FAILED]).toContain(res.exitCode);
+    }
   });
 });

@@ -2,10 +2,44 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { Keypair } from '@stellar/stellar-base';
 import { fromHex } from '@coreflow/sdk';
 import { EXIT_IO_OR_ENV, EXIT_OK, EXIT_USAGE_OR_INPUT, EXIT_VERIFICATION_FAILED } from '../src/exitCodes.js';
 import { VECTORS, invokeCli, vectorToClaimJSON } from './helpers.js';
+
+const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+/** Pure Stellar Ed25519 secret seed strkey encoder (version byte 18 << 3 + CRC16-XModem). */
+function encodeEd25519SecretStrkey(seed: Uint8Array): string {
+  const payload = new Uint8Array(35);
+  payload[0] = 18 << 3; // 'S'
+  payload.set(seed, 1);
+  let crc = 0x0000;
+  for (let i = 0; i < 33; i++) {
+    crc ^= payload[i]! << 8;
+    for (let b = 0; b < 8; b++) {
+      crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+    }
+  }
+  payload[33] = crc & 0xff;
+  payload[34] = (crc >> 8) & 0xff;
+  let out = '';
+  for (let i = 0; i < 35; i += 5) {
+    const b0 = payload[i]!;
+    const b1 = payload[i + 1]!;
+    const b2 = payload[i + 2]!;
+    const b3 = payload[i + 3]!;
+    const b4 = payload[i + 4]!;
+    out += BASE32_ALPHABET[b0 >> 3]!;
+    out += BASE32_ALPHABET[((b0 & 0x07) << 2) | (b1 >> 6)]!;
+    out += BASE32_ALPHABET[(b1 >> 1) & 0x1f]!;
+    out += BASE32_ALPHABET[((b1 & 0x01) << 4) | (b2 >> 4)]!;
+    out += BASE32_ALPHABET[((b2 & 0x0f) << 1) | (b3 >> 7)]!;
+    out += BASE32_ALPHABET[(b3 >> 2) & 0x1f]!;
+    out += BASE32_ALPHABET[((b3 & 0x03) << 3) | (b4 >> 5)]!;
+    out += BASE32_ALPHABET[b4 & 0x1f]!;
+  }
+  return out;
+}
 
 describe('coreflow sign', () => {
   it('reproduces all 6 valid canonical vectors byte-for-byte via --key-env (hex seed)', async () => {
@@ -48,7 +82,7 @@ describe('coreflow sign', () => {
   it('signs via default COREFLOW_ISSUER_SECRET env var using S... strkey and via --key-file', async () => {
     const v = VECTORS.valid[0]!;
     const issuer = VECTORS.issuers[0]!;
-    const strkeySecret = Keypair.fromRawEd25519Seed(Buffer.from(fromHex(issuer.seed_hex))).secret();
+    const strkeySecret = encodeEd25519SecretStrkey(fromHex(issuer.seed_hex));
 
     // Default env var
     const envRes = await invokeCli(
