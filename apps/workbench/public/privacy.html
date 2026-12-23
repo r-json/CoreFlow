@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — CoreFlow</title>
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        color: #111827;
+        background: #ffffff;
+        line-height: 1.65;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 48px 20px;
+      }
+      h1 {
+        font-size: 1.85rem;
+        margin-bottom: 0.25rem;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin-top: 1.75rem;
+      }
+      .meta {
+        color: #6b7280;
+        font-size: 0.9rem;
+        margin-bottom: 2rem;
+      }
+      a {
+        color: #0070f3;
+      }
+      code {
+        background: #f3f4f6;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+    </style>
+  </head>
+  <body>
+    <p><a href="https://coreflow.asia">&larr; Back to CoreFlow</a></p>
+    <h1>CoreFlow Privacy Policy</h1>
+    <p class="meta">Effective Date: December 24, 2026 &middot; Domain: <code>coreflow.asia</code></p>
+
+    <p>
+      CoreFlow (<code>https://coreflow.asia</code>) is developer tooling for composing, signing, and verifying off-chain
+      Ed25519 claims for Stellar Soroban smart contracts. This policy explains what information we collect, how we
+      protect it, and how you control or delete your data.
+    </p>
+
+    <h2>1. Information We Collect</h2>
+    <ul>
+      <li>
+        <strong>Google Sign-In (optional):</strong> When you sign in with Google, we request only basic OIDC profile
+        scopes (<code>openid</code>, <code>email</code>, <code>profile</code>) to receive your verified email address,
+        display name, Google account identifier, and profile photo URL.
+      </li>
+      <li>
+        <strong>Varial Stellar Wallet Sign-In (optional):</strong> When you authenticate with Varial Wallet via SEP-53,
+        we store only your public Stellar <code>G...</code> address and verification metadata. We never request or
+        access your Varial private key.
+      </li>
+      <li>
+        <strong>Workspace Data:</strong> Profile preferences, saved claim drafts, and session metadata required to keep
+        you signed in securely.
+      </li>
+    </ul>
+
+    <h2>2. Stellar Blockchain Privacy</h2>
+    <p>
+      When a new account is created, CoreFlow records a registration transaction on Stellar Testnet so account
+      provisioning is verifiable.
+      <strong>We never write your raw email address or personal name onto the Stellar ledger.</strong> Instead, we embed
+      a salted SHA-256 cryptographic commitment hash in the transaction memo.
+    </p>
+
+    <h2>3. Key Security &amp; Custody</h2>
+    <p>
+      For Google-provisioned Stellar Testnet accounts, private seeds are encrypted at rest using AES-256-GCM envelope
+      encryption. You may export your Stellar secret key at any time from Account Settings to move to self-custody.
+    </p>
+
+    <h2>4. Data Portability &amp; Permanent Deletion</h2>
+    <p>
+      You maintain full authority over your CoreFlow data. From
+      <strong>Account &rarr; Data Export &amp; Delete</strong> inside
+      <a href="https://coreflow.asia/#/account">coreflow.asia/#/account</a>, you can:
+    </p>
+    <ul>
+      <li>Edit your profile, preferences, and saved claim drafts at any time.</li>
+      <li>Download a complete JSON export of your account data.</li>
+      <li>Revoke active browser sessions.</li>
+      <li>
+        Permanently delete your account, which erases your profile, email linkage, drafts, commitment salt, and
+        cryptographically shreds any managed Stellar key material.
+      </li>
+    </ul>
+
+    <h2>5. Third-Party Sharing</h2>
+    <p>
+      We do not sell your personal information or share it with third-party advertisers. Infrastructure providers
+      (Vercel hosting, PostgreSQL database, Google Identity Services, and Stellar Horizon Testnet nodes) process only
+      the data strictly required to deliver the service.
+    </p>
+
+    <h2>6. Contact</h2>
+    <p>For privacy or data requests, contact <a href="mailto:arjaynrosel@gmail.com">arjaynrosel@gmail.com</a>.</p>
+  </body>
+</html>
