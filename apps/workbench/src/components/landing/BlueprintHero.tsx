@@ -13,10 +13,12 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth';
+import { DURATION, EASE, SPRING } from '../../lib/motion';
 import { REAL_WORLD_PRESETS, type PresetId } from '../../lib/presets';
 import { navigate } from '../../lib/router';
 import { useHandoff } from '../../state';
 import { SparkleStar } from '../BrandMark';
+import { useToast } from '../Toast';
 
 const SCAFFOLD_CMD = 'npx @coreflow/cli create my-app';
 
@@ -29,6 +31,7 @@ const PRESET_ICONS: Record<PresetId, typeof BadgeCheck> = {
 export function BlueprintHero() {
   const { openInCompose } = useHandoff();
   const { authenticated, authError, signInWithGoogle, openSignInModal, openTutorial } = useAuth();
+  const { toast } = useToast();
   const [selectedId, setSelectedId] = useState<PresetId>('kyc');
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
@@ -41,6 +44,7 @@ export function BlueprintHero() {
     try {
       await navigator.clipboard.writeText(SCAFFOLD_CMD);
       setCopied(true);
+      toast({ title: 'CLI command copied', description: SCAFFOLD_CMD });
       window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -183,18 +187,23 @@ export function BlueprintHero() {
             <button
               type="button"
               onClick={copyScaffold}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#27272A] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#27272A] active:scale-[0.985] cursor-pointer"
             >
               {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-              <span aria-live="polite">{copied ? 'Copied' : 'Copy command'}</span>
+              <span className="inline-grid place-items-center" aria-live="polite">
+                <span className="invisible col-start-1 row-start-1 select-none" aria-hidden="true">
+                  Copy command
+                </span>
+                <span className="col-start-1 row-start-1">{copied ? 'Copied' : 'Copy command'}</span>
+              </span>
             </button>
           </div>
         </div>
 
-        {/* Interactive Claim Preview Card */}
+        {/* Interactive Claim Preview Card (fixed min-h prevents CLS across presets) */}
         <div className="mx-auto mt-6 max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-left shadow-[0_12px_40px_-12px_rgba(0,0,0,0.12)]">
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-3.5">
-            <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
+            <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text)]">
                 <ActiveIcon className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
                 LIVE CLAIM PREVIEW
@@ -204,29 +213,31 @@ export function BlueprintHero() {
               </span>
             </div>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activePreset.id}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16 }}
-                className="mt-2.5 grid gap-1.5"
-              >
-                <p className="text-sm font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[15px]">
-                  {activePreset.heroTitle}
-                </p>
-                <p className="text-xs leading-relaxed text-[var(--text-muted)]">{activePreset.story}</p>
-                <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
-                  <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5">
-                    type: {activePreset.claimTypeName}
-                  </span>
-                  <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5">
-                    subject: {activePreset.subject}
-                  </span>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+            <div className="min-h-[108px]">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activePreset.id}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
+                  className="mt-2.5 grid gap-1.5"
+                >
+                  <p className="text-sm font-semibold tracking-[-0.015em] text-[var(--text)] sm:text-[15px]">
+                    {activePreset.heroTitle}
+                  </p>
+                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">{activePreset.story}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5">
+                      type: {activePreset.claimTypeName}
+                    </span>
+                    <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5">
+                      subject: {activePreset.subject}
+                    </span>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
 
           <div className="mt-3 flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
@@ -239,13 +250,20 @@ export function BlueprintHero() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedId(preset.id)}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
+                    className={`relative rounded-full border px-3 py-1.5 text-xs transition-colors cursor-pointer ${
                       isSelected
-                        ? 'border-[#0070F3]/45 bg-[#EFF6FF] font-semibold text-[#0052CC]'
-                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
+                        ? 'border-[#0070F3]/45 font-semibold text-[#0052CC]'
+                        : 'border-[var(--border)] bg-[var(--surface)] font-medium text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
                     }`}
                   >
-                    {preset.label}
+                    {isSelected ? (
+                      <motion.span
+                        layoutId="hero-preset-pill"
+                        transition={SPRING.snappy}
+                        className="absolute inset-0 rounded-full bg-[#EFF6FF] dark:bg-[#0070F3]/18"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{preset.label}</span>
                   </button>
                 );
               })}
@@ -254,7 +272,7 @@ export function BlueprintHero() {
             <button
               type="button"
               onClick={() => openInCompose(activePreset.id)}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0058CC] cursor-pointer"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0058CC] active:scale-[0.985] cursor-pointer"
             >
               Inspect &amp; Verify
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

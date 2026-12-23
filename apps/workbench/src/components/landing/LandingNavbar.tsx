@@ -1,9 +1,12 @@
-import { ArrowRight, BookOpen, ExternalLink, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowRight, BookOpen, ExternalLink, Menu, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../../auth';
 import { REPO_URL, repoLink } from '../../lib/data';
+import { POPOVER_VARIANTS } from '../../lib/motion';
 import { hrefFor, navigate } from '../../lib/router';
 import { CoreFlowMark } from '../BrandMark';
+import { dispatchOpenCommandPalette } from '../CommandPalette';
 
 const NAV_LINKS: { label: string; href: string; external?: boolean }[] = [
   { label: 'How It Works', href: '#how-it-works' },
@@ -90,8 +93,18 @@ export function LandingNavbar() {
             )}
           </nav>
 
-          {/* Right: Guide + Sign in (Google / Varial) + Workbench */}
+          {/* Right: Command Palette + Guide + Sign in (Google / Varial) + Workbench */}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={dispatchOpenCommandPalette}
+              aria-label="Open command palette"
+              className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)]/70 px-2 py-1 text-xs font-medium text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)] xl:inline-flex cursor-pointer"
+            >
+              <Search className="h-3 w-3" aria-hidden="true" />
+              <kbd className="font-mono text-[10.5px]">⌘K</kbd>
+            </button>
+
             <button
               type="button"
               onClick={() => openTutorial(0)}
@@ -143,57 +156,66 @@ export function LandingNavbar() {
         </header>
 
         {/* Mobile Drawer */}
-        {mobileOpen ? (
-          <div className="mt-2 grid gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-lg md:hidden">
-            {NAV_LINKS.map((item) =>
-              item.external ? (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-[var(--text)] no-underline hover:bg-[var(--surface-2)]"
-                >
-                  {item.label}
-                  <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
-                </a>
-              ) : (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  onClick={(e) => jumpToSection(e, item.href)}
-                  className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text)] no-underline hover:bg-[var(--surface-2)]"
-                >
-                  {item.label}
-                </a>
-              ),
-            )}
-            <a
-              href={hrefFor('compose')}
-              className="rounded-lg px-3 py-2 text-sm font-semibold text-[#0070F3] no-underline hover:bg-[var(--surface-2)]"
+        <AnimatePresence>
+          {mobileOpen ? (
+            <motion.div
+              key="mobile-nav-drawer"
+              variants={POPOVER_VARIANTS}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="mt-2 grid gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-lg md:hidden"
             >
-              Open Workbench
-            </a>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                openTutorial(0);
-              }}
-              className="rounded-lg px-3 py-2 text-left text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer"
-            >
-              Interactive Walkthrough
-            </button>
-            <a
-              href={repoLink('docs/kit/claim-format.md')}
-              target="_blank"
-              rel="noreferrer"
-              className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] no-underline hover:bg-[var(--surface-2)]"
-            >
-              Docs (Claim Format Spec)
-            </a>
-          </div>
-        ) : null}
+              {NAV_LINKS.map((item) =>
+                item.external ? (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-[var(--text)] no-underline hover:bg-[var(--surface-2)]"
+                  >
+                    {item.label}
+                    <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={(e) => jumpToSection(e, item.href)}
+                    className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text)] no-underline hover:bg-[var(--surface-2)]"
+                  >
+                    {item.label}
+                  </a>
+                ),
+              )}
+              <a
+                href={hrefFor('compose')}
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-[#0070F3] no-underline hover:bg-[var(--surface-2)]"
+              >
+                Open Workbench
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openTutorial(0);
+                }}
+                className="rounded-lg px-3 py-2 text-left text-sm font-medium text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer"
+              >
+                Interactive Walkthrough
+              </button>
+              <a
+                href={repoLink('docs/kit/claim-format.md')}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-[var(--text-muted)] no-underline hover:bg-[var(--surface-2)]"
+              >
+                Docs (Claim Format Spec)
+              </a>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
     </>
   );

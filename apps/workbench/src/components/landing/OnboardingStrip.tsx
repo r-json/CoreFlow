@@ -1,5 +1,7 @@
+import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, KeyRound, ShieldCheck, UserCheck } from 'lucide-react';
 import { useAuth } from '../../auth';
+import { DURATION, EASE, VIEWPORT_ONCE } from '../../lib/motion';
 import { navigate } from '../../lib/router';
 
 const STEPS = [
@@ -50,9 +52,13 @@ export function OnboardingStrip() {
         </div>
 
         <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {STEPS.map(({ num, icon: Icon, title, body }) => (
-            <div
+          {STEPS.map(({ num, icon: Icon, title, body }, idx) => (
+            <motion.div
               key={num}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={VIEWPORT_ONCE}
+              transition={{ duration: DURATION.slow, delay: idx * 0.05, ease: EASE.outExpo }}
               className="grid gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-xs"
             >
               <div className="flex items-center justify-between">
@@ -63,7 +69,7 @@ export function OnboardingStrip() {
               </div>
               <h3 className="text-base font-bold tracking-tight text-[var(--text)]">{title}</h3>
               <p className="text-xs leading-relaxed text-[var(--text-muted)] sm:text-[13px]">{body}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
 

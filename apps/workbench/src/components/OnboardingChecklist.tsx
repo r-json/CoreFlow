@@ -1,6 +1,8 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, ChevronUp, Circle } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../auth';
+import { DURATION, EASE, SPRING } from '../lib/motion';
 import { navigate } from '../lib/router';
 
 export function OnboardingChecklist() {
@@ -94,47 +96,65 @@ export function OnboardingChecklist() {
       </div>
 
       <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-[#0070F3] to-emerald-500 transition-all duration-300"
-          style={{ width: `${pct}%` }}
+        <motion.div
+          className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#0070F3] to-emerald-500"
+          initial={false}
+          animate={{ scaleX: pct / 100 }}
+          transition={{ duration: DURATION.slow, ease: EASE.outExpo }}
         />
       </div>
 
-      {!collapsed ? (
-        <ul className="m-0 grid list-none gap-2 p-0">
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs ${
-                item.done
-                  ? 'border-emerald-500/25 bg-[var(--ok-soft)]/40 text-[var(--text-muted)]'
-                  : 'border-[var(--border)] bg-[var(--surface-2)]/50 text-[var(--text)]'
-              }`}
-            >
-              <span className="flex items-center gap-2 font-medium">
-                {item.done ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+      <AnimatePresence initial={false}>
+        {!collapsed ? (
+          <motion.ul
+            key="checklist-items"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
+            className="m-0 grid list-none gap-2 p-0"
+          >
+            {items.map((item) => (
+              <li
+                key={item.id}
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs transition-colors ${
+                  item.done
+                    ? 'border-emerald-500/25 bg-[var(--ok-soft)]/40 text-[var(--text-muted)]'
+                    : 'border-[var(--border)] bg-[var(--surface-2)]/50 text-[var(--text)]'
+                }`}
+              >
+                <span className="flex items-center gap-2 font-medium">
+                  {item.done ? (
+                    <motion.span
+                      initial={{ scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={SPRING.snappy}
+                      className="inline-flex shrink-0"
+                    >
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                    </motion.span>
+                  ) : (
+                    <Circle className="h-4 w-4 shrink-0 text-[var(--text-muted)]/60" aria-hidden="true" />
+                  )}
+                  <span className={item.done ? 'line-through opacity-80' : ''}>{item.label}</span>
+                </span>
+                {!item.done ? (
+                  <button
+                    type="button"
+                    onClick={item.onClick}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[#0070F3] transition hover:border-[#0070F3]/40 active:scale-[0.985] cursor-pointer"
+                  >
+                    {item.actionLabel}
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </button>
                 ) : (
-                  <Circle className="h-4 w-4 shrink-0 text-[var(--text-muted)]/60" aria-hidden="true" />
+                  <span className="font-mono text-[10.5px] font-semibold text-emerald-700">Done</span>
                 )}
-                <span className={item.done ? 'line-through opacity-80' : ''}>{item.label}</span>
-              </span>
-              {!item.done ? (
-                <button
-                  type="button"
-                  onClick={item.onClick}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[#0070F3] border border-[var(--border)] transition hover:border-[#0070F3]/40 cursor-pointer"
-                >
-                  {item.actionLabel}
-                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                </button>
-              ) : (
-                <span className="font-mono text-[10.5px] font-semibold text-emerald-700">Done</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+              </li>
+            ))}
+          </motion.ul>
+        ) : null}
+      </AnimatePresence>
     </section>
   );
 }

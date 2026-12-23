@@ -146,3 +146,32 @@ test('desktop 1280px and 1440px viewports have zero horizontal scroll', async ({
   }
   expect(errors).toEqual([]);
 });
+
+test('command palette keyboard shortcut and prefers-reduced-motion work cleanly without console errors', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'desktop keyboard shortcut & reduced-motion audit');
+  const errors = watchErrors(page);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#/');
+  await expect(page.locator('h1')).toBeVisible();
+
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('textbox', { name: 'Search commands' });
+  await expect(search).toBeVisible();
+  await search.fill('Webhook Settlement');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Compose & sign' })).toBeVisible();
+  await expect(page.getByLabel('Claim type name')).toHaveValue('payments.settlement.v1');
+
+  // Verify reduced-motion routes stay completely visible and scroll-clean
+  for (const r of ['workspace', 'account', 'inspect']) {
+    await page.goto(`./#/${r}`);
+    await expect(page.locator('h1')).toBeVisible();
+    await noHorizontalScroll(page);
+  }
+  expect(errors).toEqual([]);
+});

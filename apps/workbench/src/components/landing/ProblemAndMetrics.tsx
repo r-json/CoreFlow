@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   BadgeCheck,
@@ -10,6 +11,7 @@ import {
   SlidersHorizontal,
   XCircle,
 } from 'lucide-react';
+import { DURATION, EASE, VIEWPORT_ONCE } from '../../lib/motion';
 import { REAL_WORLD_PRESETS, type PresetId } from '../../lib/presets';
 import { useHandoff } from '../../state';
 
@@ -100,11 +102,15 @@ export function ProblemAndMetrics() {
         </div>
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {REAL_WORLD_PRESETS.map((preset) => {
+          {REAL_WORLD_PRESETS.map((preset, idx) => {
             const IconComp = USE_CASE_ICONS[preset.id];
             return (
-              <article
+              <motion.article
                 key={preset.id}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={VIEWPORT_ONCE}
+                transition={{ duration: DURATION.slow, delay: idx * 0.05, ease: EASE.outExpo }}
                 className="flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 transition hover:border-[var(--border-strong)] hover:shadow-sm"
               >
                 <div>
@@ -131,7 +137,7 @@ export function ProblemAndMetrics() {
                     <ArrowRight className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
                   </button>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>
@@ -224,7 +230,7 @@ export function ProblemAndMetrics() {
                   idx < 3 ? 'lg:border-r lg:border-dashed lg:border-[var(--border)]' : 'lg:border-r-0'
                 } ${idx < 2 ? 'border-b border-dashed border-[var(--border)] lg:border-b-0' : ''}`}
               >
-                <p className="font-mono text-2xl font-bold tracking-[-0.04em] text-[var(--text)] sm:text-3xl">
+                <p className="font-mono text-2xl font-bold tracking-[-0.04em] text-[var(--text)] [font-variant-numeric:tabular-nums] sm:text-3xl">
                   {cell.value}
                 </p>
                 <p className="mt-1 text-xs font-semibold text-[#0070F3]">{cell.label}</p>

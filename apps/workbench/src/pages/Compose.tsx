@@ -14,7 +14,7 @@ import {
   type ClaimContext,
   type ClaimJSON,
 } from '@coreflow/sdk';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   AlertTriangle,
   Binary,
@@ -37,12 +37,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../auth';
 import { HelpTip } from '../components/HelpTip';
 import { ByteMap, VerificationPipeline5, type PipelineCheckItem } from '../components/preimage';
+import { useToast } from '../components/Toast';
 import { Badge, Callout, CodeBlock, CopyButton, Field, PageHeader, Status } from '../components/ui';
 import { NETWORK_OPTIONS, REFERENCE_CONTRACT_ID, passphraseFor, prettyJSON, type NetworkChoice } from '../lib/claims';
 import { buildCliCommands, buildCliJsonOutput, type AttackSimulation } from '../lib/cliEquivalent';
 import { VECTORS, repoLink } from '../lib/data';
 import { issuerSnippet, releaseCommand } from '../lib/exports';
 import { groupHex, nowSeconds, parseHex, parseU64, unixToIso } from '../lib/format';
+import { DURATION, EASE, SPRING } from '../lib/motion';
 import { alternateContractFor, presetById, type PresetId } from '../lib/presets';
 import { runVerification, type VerificationReport } from '../lib/verification';
 import { useHandoff } from '../state';
@@ -294,6 +296,7 @@ export function Compose() {
     openSignInModal,
     openTutorial,
   } = useAuth();
+  const { toast } = useToast();
   const [form, setForm] = useState<Form>(() =>
     composePreset ? formFromPreset(composePreset.presetId) : initialForm(),
   );
@@ -362,10 +365,13 @@ export function Compose() {
       lifetimeSeconds: Math.max(1, Number.parseInt(form.lifetime, 10) || 900),
     });
     if (res.ok) {
-      setSaveStatus('Saved to your Workspace! Reopen or edit it anytime from Workspace.');
+      setSaveStatus('Saved to your Workspace. Reopen or edit it anytime from Workspace.');
+      toast({ title: 'Claim draft saved', description: title });
       setSaveOpen(false);
     } else {
-      setSaveStatus(res.error ?? 'Could not save draft.');
+      const msg = res.error ?? 'Could not save draft.';
+      setSaveStatus(msg);
+      toast({ title: 'Could not save draft', description: msg, tone: 'bad' });
     }
   }
 
@@ -620,35 +626,43 @@ export function Compose() {
             role="group"
             aria-label="Workbench complexity mode"
           >
-            <button
-              type="button"
-              aria-pressed={experienceMode === 'guided'}
-              onClick={() => setExperienceMode('guided')}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition cursor-pointer ${
-                experienceMode === 'guided'
-                  ? 'bg-[var(--surface)] text-[#0070F3] shadow-xs'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-            >
-              Guided Mode
-            </button>
-            <button
-              type="button"
-              aria-pressed={experienceMode === 'pro'}
-              onClick={() => setExperienceMode('pro')}
-              className={`rounded-lg px-2.5 py-1 font-semibold transition cursor-pointer ${
-                experienceMode === 'pro'
-                  ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-            >
-              Pro Mode
-            </button>
+            {(
+              [
+                { id: 'guided', label: 'Guided Mode' },
+                { id: 'pro', label: 'Pro Mode' },
+              ] as const
+            ).map((m) => {
+              const active = experienceMode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setExperienceMode(m.id)}
+                  className={`relative rounded-lg px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? m.id === 'guided'
+                        ? 'text-[#0070F3]'
+                        : 'text-[var(--text)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="compose-mode-pill"
+                      transition={SPRING.snappy}
+                      className="absolute inset-0 rounded-lg bg-[var(--surface)] shadow-xs"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{m.label}</span>
+                </button>
+              );
+            })}
           </div>
           <button
             type="button"
             onClick={() => setSaveOpen((o) => !o)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3]/40 hover:text-[#0070F3] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3]/40 hover:text-[#0070F3] active:scale-[0.985] cursor-pointer"
           >
             <BookmarkPlus className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
             Save Draft
@@ -657,59 +671,77 @@ export function Compose() {
         </div>
       </PageHeader>
 
-      {experienceMode === 'guided' ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0070F3]/25 bg-[#EFF6FF]/60 px-4 py-3 text-xs text-[var(--text)]">
-          <div className="flex items-start gap-2.5">
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#0070F3]" aria-hidden="true" />
-            <p className="m-0 leading-relaxed">
-              <strong>Guided Mode:</strong> Pre-populated with a realistic Soroban attestation pattern using a local
-              ephemeral key. Edit the <strong>Subject</strong> or trigger <strong>Tamper 1 Byte</strong> below to
-              inspect verification behavior.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => openTutorial(2)}
-            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[#0070F3] cursor-pointer"
+      <AnimatePresence initial={false}>
+        {experienceMode === 'guided' ? (
+          <motion.div
+            key="guided-mode-banner"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0070F3]/25 bg-[#EFF6FF]/60 px-4 py-3 text-xs text-[var(--text)]"
           >
-            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-            Step-by-step help
-          </button>
-        </div>
-      ) : null}
-
-      {saveOpen ? (
-        <div className="wb-card flex flex-wrap items-end gap-3 border-[#0070F3]/35 bg-[#EFF6FF]/30">
-          <div className="min-w-[240px] flex-1">
-            <Field
-              label="Draft name"
-              hint={
-                authenticated
-                  ? 'Saved privately to your CoreFlow Workspace (you can edit or delete it anytime).'
-                  : 'Sign in with Google or Varial to persist drafts across sessions.'
-              }
+            <div className="flex items-start gap-2.5">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#0070F3]" aria-hidden="true" />
+              <p className="m-0 leading-relaxed">
+                <strong>Guided Mode:</strong> Pre-populated with a realistic Soroban attestation pattern using a local
+                ephemeral key. Edit the <strong>Subject</strong> or trigger <strong>Tamper 1 Byte</strong> below to
+                inspect verification behavior.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => openTutorial(2)}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[#0070F3] cursor-pointer"
             >
-              {({ id }) => (
-                <input
-                  id={id}
-                  type="text"
-                  className="wb-input"
-                  value={draftTitle}
-                  onChange={(e) => setDraftTitle(e.target.value)}
-                  placeholder={`${form.claimTypeName} (${form.subject})`}
-                />
-              )}
-            </Field>
-          </div>
-          <button
-            type="button"
-            onClick={() => void handleSaveDraft()}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 text-xs font-semibold text-white hover:bg-[#0058CC] cursor-pointer"
+              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+              Step-by-step help
+            </button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {saveOpen ? (
+          <motion.div
+            key="save-draft-panel"
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
+            className="wb-card flex flex-wrap items-end gap-3 border-[#0070F3]/35 bg-[#EFF6FF]/30"
           >
-            {authenticated ? 'Save to Workspace' : 'Sign in to Save'}
-          </button>
-        </div>
-      ) : null}
+            <div className="min-w-[240px] flex-1">
+              <Field
+                label="Draft name"
+                hint={
+                  authenticated
+                    ? 'Saved privately to your CoreFlow Workspace (you can edit or delete it anytime).'
+                    : 'Sign in with Google or Varial to persist drafts across sessions.'
+                }
+              >
+                {({ id }) => (
+                  <input
+                    id={id}
+                    type="text"
+                    className="wb-input"
+                    value={draftTitle}
+                    onChange={(e) => setDraftTitle(e.target.value)}
+                    placeholder={`${form.claimTypeName} (${form.subject})`}
+                  />
+                )}
+              </Field>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleSaveDraft()}
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 text-xs font-semibold text-white hover:bg-[#0058CC] cursor-pointer"
+            >
+              {authenticated ? 'Save to Workspace' : 'Sign in to Save'}
+            </button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
       {saveStatus ? (
         <Callout tone="ok" title={saveStatus}>
@@ -1473,7 +1505,7 @@ export function Compose() {
                       {active ? (
                         <motion.span
                           layoutId="inspector-tab-pill"
-                          transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                          transition={SPRING.snappy}
                           className="absolute inset-0 rounded-lg border border-white/15 bg-[#16161a]"
                         />
                       ) : null}

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, FileCode2, KeyRound, SearchCode, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { DURATION, EASE, SPRING, VIEWPORT_ONCE } from '../../lib/motion';
 import { hrefFor } from '../../lib/router';
 
 interface StepSpec {
@@ -181,7 +182,7 @@ export function HowItWorksStage() {
                 {isSelected ? (
                   <motion.span
                     layoutId="coreflow-flow-tab"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    transition={SPRING.snappy}
                     className="absolute inset-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xs"
                   />
                 ) : null}
@@ -204,14 +205,20 @@ export function HowItWorksStage() {
         </div>
 
         {/* Animated Stage Content Card */}
-        <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-7">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_ONCE}
+          transition={{ duration: DURATION.slow, ease: EASE.outExpo }}
+          className="mt-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 md:p-7"
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={current.id}
-              initial={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
+              exit={{ opacity: 0, y: -5 }}
+              transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
               className="grid items-start gap-6 lg:grid-cols-12"
             >
               {/* Left: Plain-English Outcome */}
@@ -256,7 +263,7 @@ export function HowItWorksStage() {
               </div>
             </motion.div>
           </AnimatePresence>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
