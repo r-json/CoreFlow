@@ -1,0 +1,35 @@
+{
+  "name": "@coreflow/platform-api",
+  "version": "0.2.0-alpha",
+  "description": "CoreFlow platform onboarding API: Google OAuth PKCE, envelope-encrypted embedded Stellar accounts, CAP-33 sponsored on-chain signup proofs, user data sovereignty CRUD, and Protocol 30 ML-DSA post-quantum readiness.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx _scripts/dev-server.ts",
+    "db:migrate": "tsx _scripts/migrate.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config _vitest.config.ts",
+    "test:live-sponsor": "tsx _scripts/live-testnet-sponsor-proof.ts"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0",
+    "@noble/post-quantum": "^0.8.1",
+    "@stellar/stellar-sdk": "^15.0.1",
+    "drizzle-orm": "^0.44.0",
+    "jose": "^6.2.3",
+    "pg": "^8.16.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.15.6",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

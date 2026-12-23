@@ -1,0 +1,51 @@
+{
+  "verifiedAt": "2026-12-23T20:06:20.292Z",
+  "network": "testnet",
+  "horizonUrl": "https://horizon-testnet.stellar.org",
+  "sponsorTreasuryPublicKey": "GBRCU62LDH4KUAY5RCZS7J2TMS2R3JS644XSI2Y2IE33SW6A5F3FOZFP",
+  "googleSignupProof": {
+    "authProvider": "google",
+    "registrationMode": "CAP33_SPONSORED_CREATE",
+    "anonymizedUserId": "cf_e190b7af58b3",
+    "newStellarAccountPublicKey": "GAYJQKUJUSS3ALMZHJHJWK52574VKVJ7Q6FOC6XWYNCKOOUO3HWZL3T6",
+    "signupTxHash": "34cf674c44a217336031aecbb4facf6e6fc185fe0173e954662d661037923e5f",
+    "ledger": 6406543,
+    "memoType": "hash",
+    "memoHashHex": "153bcb3668b67ff5fd870fe443586be0adbbe6dfbdcf935cd566ff36ce170219",
+    "memoBase64OnChain": "FTvLNmi2f/X9hw/kQ1hr4K275t+9z5Nc1Wb/Ns4XAhk=",
+    "verifiedNativeBalanceXlm": "0.0000000",
+    "verifiedNumSponsoredSubentries": 2,
+    "verifiedSponsorMatchesTreasury": true,
+    "stellarExpertTxUrl": "https://stellar.expert/explorer/testnet/tx/34cf674c44a217336031aecbb4facf6e6fc185fe0173e954662d661037923e5f",
+    "stellarExpertAccountUrl": "https://stellar.expert/explorer/testnet/account/GAYJQKUJUSS3ALMZHJHJWK52574VKVJ7Q6FOC6XWYNCKOOUO3HWZL3T6"
+  },
+  "varialSignupProof": {
+    "authProvider": "varial",
+    "registrationMode": "VARIAL_REGISTRATION_PAYMENT",
+    "sep53AuthVerified": true,
+    "anonymizedUserId": "cf_7c319e66cce2",
+    "varialStellarPublicKey": "GB7NZHULOKF45WOTENXGJKQVDR33FB2LYM52726OK3AYZ32ZAQCY2UPA",
+    "signupTxHash": "8219d37954b4ea129bd5faa0e11c1fec33bdab34965d13d3d55eb814bab6004e",
+    "ledger": 6406544,
+    "memoType": "hash",
+    "memoHashHex": "5d8c31f9a0cfd17c6f764c271d419bb9b37a7d80df104338be3aa8c1c32223cd",
+    "memoBase64OnChain": "XYwx+aDP0XxvdkwnHUGbubN6fYDfEEM4vjqowcMiI80=",
+    "stellarExpertTxUrl": "https://stellar.expert/explorer/testnet/tx/8219d37954b4ea129bd5faa0e11c1fec33bdab34965d13d3d55eb814bab6004e",
+    "stellarExpertAccountUrl": "https://stellar.expert/explorer/testnet/account/GB7NZHULOKF45WOTENXGJKQVDR33FB2LYM52726OK3AYZ32ZAQCY2UPA"
+  },
+  "envelopeEncryption": {
+    "algorithm": "AES-256-GCM-ENVELOPE",
+    "keyVersion": "v1",
+    "roundtripVerified": true
+  },
+  "postQuantumMlDsa65": {
+    "standard": "FIPS 204 ML-DSA-65 (Stellar Protocol 30 / CAP-87)",
+    "publicKeyBytes": 1952,
+    "signatureBytes": 3309,
+    "publicKeySha256KeyData": "898dbbc935a399f02306a189e44182ccbb96053970fde0bc01dea9878f680ab7",
+    "context": "coreflow-pq/v1",
+    "validSignatureAccepted": true,
+    "tamperedPayloadRejected": true,
+    "contextMismatchRejected": true
+  }
+}

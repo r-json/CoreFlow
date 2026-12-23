@@ -45,13 +45,13 @@ describe('Landing page', () => {
     expect(document.body.textContent).not.toMatch(/CoreFlow Kit/i);
     expect(screen.getByText('npx @coreflow/cli create my-app')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'PAGASA Signal #3 Relief' }));
-    expect(screen.getByText('Parametric Relief · PAGASA Signal #3 Raised → Unlock Farmer Payout')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Webhook Settlement' }));
+    expect(screen.getByText('Webhook Settlement · Fiat Transfer Cleared → Release Held USDC')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Inspect & Verify/i }));
     await page('Compose & sign');
-    expect((screen.getByLabelText('Claim type name') as HTMLInputElement).value).toBe('relief.pagasa.signal.v1');
-    expect((screen.getByLabelText('Subject') as HTMLInputElement).value).toBe('municipality:PH-0517-naga');
+    expect((screen.getByLabelText('Claim type name') as HTMLInputElement).value).toBe('payments.settlement.v1');
+    expect((screen.getByLabelText('Subject') as HTMLInputElement).value).toBe('transfer:tx_9042');
   });
 
   it('toggles the interactive Replay 1106 preview in the Developer Experience showcase', async () => {
@@ -70,7 +70,7 @@ describe('Compose & sign', () => {
     await page('Compose & sign');
     expect(screen.getByText('Passes the off-chain checks now')).toBeInTheDocument();
     expect(screen.getByLabelText('Preimage (256 bytes)').textContent).toMatch(/^4346434c0001cee0 /);
-    expect(screen.getByLabelText('Claim JSON').textContent).toContain('"claim_type": "461dc67f');
+    expect(screen.getByLabelText('Claim JSON').textContent).toContain('"claim_type": "e7a325a9');
   });
 
   it('shows the contract error a zero lifetime would cause', async () => {

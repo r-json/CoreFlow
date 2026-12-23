@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in CoreFlow Kit does not work as documented.
+description: Something in CoreFlow does not work as documented.
 labels: [bug]
 body:
   - type: markdown

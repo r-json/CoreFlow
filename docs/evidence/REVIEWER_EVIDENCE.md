@@ -1,7 +1,7 @@
 # CoreFlow — Reviewer Evidence
 
-> **Scope:** this document describes the CoreFlow payroll app (the reference
-> application in `src/` and `contracts/core-flow`), not CoreFlow Kit. For the kit,
+> **Scope:** this document describes the legacy payroll reference
+> application in `src/` and `contracts/core-flow`, not CoreFlow (the Soroban signed-claim toolkit). For CoreFlow,
 > start at the [root README](../../README.md) and [docs/README.md](../README.md).
 
 Everything below is reproducible from this repository. Where a claim is about

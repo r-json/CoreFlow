@@ -1,4 +1,4 @@
-name: CoreFlow Kit Release
+name: CoreFlow Release
 
 on:
   push:
@@ -559,6 +559,6 @@ jobs:
             release-archives/* \
             release-manifest/SHA256SUMS.txt \
             release-manifest/release-metadata.json \
-            --title "CoreFlow Kit ${TAG}" \
+            --title "CoreFlow ${TAG}" \
             --notes-file release-manifest/RELEASE_NOTES.md \
             ${PRERELEASE_FLAG}

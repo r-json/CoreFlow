@@ -1,4 +1,4 @@
-# CoreFlow Kit: evidence
+# CoreFlow: evidence
 
 What the kit can do today, where the evidence is, and how to check it. Unless
 stated otherwise, results were produced on 28 October 2026 on a Linux machine
@@ -98,4 +98,4 @@ How these were checked on 28 Oct 2026:
 | Security audit | **None.** The kit is labelled unaudited and Testnet-only throughout. `docs/SECURITY_AUDIT.md` is an internal review of the payroll app, not of the kit. |
 | Mainnet | **No kit deployment.** The payroll app's earlier Mainnet contract is unrelated to the kit and is not cited. |
 | Assets | The kit's Testnet runs moved **native XLM** through its Stellar Asset Contract. They did not use USDC. |
-| Third-party contract activity | **None cited.** Every transaction listed above belongs to a CoreFlow Kit contract deployed by its own run. |
+| Third-party contract activity | **None cited.** Every transaction listed above belongs to a CoreFlow contract deployed by its own run. |

@@ -1,4 +1,4 @@
-# CoreFlow Kit — Sprint 1 Release Notes (`v0.1.1` Pipeline Proof + CLI Core)
+# CoreFlow — Sprint 1 Release Notes (`v0.1.1` Pipeline Proof + CLI Core)
 
 - **Sprint Window:** Week 1 / Sprint 1 (40 Planned Hours: 30h Dev / 10h QA)
 - **Target Release Tag (Pipeline Proof):** `v0.1.1` (proving trusted publishing from pure v0.1 code ahead of `v0.2.0-alpha`)

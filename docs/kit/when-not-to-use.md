@@ -1,6 +1,6 @@
-# When not to use CoreFlow Kit
+# When not to use CoreFlow
 
-CoreFlow Kit verifies **claims signed off-chain by an issuer key**. That is the
+CoreFlow verifies **claims signed off-chain by an issuer key**. That is the
 right tool for some facts and the wrong one for others. This page is here so
 you can rule it out quickly.
 

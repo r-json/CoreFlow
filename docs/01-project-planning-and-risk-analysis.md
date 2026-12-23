@@ -1,7 +1,7 @@
-# CoreFlow Kit `v0.2.0-alpha` — Project Planning and Risk Analysis
+# CoreFlow `v0.2.0-alpha` — Project Planning and Risk Analysis
 
 > **Document ID:** `01-project-planning-and-risk-analysis`  
-> **Program Alignment:** Stellar Philippines Instawards (*CoreFlow Instawards SOW — Nov 2026*) & PUP CCIS Software Engineering 2  
+> **Program Alignment:** Stellar Philippines Instawards (*CoreFlow Instawards SOW — Nov 2026*)  
 > **Scope & Budget:** 4 Weeks (30 Calendar Days) · 160 Total Hours (120h Development / 40h QA · 40h/week) · $5,000 USD Technical Labor Only  
 > **License & Network Status:** Apache-2.0 · Unaudited · Stellar Testnet Only  
 > **Git Governance:** Feature branch `kit/v0.2.0-alpha` off `main`, with substantive commits in all 4 weeks merged through ≥ 4 attributable PRs (one per deliverable)
@@ -10,18 +10,18 @@
 
 ## 1. Project Overview, Problem Statement, and Target Users
 
-**Project Title:** CoreFlow Kit `v0.2.0-alpha` — Registry Distribution, CLI, Claim-Gated Contract Scaffold, Property-Based Verification, and Read-Only Stellar RPC Inspection for Soroban.
+**Project Title:** CoreFlow `v0.2.0-alpha` — Registry Distribution, CLI, Claim-Gated Contract Scaffold, Property-Based Verification, and Read-Only Stellar RPC Inspection for Soroban.
 
-**Brief Description:** CoreFlow Kit is a reusable, open-source developer toolkit for verifying issuer-signed off-chain Ed25519 claims inside Stellar Soroban smart contracts (`coreflow-attest` in Rust on `soroban-sdk 29`, `@coreflow/sdk` and `@coreflow/test-vectors` in TypeScript, `apps/workbench` in the browser, and `examples/marketplace-hold`). Version `v0.1.0-alpha` proved the 256-byte wire-v1 claim format (`CFCL`), issuer registry (`register`/`revoke`/`rotate`), dual replay protection (`sequence` and `unique-id` in persistent storage), and 36/36 mutation-tested verification checks on Stellar Testnet. Version `v0.2.0-alpha` closes the developer-adoption gap so any Soroban builder can install CoreFlow Kit directly from **npm** and **crates.io** with cryptographic provenance, scaffold a claim-gated contract with one CLI command (`npx @coreflow/cli create`), verify/inspect/diff/explain claims from the terminal, and inspect live Testnet contract registry/replay/TTL state before paying a transaction fee.
+**Brief Description:** CoreFlow is a reusable, open-source developer toolkit for verifying issuer-signed off-chain Ed25519 claims inside Stellar Soroban smart contracts (`coreflow-attest` in Rust on `soroban-sdk 29`, `@coreflow/sdk` and `@coreflow/test-vectors` in TypeScript, `apps/workbench` in the browser, and `examples/marketplace-hold`). Version `v0.1.0-alpha` proved the 256-byte wire-v1 claim format (`CFCL`), issuer registry (`register`/`revoke`/`rotate`), dual replay protection (`sequence` and `unique-id` in persistent storage), and 36/36 mutation-tested verification checks on Stellar Testnet. Version `v0.2.0-alpha` closes the developer-adoption gap so any Soroban builder can install CoreFlow directly from **npm** and **crates.io** with cryptographic provenance, scaffold a claim-gated contract with one CLI command (`npx @coreflow/cli create`), verify/inspect/diff/explain claims from the terminal, and inspect live Testnet contract registry/replay/TTL state before paying a transaction fee.
 
-**Main Problem Solved:** Today, adopting CoreFlow Kit requires cloning the repository, building local tarballs, manually wiring a host Soroban contract around `coreflow-attest`, and invoking raw `stellar-cli` / RPC JSON payloads to debug failures or archived ledger entries. Without registry distribution, a CLI debugger, a secure starter scaffold, property-based cross-language encoding tests, and read-only RPC inspection, Soroban teams face recurring failure modes: silent Rust/TypeScript preimage drift, insecure `mock_all_auths` test suites that pass when admin guards are deleted, opaque `Error(Crypto, InvalidInput)` or `Error(Contract, #1101–1109)` failures, and unflagged archived persistent storage entries on Testnet.
+**Main Problem Solved:** Today, adopting CoreFlow requires cloning the repository, building local tarballs, manually wiring a host Soroban contract around `coreflow-attest`, and invoking raw `stellar-cli` / RPC JSON payloads to debug failures or archived ledger entries. Without registry distribution, a CLI debugger, a secure starter scaffold, property-based cross-language encoding tests, and read-only RPC inspection, Soroban teams face recurring failure modes: silent Rust/TypeScript preimage drift, insecure `mock_all_auths` test suites that pass when admin guards are deleted, opaque `Error(Crypto, InvalidInput)` or `Error(Contract, #1101–1109)` failures, and unflagged archived persistent storage entries on Testnet.
 
 **Target Users:**
 
 1. **Soroban Smart Contract Developers** who need contracts to act on off-chain facts (deliveries, inspections, attestations, sensor events) without reinventing Ed25519 verification, replay storage, and issuer key rotation.
 2. **Off-Chain Issuer & Relayer Backend Engineers** who sign claims with `@coreflow/sdk` or `@coreflow/cli`, pre-verify claims before submission, and inspect on-chain issuer status, next nonce, or claim usage via `@coreflow/sdk/rpc`.
 3. **Security Reviewers & Protocol Auditors** who inspect reproducible provenance (`npm audit signatures`, `gh attestation verify` per SEP-55), mutation-check results, property-based cross-language equivalence suites, and archived Horizon Testnet evidence.
-4. **Ecosystem Evaluators & Instructors** (Stellar Philippines Instawards reviewers and PUP CCIS SE2 instructor) who audit weekly commits, PRs, test suites, and Testnet evidence manifests.
+4. **Ecosystem Evaluators** (Stellar Philippines Instawards reviewers) who audit weekly commits, PRs, test suites, and Testnet evidence manifests.
 
 **Explicit Scope Exclusion (Approved SOW):** No claim-format changes (wire v1 remains frozen; no threshold k-of-n claims or XDR payload helpers), no Mainnet deployment or Mainnet guidance, no external security audit, no Workbench browser Testnet mode, no `examples/work-payout`, no issuer-service template, and **no work on the CoreFlow payroll application (`src/`, `prisma/`, `contracts/core-flow/`)**.
 
@@ -29,17 +29,17 @@
 
 ## 2. Software Development Process Model
 
-CoreFlow Kit `v0.2.0-alpha` follows a **Hybrid Iterative Agile-Scrum Process with Verification-First Stage Gates**, structured into four 1-week (40-hour) Sprints mapped directly to the four SOW deliverables and four milestones (M1–M4).
+CoreFlow `v0.2.0-alpha` follows a **Hybrid Iterative Agile-Scrum Process with Verification-First Stage Gates**, structured into four 1-week (40-hour) Sprints mapped directly to the four SOW deliverables and four milestones (M1–M4).
 
-Evaluated against PUP SE2 process selection criteria (requirement stability, technical risk, fixed 30-day deadline, solo developer structure, and verification rigor):
+Evaluated against core software engineering process selection criteria (requirement stability, technical risk, fixed 30-day deadline, solo developer structure, and verification rigor):
 
 - **Why not pure Waterfall:** Registry trusted-publishing OIDC handshakes, cross-language property fuzzing (`proptest` + `fast-check`), scaffold template generation across two replay modes, and live Stellar RPC Protocol 23+ archival/restore responses require weekly runnable increments and empirical CI feedback rather than deferred big-bang integration.
-- **Why not pure Kanban:** Both the approved Instawards SOW (4 weekly 40h blocks, ≥ 4 attributable PRs, Milestones M1–M4) and PUP CCIS SE2 deliverables require explicit time-boxed Sprint boundaries, weekly Software Design Plans, Test Case Reports, Planned vs. Actual tracking, Sign-Off gates, and Retrospectives.
+- **Why not pure Kanban:** The approved Instawards SOW (4 weekly 40h blocks, ≥ 4 attributable PRs, Milestones M1–M4) requires explicit time-boxed Sprint boundaries, weekly Software Design Plans, Test Case Reports, Planned vs. Actual tracking, Sign-Off gates, and Retrospectives.
 - **Embedded Security & Quality Gates:**
   - **Explore → Plan → Failing Tests → Implement → Verify → PR** on feature branch `kit/v0.2.0-alpha` off `main`.
   - **Regression Freeze:** Every existing `v0.1.0-alpha` suite (`coreflow-attest` 46 + 3 vector tests & 16/16 mutants; `@coreflow/sdk` 221 tests & 8/8 mutants; `@coreflow/test-vectors` 16 vectors; `apps/workbench` 52 unit/page + 11 E2E tests; `examples/marketplace-hold` 23 tests & 12/12 mutants) must remain green with zero failures.
   - **Deterministic CI Gates:** All verification runs in GitHub Actions (`.github/workflows/kit.yml`, `.github/workflows/release.yml`, `clean-install`, `property-encoding`, `scaffold-e2e`, `rpc-fixtures`, `docs`, and `gitleaks` secret scan).
-- **Team Roles:** Arjay Rosel serves as Founder, Product Owner, Lead Rust/TypeScript Engineer, and Release Maintainer; AI coding agents act as MCP-grounded Pair Developer & Test Author under mandatory human PR review; Stellar Philippines Chapter Lead and PUP SE2 Instructor (Chris Piamonte) serve as external milestone reviewers.
+- **Team Roles:** Arjay Rosel serves as Founder, Product Owner, Lead Rust/TypeScript Engineer, and Release Maintainer; AI coding agents act as MCP-grounded Pair Developer & Test Author under mandatory human PR review; Stellar Philippines Chapter Lead (Nelson Tung Lumbres) serves as external milestone reviewer.
 
 ---
 
@@ -57,7 +57,7 @@ Every work package maps 1-to-1 to the approved Instawards SOW Deliverables 1–4
 | | | 3.2 Exact-Auth Tests, Mutation Check & `scaffold-e2e` CI | 3.2.1 Author exact-auth Rust tests (NO `mock_all_auths`) + negative non-admin add/remove/rotate tests; 3.2.2 Author scaffold mutation-check script killing every mutant; 3.2.3 Wire `scaffold-e2e` CI running tarball `create demo`, `cargo test`, `npm test`, `stellar contract build`, and mutation checks for both replay modes | `packages/cli/templates/`, `.github/workflows/kit.yml` | 8h (4 dev / 4 QA) |
 | **4.0** | **D4: Stellar RPC Inspection, Testnet Evidence & `v0.2.0-alpha` Release** | 4.1 `@coreflow/sdk/rpc` & `state` / `simulate` CLI | 4.1.1 Build `@coreflow/sdk/rpc` (`readIssuerStatus`, `readNextNonce`, `isClaimUsed`, `simulateAct`) with Mainnet refusal & read-only enforcement; 4.1.2 Build `coreflow state` (`CfaIssuer`, `CfaSeq`, `CfaUsed` + durability + `liveUntilLedgerSeq` via `getLedgerEntries`); 4.1.3 Build `coreflow simulate` (`simulateTransaction` reporting success, `1101–1109`, host trap, P23+ auto-restore, `restorePreamble`); 4.1.4 Build `rpc-fixtures` CI with ≥12 recorded RPC fixtures | `packages/sdk/src/rpc/`, `packages/cli/src/commands/`, `.github/workflows/kit.yml` | 30h (22 dev / 8 QA) |
 | | | 4.2 Testnet Runs, SEP-55 Evidence, Guides & Release | 4.2.1 Execute ≥2 reproducible Testnet runs from a scaffolded project (1 fresh clone): deploy SEP-55-attested WASM (`gh attestation verify`), register issuer, accept valid claim, simulate replay refusal (`1106`), capture `coreflow state` TTL, archive Horizon responses + SHA-256 manifest in `docs/evidence/`; 4.2.2 Write Getting-Started, CLI, RPC, Encoding, Replay, and Troubleshooting guides + executable `docs` CI job; 4.2.3 Tag & publish `v0.2.0-alpha` (all 4 packages), write release notes, and record `< 5 min` terminal walkthrough video | `docs/evidence/`, `docs/kit/`, `.github/workflows/kit.yml`, `.github/workflows/release.yml` | 34h (26 dev / 8 QA) |
-| **TOTAL** | **All 4 SOW Deliverables** | **8 Work Packages** | **24 Concrete Tasks** | **CoreFlow Kit Monorepo** | **160h (120 dev / 40 QA)** |
+| **TOTAL** | **All 4 SOW Deliverables** | **8 Work Packages** | **24 Concrete Tasks** | **CoreFlow Monorepo** | **160h (120 dev / 40 QA)** |
 
 ---
 

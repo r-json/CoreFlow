@@ -1,7 +1,7 @@
 # Demo Video Checklist — 3-5 min, unlisted
 
-> **Scope:** this document describes the CoreFlow payroll app (the reference
-> application in `src/` and `contracts/core-flow`), not CoreFlow Kit. For the kit,
+> **Scope:** this document describes the legacy payroll reference
+> application in `src/` and `contracts/core-flow`, not CoreFlow (the Soroban signed-claim toolkit). For CoreFlow,
 > start at the [root README](../../README.md) and [docs/README.md](../README.md).
 
 Record 1920x1080. Zoom terminal to ~16pt. Timestamp each section in the description.

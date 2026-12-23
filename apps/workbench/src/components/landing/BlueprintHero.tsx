@@ -1,21 +1,35 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Check, CloudRain, Copy, Flag, PackageCheck, Terminal } from 'lucide-react';
+import {
+  ArrowRight,
+  BadgeCheck,
+  BookOpen,
+  Check,
+  Copy,
+  KeyRound,
+  Landmark,
+  SlidersHorizontal,
+  Terminal,
+  UserCheck,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../auth';
 import { REAL_WORLD_PRESETS, type PresetId } from '../../lib/presets';
+import { navigate } from '../../lib/router';
 import { useHandoff } from '../../state';
 import { SparkleStar } from '../BrandMark';
 
 const SCAFFOLD_CMD = 'npx @coreflow/cli create my-app';
 
-const PRESET_ICONS: Record<PresetId, typeof PackageCheck> = {
-  delivery: PackageCheck,
-  typhoon: CloudRain,
-  milestone: Flag,
+const PRESET_ICONS: Record<PresetId, typeof BadgeCheck> = {
+  kyc: BadgeCheck,
+  settlement: Landmark,
+  quote: SlidersHorizontal,
 };
 
 export function BlueprintHero() {
   const { openInCompose } = useHandoff();
-  const [selectedId, setSelectedId] = useState<PresetId>('delivery');
+  const { authenticated, authError, signInWithGoogle, openSignInModal, openTutorial } = useAuth();
+  const [selectedId, setSelectedId] = useState<PresetId>('kyc');
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timerRef.current), []);
@@ -36,7 +50,7 @@ export function BlueprintHero() {
 
   return (
     <section className="relative overflow-hidden border-b border-dashed border-[var(--border)] pb-14 pt-7 md:pb-16 md:pt-10">
-      {/* Firecrawl Blueprint Grid Canvas */}
+      {/* Blueprint Grid Canvas */}
       <div className="blueprint-grid pointer-events-none absolute inset-0 opacity-95" aria-hidden="true" />
       <div
         className="pointer-events-none absolute inset-0"
@@ -46,7 +60,7 @@ export function BlueprintHero() {
         aria-hidden="true"
       />
 
-      {/* Delicate Lower-Edge Dot-Matrix Flanks */}
+      {/* Lower-Edge Dot-Matrix Flanks */}
       <div
         className="blueprint-dot-flank pointer-events-none absolute bottom-0 left-0 hidden h-32 w-64 opacity-60 lg:block"
         style={{ maskImage: 'linear-gradient(to top right, black, transparent 78%)' }}
@@ -58,7 +72,7 @@ export function BlueprintHero() {
         aria-hidden="true"
       />
 
-      {/* Symmetrical Monospace Corner Blueprint Tags */}
+      {/* Monospace Corner Blueprint Tags */}
       <div
         className="pointer-events-none mx-auto hidden max-w-6xl items-center justify-between px-6 font-mono text-[10.5px] font-medium tracking-[0.14em] text-[var(--text-muted)]/75 lg:flex"
         aria-hidden="true"
@@ -67,7 +81,6 @@ export function BlueprintHero() {
         <span>[ ED25519 ]</span>
       </div>
 
-      {/* Two Gentle Pulsing #0070F3 Star Sparkles on Symmetric Grid Intersections */}
       <div className="pointer-events-none absolute left-[11%] top-32 hidden lg:block" aria-hidden="true">
         <SparkleStar className="h-4 w-4" />
       </div>
@@ -86,11 +99,11 @@ export function BlueprintHero() {
           className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/95 px-3.5 py-1 text-xs font-medium text-[var(--text-muted)] no-underline shadow-xs transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
         >
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0070F3]" aria-hidden="true" />
-          <span>Built for Soroban developers · Rust + TypeScript byte-identical</span>
+          <span>Soroban attestation primitive · Rust + TypeScript byte-identical</span>
           <ArrowRight className="h-3 w-3 shrink-0 text-[#0070F3]" aria-hidden="true" />
         </a>
 
-        {/* Massive Centered Headline */}
+        {/* Centered Headline */}
         <h1 className="mx-auto mt-4 max-w-3xl text-4xl font-bold tracking-[-0.04em] leading-[1.05] text-[var(--text)] sm:text-5xl md:text-6xl">
           Let your Soroban contract trust{' '}
           <span className="whitespace-nowrap bg-gradient-to-r from-[#0070F3] via-[#5B3DF5] to-[#B000C0] bg-clip-text text-transparent">
@@ -99,20 +112,69 @@ export function BlueprintHero() {
           facts.
         </h1>
 
-        {/* Plain-English Subtitle */}
+        {/* Direct Technical Subtitle */}
         <p className="mx-auto mt-3.5 max-w-2xl text-[15px] leading-relaxed text-[var(--text-muted)] md:text-[16.5px]">
-          Your backend signs a 256-byte event—&lsquo;parcel delivered&rsquo;, &lsquo;milestone passed&rsquo;, or
-          &lsquo;typhoon signal raised&rsquo;—with Ed25519. Your contract verifies issuer, contract binding, expiry, and
-          replay protection in one call.
+          Your API signs a 256-byte authorization — a KYC check, a settled bank webhook, or a short-lived rate quote —
+          with Ed25519. Your Soroban contract verifies issuer, contract binding, expiry, and replay state in one call.
         </p>
 
         {/* Positioning Sub-line */}
         <p className="mx-auto mt-2 max-w-2xl font-mono text-xs text-[var(--text-muted)]">
-          No oracle network to run · No funded backend Stellar wallet required (0 XLM gas to sign).
+          No oracle network to maintain · Zero XLM required on the signing server.
         </p>
 
-        {/* Clerk-Style Copyable Scaffold Pill */}
-        <div className="mt-5 flex justify-center">
+        {/* Clean Dual Account Entry (Google + Varial Wallet) */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          {authenticated ? (
+            <button
+              type="button"
+              onClick={() => navigate('workspace')}
+              className="inline-flex items-center gap-2 rounded-full bg-[#0070F3] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0058CC] cursor-pointer sm:text-sm"
+            >
+              Open Workspace
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => signInWithGoogle('/#/workspace?welcome=1')}
+                className="inline-flex items-center gap-2 rounded-full bg-[#0070F3] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0058CC] cursor-pointer sm:text-sm"
+              >
+                <UserCheck className="h-4 w-4" aria-hidden="true" />
+                Continue with Google
+              </button>
+              <button
+                type="button"
+                onClick={openSignInModal}
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text)] shadow-xs transition hover:bg-[var(--surface-2)] cursor-pointer sm:text-sm"
+              >
+                <KeyRound className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+                Connect Varial Wallet
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => openTutorial(0)}
+            className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition hover:text-[var(--text)] cursor-pointer"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
+            Walkthrough
+          </button>
+        </div>
+
+        {authError ? (
+          <p
+            role="alert"
+            className="mx-auto mt-3 max-w-md rounded-xl border border-rose-500/30 bg-[var(--bad-soft)] px-3 py-2 text-xs font-medium text-[var(--bad)]"
+          >
+            {authError}
+          </p>
+        ) : null}
+
+        {/* Copyable Scaffold Pill */}
+        <div className="mt-4 flex justify-center">
           <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5 pl-4 shadow-sm">
             <span className="inline-flex items-center gap-2 font-mono text-xs font-medium text-[var(--text)] sm:text-[13px]">
               <Terminal className="h-3.5 w-3.5 shrink-0 text-[#0070F3]" aria-hidden="true" />
@@ -129,9 +191,8 @@ export function BlueprintHero() {
           </div>
         </div>
 
-        {/* Firecrawl-Style Interactive Claim Preview Card (Above the Fold) */}
+        {/* Interactive Claim Preview Card */}
         <div className="mx-auto mt-6 max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-left shadow-[0_12px_40px_-12px_rgba(0,0,0,0.12)]">
-          {/* Top Human-Readable Live Preview Bar */}
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-3.5">
             <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text)]">
@@ -168,9 +229,8 @@ export function BlueprintHero() {
             </AnimatePresence>
           </div>
 
-          {/* Bottom Bar: 3 Clickable Scenario Pills + Vivid Signal Orange CTA */}
           <div className="mt-3 flex flex-col justify-between gap-2.5 sm:flex-row sm:items-center">
-            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Choose a real-world scenario">
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Choose a contract pattern">
               {REAL_WORLD_PRESETS.map((preset) => {
                 const isSelected = preset.id === activePreset.id;
                 return (
@@ -203,7 +263,7 @@ export function BlueprintHero() {
         </div>
       </div>
 
-      {/* Symmetrical Bottom Corner Blueprint Tags */}
+      {/* Bottom Corner Blueprint Tags */}
       <div
         className="pointer-events-none mx-auto mt-10 hidden max-w-6xl items-center justify-between px-6 font-mono text-[10.5px] font-medium tracking-[0.14em] text-[var(--text-muted)]/70 lg:flex"
         aria-hidden="true"

@@ -1,22 +1,22 @@
 import {
   ArrowRight,
+  BadgeCheck,
   CheckCircle2,
   Clock,
-  CloudRain,
-  Flag,
+  Landmark,
   Lock,
-  PackageCheck,
   Repeat,
   ShieldCheck,
+  SlidersHorizontal,
   XCircle,
 } from 'lucide-react';
 import { REAL_WORLD_PRESETS, type PresetId } from '../../lib/presets';
 import { useHandoff } from '../../state';
 
-const USE_CASE_ICONS: Record<PresetId, typeof PackageCheck> = {
-  delivery: PackageCheck,
-  typhoon: CloudRain,
-  milestone: Flag,
+const USE_CASE_ICONS: Record<PresetId, typeof BadgeCheck> = {
+  kyc: BadgeCheck,
+  settlement: Landmark,
+  quote: SlidersHorizontal,
 };
 
 const HAND_ROLLED_TRAPS = [
@@ -84,18 +84,18 @@ export function ProblemAndMetrics() {
 
   return (
     <>
-      {/* 3 Relatable Real-World Use Cases */}
+      {/* 3 Production Soroban Application Patterns */}
       <section id="use-cases" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-20 sm:px-6">
         <div className="max-w-2xl">
           <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0070F3]">
-            Real-World Use Cases
+            Where CoreFlow Applies
           </p>
           <h2 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[var(--text)] md:text-4xl">
-            Built for facts your backend already knows.
+            Built for authorizations your backend already issues.
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-muted)]">
-            Whenever a real-world event happens off-chain—a delivery scan, a weather bulletin, or a grant review—sign a
-            256-byte receipt and let anyone relay it on-chain.
+            Whenever your server verifies an off-chain condition — identity compliance, a fiat settlement webhook, or a
+            risk quote — sign a 256-byte claim and let the caller submit it to Soroban.
           </p>
         </div>
 
@@ -116,20 +116,8 @@ export function ProblemAndMetrics() {
                       {preset.replayMode}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-base font-bold tracking-[-0.02em] text-[var(--text)]">
-                    {preset.id === 'delivery'
-                      ? 'Delivery-Gated Release'
-                      : preset.id === 'typhoon'
-                        ? 'Parametric Typhoon Relief'
-                        : 'Milestone Approval'}
-                  </h3>
-                  <p className="mt-1 font-mono text-[11.5px] text-[#0070F3]">
-                    {preset.id === 'delivery'
-                      ? 'examples/marketplace-hold'
-                      : preset.id === 'typhoon'
-                        ? 'PAGASA Signal No. 3'
-                        : preset.claimTypeName}
-                  </p>
+                  <h3 className="mt-4 text-base font-bold tracking-[-0.02em] text-[var(--text)]">{preset.label}</h3>
+                  <p className="mt-1 font-mono text-[11.5px] text-[#0070F3]">{preset.claimTypeName}</p>
                   <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">{preset.story}</p>
                 </div>
 
@@ -139,7 +127,7 @@ export function ProblemAndMetrics() {
                     onClick={() => openInCompose(preset.id)}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text)] transition hover:text-[#0070F3] cursor-pointer"
                   >
-                    Try this claim in Workbench
+                    Try this pattern in Workbench
                     <ArrowRight className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
                   </button>
                 </div>

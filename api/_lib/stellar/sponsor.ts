@@ -1,0 +1,256 @@
+import { Asset, Horizon, Keypair, Memo, Operation, StrKey, TransactionBuilder } from '@stellar/stellar-sdk';
+import { assertNetworkSponsorAllowed, explorerTxUrl, type PlatformConfig } from '../config.js';
+
+export interface SponsorProvisionInput {
+  userKeypair: Keypair;
+  commitmentHashHex: string;
+}
+
+export interface WalletRegistrationInput {
+  userPublicKey: string;
+  commitmentHashHex: string;
+}
+
+export interface SponsorProvisionResult {
+  txHash: string;
+  ledger: number;
+  explorerUrl: string;
+  sponsorPublicKey: string;
+  network: 'testnet' | 'mainnet';
+  registrationMode: 'CAP33_SPONSORED_CREATE' | 'VARIAL_REGISTRATION_PAYMENT' | 'VARIAL_TESTNET_ACTIVATE' | 'VARIAL_COMMITMENT_ANCHOR';
+}
+
+export interface SponsorTransport {
+  submitSponsoredCreateAccount(input: SponsorProvisionInput, config: PlatformConfig): Promise<SponsorProvisionResult>;
+  submitWalletRegistrationTx(input: WalletRegistrationInput, config: PlatformConfig): Promise<SponsorProvisionResult>;
+}
+
+function isBadSequenceError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const anyErr = err as { response?: { data?: { extras?: { result_codes?: { transaction?: string } } } }; message?: string };
+  const txCode = anyErr.response?.data?.extras?.result_codes?.transaction;
+  if (txCode === 'tx_bad_seq') return true;
+  return typeof anyErr.message === 'string' && anyErr.message.includes('tx_bad_seq');
+}
+
+function isNotFoundError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const anyErr = err as { response?: { status?: number }; status?: number };
+  return anyErr.response?.status === 404 || anyErr.status === 404;
+}
+
+function formatHorizonError(err: unknown): string {
+  if (err && typeof err === 'object') {
+    const anyErr = err as { response?: { data?: { title?: string; extras?: { result_codes?: unknown } } }; message?: string };
+    const codes = anyErr.response?.data?.extras?.result_codes;
+    if (codes) {
+      return `Stellar Horizon rejected transaction: ${JSON.stringify(codes)}`;
+    }
+    if (anyErr.message) return anyErr.message;
+  }
+  return String(err);
+}
+
+/**
+ * Default live Stellar Horizon Sponsor Transport.
+ * Guarantees EVERY account creation (both Google and Varial) logs a verifiable Stellar transaction:
+ * - Google signups: atomic CAP-33 sponsored `createAccount(0 XLM)` + `Memo.hash(commitment)`.
+ * - Varial signups: server-sponsored on-chain registration transaction with `Memo.hash(commitment)`
+ *   (0.0000001 XLM marker to an existing G... account, Testnet 1 XLM activation for an unfunded Testnet
+ *   Varial account, or sponsor-anchored commitment on Mainnet if unfunded so bots cannot drain XLM).
+ */
+export const liveHorizonSponsorTransport: SponsorTransport = {
+  async submitSponsoredCreateAccount(
+    input: SponsorProvisionInput,
+    config: PlatformConfig,
+  ): Promise<SponsorProvisionResult> {
+    assertNetworkSponsorAllowed(config);
+
+    if (!config.stellarSponsorSecret || !StrKey.isValidEd25519SecretSeed(config.stellarSponsorSecret)) {
+      throw new Error('STELLAR_SPONSOR_SECRET is missing or not a valid Stellar S... secret seed.');
+    }
+    if (!/^[0-9a-fA-F]{64}$/.test(input.commitmentHashHex)) {
+      throw new Error('commitmentHashHex must be a 32-byte (64-char) hex SHA-256 digest.');
+    }
+
+    const sponsorKeypair = Keypair.fromSecret(config.stellarSponsorSecret);
+    const server = new Horizon.Server(config.stellarHorizonUrl);
+
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const sponsorAccount = await server.loadAccount(sponsorKeypair.publicKey());
+        const baseFee = await server.fetchBaseFee();
+        const perOpFee = Math.max(baseFee, 500);
+
+        const tx = new TransactionBuilder(sponsorAccount, {
+          fee: String(perOpFee),
+          networkPassphrase: config.stellarNetworkPassphrase,
+        })
+          .addOperation(
+            Operation.beginSponsoringFutureReserves({
+              sponsoredId: input.userKeypair.publicKey(),
+            }),
+          )
+          .addOperation(
+            Operation.createAccount({
+              destination: input.userKeypair.publicKey(),
+              startingBalance: '0',
+            }),
+          )
+          .addOperation(
+            Operation.endSponsoringFutureReserves({
+              source: input.userKeypair.publicKey(),
+            }),
+          )
+          .addMemo(Memo.hash(input.commitmentHashHex))
+          .setTimeout(60)
+          .build();
+
+        tx.sign(sponsorKeypair, input.userKeypair);
+
+        const submitted = await server.submitTransaction(tx);
+        const txHash = submitted.hash;
+        const ledger = typeof submitted.ledger === 'number' ? submitted.ledger : Number(submitted.ledger ?? 0);
+
+        return {
+          txHash,
+          ledger,
+          explorerUrl: explorerTxUrl(config.stellarNetwork, txHash),
+          sponsorPublicKey: sponsorKeypair.publicKey(),
+          network: config.stellarNetwork,
+          registrationMode: 'CAP33_SPONSORED_CREATE',
+        };
+      } catch (err) {
+        lastError = err;
+        if (isBadSequenceError(err) && attempt < 3) {
+          continue;
+        }
+        throw new Error(formatHorizonError(err));
+      }
+    }
+
+    throw new Error(formatHorizonError(lastError));
+  },
+
+  async submitWalletRegistrationTx(
+    input: WalletRegistrationInput,
+    config: PlatformConfig,
+  ): Promise<SponsorProvisionResult> {
+    assertNetworkSponsorAllowed(config);
+
+    if (!config.stellarSponsorSecret || !StrKey.isValidEd25519SecretSeed(config.stellarSponsorSecret)) {
+      throw new Error('STELLAR_SPONSOR_SECRET is missing or not a valid Stellar S... secret seed.');
+    }
+    if (!StrKey.isValidEd25519PublicKey(input.userPublicKey)) {
+      throw new Error('userPublicKey must be a valid Stellar G... public key.');
+    }
+    if (!/^[0-9a-fA-F]{64}$/.test(input.commitmentHashHex)) {
+      throw new Error('commitmentHashHex must be a 32-byte (64-char) hex SHA-256 digest.');
+    }
+
+    const sponsorKeypair = Keypair.fromSecret(config.stellarSponsorSecret);
+    const server = new Horizon.Server(config.stellarHorizonUrl);
+
+    // Check whether the Varial user's G... account already exists on the configured network
+    let accountExists = false;
+    try {
+      await server.loadAccount(input.userPublicKey);
+      accountExists = true;
+    } catch (err) {
+      if (isNotFoundError(err)) {
+        accountExists = false;
+      } else {
+        throw new Error(formatHorizonError(err));
+      }
+    }
+
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const sponsorAccount = await server.loadAccount(sponsorKeypair.publicKey());
+        const baseFee = await server.fetchBaseFee();
+        const perOpFee = Math.max(baseFee, 500);
+
+        const builder = new TransactionBuilder(sponsorAccount, {
+          fee: String(perOpFee),
+          networkPassphrase: config.stellarNetworkPassphrase,
+        });
+
+        let registrationMode: SponsorProvisionResult['registrationMode'];
+        if (accountExists) {
+          // 1 stroop marker directly links Sponsor Treasury -> User's Varial G... account + Memo.hash
+          builder.addOperation(
+            Operation.payment({
+              destination: input.userPublicKey,
+              asset: Asset.native(),
+              amount: '0.0000001',
+            }),
+          );
+          registrationMode = 'VARIAL_REGISTRATION_PAYMENT';
+        } else if (config.stellarNetwork === 'testnet') {
+          // Activate fresh Testnet Varial account cleanly with minimum 1 XLM + Memo.hash proof
+          builder.addOperation(
+            Operation.createAccount({
+              destination: input.userPublicKey,
+              startingBalance: '1',
+            }),
+          );
+          registrationMode = 'VARIAL_TESTNET_ACTIVATE';
+        } else {
+          // Mainnet anti-drain guard: never gift 1 XLM to arbitrary unfunded accounts; anchor commitment on-chain
+          builder.addOperation(
+            Operation.payment({
+              destination: sponsorKeypair.publicKey(),
+              asset: Asset.native(),
+              amount: '0.0000001',
+            }),
+          );
+          registrationMode = 'VARIAL_COMMITMENT_ANCHOR';
+        }
+
+        const tx = builder.addMemo(Memo.hash(input.commitmentHashHex)).setTimeout(60).build();
+        tx.sign(sponsorKeypair);
+
+        const submitted = await server.submitTransaction(tx);
+        const txHash = submitted.hash;
+        const ledger = typeof submitted.ledger === 'number' ? submitted.ledger : Number(submitted.ledger ?? 0);
+
+        return {
+          txHash,
+          ledger,
+          explorerUrl: explorerTxUrl(config.stellarNetwork, txHash),
+          sponsorPublicKey: sponsorKeypair.publicKey(),
+          network: config.stellarNetwork,
+          registrationMode,
+        };
+      } catch (err) {
+        lastError = err;
+        if (isBadSequenceError(err) && attempt < 3) {
+          continue;
+        }
+        throw new Error(formatHorizonError(err));
+      }
+    }
+
+    throw new Error(formatHorizonError(lastError));
+  },
+};
+
+export function validateStellarAddress(address: string): { valid: boolean; accountType?: 'CLASSIC_G' | 'SOROBAN_SMART_C' } {
+  const trimmed = address.trim();
+  if (StrKey.isValidEd25519PublicKey(trimmed)) {
+    return { valid: true, accountType: 'CLASSIC_G' };
+  }
+  if (StrKey.isValidContract(trimmed)) {
+    return { valid: true, accountType: 'SOROBAN_SMART_C' };
+  }
+  return { valid: false };
+}
+
+export function keypairFromRawSeed(rawSeed: Uint8Array): Keypair {
+  if (rawSeed.length !== 32) {
+    throw new Error('Stellar Ed25519 raw seed must be 32 bytes.');
+  }
+  return Keypair.fromRawEd25519Seed(Buffer.from(rawSeed));
+}

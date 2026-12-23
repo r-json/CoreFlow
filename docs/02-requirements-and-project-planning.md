@@ -1,7 +1,7 @@
-# CoreFlow Kit `v0.2.0-alpha` — Requirements, Project Planning, Gantt Chart, and Synchronized Sprint Plan
+# CoreFlow `v0.2.0-alpha` — Requirements, Project Planning, Gantt Chart, and Synchronized Sprint Plan
 
 > **Document ID:** `02-requirements-and-project-planning`  
-> **Program Alignment:** Stellar Philippines Instawards (*CoreFlow Instawards SOW — Nov 2026*) & PUP CCIS Software Engineering 2  
+> **Program Alignment:** Stellar Philippines Instawards (*CoreFlow Instawards SOW — Nov 2026*)  
 > **Total Plan:** 4 Weeks (30 Calendar Days) · 4 Sprints · 16 User Stories · 80 Story Points · 160 Estimated Hours (120h Dev / 40h QA)  
 > **Git Branch:** `kit/v0.2.0-alpha` off `main` (≥ 4 attributable PRs, substantive commits in all 4 weeks)
 
@@ -9,7 +9,7 @@
 
 ## 1. Functional Requirements (FR)
 
-Each functional requirement follows PUP Module 3's testable **Actor → Action → System Response** standard.
+Each functional requirement follows a testable **Actor → Action → System Response** specification standard.
 
 | Req ID | Deliverable / Module | Functional Requirement Specification | Priority (MoSCoW) | Target Sprint |
 | --- | --- | --- | --- | --- |
@@ -32,7 +32,7 @@ Each functional requirement follows PUP Module 3's testable **Actor → Action �
 
 ## 2. Non-Functional Requirements (NFR)
 
-Aligned with ISO/IEC 25010 quality characteristics (PUP Module 6):
+Aligned with ISO/IEC 25010 quality characteristics:
 
 | Req ID | Quality Attribute | Measurable Non-Functional Requirement | Verification Method |
 | --- | --- | --- | --- |
@@ -51,7 +51,7 @@ Aligned with ISO/IEC 25010 quality characteristics (PUP Module 6):
 
 ## 3. Protocol Rules (PR) and Project Constraints
 
-CoreFlow Kit enforces seven non-negotiable Protocol & Engineering Rules:
+CoreFlow enforces seven non-negotiable Protocol & Engineering Rules:
 
 - **PR-01 (Wire Format Freeze):** Wire version `1` (`CFCL` magic, 256-byte big-endian fixed layout in `docs/kit/claim-format.md`) shall not change in `v0.2.0-alpha`.
 - **PR-02 (Exact Verifier Check Order):** Off-chain verification (`@coreflow/sdk` & `coreflow verify`) shall check in strict contract order: `InvalidWindow (1102)` → `ClaimExpired (1103)` → `InvalidReplayFields (1104)` → `InvalidSignature`, while documenting contract-only checks (`1101` registry, `1105`/`1106` replay, `1107` consume).
@@ -94,9 +94,9 @@ Four **Project Constraints** bound execution:
 
 ---
 
-## 5. Project Gantt Chart (9 SE2 Lifecycle Tracks · 4 Weeks · 160 Hours)
+## 5. Project Gantt Chart (9 Engineering Lifecycle Tracks · 4 Weeks · 160 Hours)
 
-| # | SE2 Lifecycle Track | Linked Sprints & Stories | Window | Est. Effort |
+| # | Engineering Lifecycle Track | Linked Sprints & Stories | Window | Est. Effort |
 | --- | --- | --- | --- | --- |
 | 1 | SOW Sync, Planning & Release Architecture | S1 · US-01 | Week 1 (Days 1–2) | 8h |
 | 2 | Registry Release Pipeline & `v0.1.1` OIDC Proof | S1 · US-01, US-02 | Week 1 (Days 2–5) | 12h |
@@ -126,4 +126,4 @@ Four **Project Constraints** bound execution:
 | **Sprint 2 (Week 2)** | 40h (30 dev / 10 QA) · 20 SP | Finish `@coreflow/cli` (`doctor` + Workbench golden parity + tarball) and ship `coreflow create` scaffold with exact-auth tests, mutation checks, SEP-55 workflow, and `scaffold-e2e` CI. | US-05 (`doctor` + 16-vector Workbench golden parity + CLI tarball), US-06 (`create` templates both replay modes), US-07 (exact-auth, negative tests, mutation check, SEP-55, `scaffold-e2e`), US-08 (regression gate). | Passing `doctor` (`stellar-cli 30.0+`), 16-vector golden parity, `packages/cli/templates/`, green `scaffold-e2e` CI for both replay modes, Sprint 2 Closure Pack. | **M1–M2** · PR #2 |
 | **Sprint 3 (Week 3)** | 40h (30 dev / 10 QA) · 20 SP | Deliver read-only Stellar RPC inspection (`@coreflow/sdk/rpc`, `coreflow state`, `coreflow simulate`, ≥12 fixtures) and cross-language property encoding suites (`proptest` + `fast-check`, ≥10k/lang). | US-09 (`@coreflow/sdk/rpc`), US-10 (`coreflow state` + `simulate`), US-11 (`rpc-fixtures` ≥12 cases), US-12 (`proptest` + `fast-check` round-trip & seeded cross-language byte equality). | `@coreflow/sdk/rpc` export, `state` & `simulate` commands refusing Mainnet, green `rpc-fixtures` & `property-encoding` CI, Sprint 3 Closure Pack. | **M3** · PR #3 |
 | **Sprint 4 (Week 4)** | 40h (30 dev / 10 QA) · 20 SP | Complete malformed-input & seeded fault checks, execute ≥2 SEP-55 Testnet runs with archived Horizon evidence, ship executable guides (`docs` CI), and publish `v0.2.0-alpha` + video. | US-13 (malformed generators + seeded fault check), US-14 (≥2 Testnet runs + `gh attestation verify` + `docs/evidence/`), US-15 (6 guides + `docs` CI), US-16 (`v0.2.0-alpha` publish all 4 packages + `< 5 min` walkthrough video). | Green malformed/fault checks, archived Testnet evidence + SHA-256 manifest, green `docs` CI, live `v0.2.0-alpha` packages on npm & crates.io, walkthrough video, Final Sign-Off. | **M4** · PR #4 |
-| **TOTAL** | **160h (120 dev / 40 QA) · 80 SP** | **CoreFlow Kit `v0.2.0-alpha` Published & Verified on Stellar Testnet** | **16 User Stories (`US-01` – `US-16`)** | **4 Registry Packages + CLI + Scaffold + RPC + Evidence + 4 Closure Packs** | **≥ 4 Attributable PRs** |
+| **TOTAL** | **160h (120 dev / 40 QA) · 80 SP** | **CoreFlow `v0.2.0-alpha` Published & Verified on Stellar Testnet** | **16 User Stories (`US-01` – `US-16`)** | **4 Registry Packages + CLI + Scaffold + RPC + Evidence + 4 Closure Packs** | **≥ 4 Attributable PRs** |

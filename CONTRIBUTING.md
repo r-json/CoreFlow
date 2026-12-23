@@ -1,7 +1,7 @@
-# Contributing to CoreFlow Kit
+# Contributing to CoreFlow
 
 Thanks for helping. Issues and pull requests are welcome, from typo fixes to new
-checks. CoreFlow Kit is alpha, unaudited and Testnet-only, so careful review
+checks. CoreFlow is alpha, unaudited and Testnet-only, so careful review
 matters more than speed.
 
 ## What lives where

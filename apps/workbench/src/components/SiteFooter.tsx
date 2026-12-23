@@ -7,12 +7,14 @@ export type Theme = 'system' | 'light' | 'dark';
 
 const FOOTER_ROUTES: { route: Route; label: string }[] = [
   { route: 'overview', label: 'Overview' },
+  { route: 'workspace', label: 'Workspace' },
   { route: 'compose', label: 'Compose & sign' },
   { route: 'verify', label: 'Verify' },
   { route: 'inspect', label: 'Inspect & diff' },
   { route: 'vectors', label: 'Test vectors' },
   { route: 'errors', label: 'Error codes' },
   { route: 'evidence', label: 'Testnet evidence' },
+  { route: 'account', label: 'Account & PQ' },
 ];
 
 export function SiteFooter({

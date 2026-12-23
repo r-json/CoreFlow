@@ -1,5 +1,5 @@
 name: Question
-description: Ask how to use CoreFlow Kit.
+description: Ask how to use CoreFlow.
 labels: [question]
 body:
   - type: markdown

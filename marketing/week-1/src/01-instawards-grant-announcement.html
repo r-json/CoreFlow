@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1600, initial-scale=1.0" />
+<title>CoreFlow — Stellar Philippines Instawards</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1600px;
+    height: 900px;
+    overflow: hidden;
+    background: #F3EFE6;
+    color: #191918;
+    font-family: 'HarmonyOS Sans', 'Noto Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1600px;
+    height: 900px;
+    padding: 72px 88px 66px 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #F3EFE6;
+  }
+
+  /* Quiet editorial top bar */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-img {
+    height: 28px;
+    width: auto;
+    display: block;
+  }
+
+  .wordmark-text {
+    font-family: 'HarmonyOS Sans', 'Noto Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #191918;
+  }
+
+  .top-right {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 14px;
+    color: #6B675E;
+    letter-spacing: 0.02em;
+  }
+
+  /* Asymmetric Editorial Spread */
+  .spread {
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 64px;
+    align-items: center;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    max-width: 780px;
+  }
+
+  .kicker {
+    font-family: 'HarmonyOS Sans', 'Noto Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8C6A24;
+  }
+
+  h1 {
+    font-family: 'Noto Serif', 'C059', Georgia, serif;
+    font-size: 76px;
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.028em;
+    color: #191918;
+  }
+
+  .lead {
+    font-family: 'HarmonyOS Sans', 'Noto Sans', sans-serif;
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #54524B;
+    max-width: 600px;
+  }
+
+  /* Right editorial art container */
+  .art {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  /* Quiet editorial footer */
+  .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 26px;
+    border-top: 1px solid rgba(25, 25, 24, 0.14);
+    font-size: 15px;
+    color: #6B675E;
+  }
+
+  .bottom-left {
+    font-family: 'HarmonyOS Sans', 'Noto Sans', sans-serif;
+    font-weight: 400;
+  }
+
+  .bottom-right {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 14.5px;
+    color: #191918;
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <header class="top">
+      <div class="wordmark">
+        <img src="coreflow-logo.png" alt="CoreFlow" class="logo-img" />
+        <span class="wordmark-text">CoreFlow</span>
+      </div>
+      <span class="top-right">v0.2.0-alpha</span>
+    </header>
+
+    <main class="spread">
+      <section class="copy">
+        <div class="kicker">Grant Announcement</div>
+        <h1>Backed by<br/>Stellar Philippines<br/>Instawards.</h1>
+        <p class="lead">
+          Four weeks of open-source engineering to bring signed off-chain Ed25519 claim verification to Soroban.
+        </p>
+      </section>
+
+      <!-- Minimalist Bauhaus / Editorial Cryptographic Seal Composition -->
+      <section class="art">
+        <svg width="450" height="450" viewBox="0 0 450 450" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Quiet hairline 3x3 construction frame -->
+          <rect x="15" y="15" width="420" height="420" stroke="#191918" stroke-opacity="0.14" stroke-width="1.2"/>
+          <line x1="155" y1="15" x2="155" y2="435" stroke="#191918" stroke-opacity="0.10" stroke-width="1"/>
+          <line x1="295" y1="15" x2="295" y2="435" stroke="#191918" stroke-opacity="0.10" stroke-width="1"/>
+          <line x1="15" y1="155" x2="435" y2="155" stroke="#191918" stroke-opacity="0.10" stroke-width="1"/>
+          <line x1="15" y1="295" x2="435" y2="295" stroke="#191918" stroke-opacity="0.10" stroke-width="1"/>
+
+          <!-- Row 1: Off-chain signature arc & warm ochre Stellar sun/seal -->
+          <path d="M155 155A140 140 0 0 0 15 15V155H155Z" fill="#191918"/>
+          <circle cx="225" cy="85" r="46" fill="#D4A13E"/>
+          <path d="M295 15H435V155H295V15Z" fill="#E6E0D2"/>
+          <line x1="327" y1="85" x2="403" y2="85" stroke="#191918" stroke-width="2.2"/>
+          <line x1="365" y1="47" x2="365" y2="123" stroke="#191918" stroke-width="2.2"/>
+
+          <!-- Row 2: Verification bridge (core motif: signed claim passing into Soroban) -->
+          <rect x="15" y="155" width="140" height="140" fill="#E6E0D2"/>
+          <circle cx="85" cy="225" r="24" stroke="#191918" stroke-width="2.2"/>
+
+          <!-- Center tile: Matte charcoal tile with authentic CoreFlow logo -->
+          <rect x="155" y="155" width="140" height="140" fill="#191918"/>
+          <image href="coreflow-logo.png" x="176" y="201" width="98" height="48.3" preserveAspectRatio="xMidYMid meet"/>
+
+          <path d="M295 155A140 140 0 0 1 435 295H295V155Z" fill="#191918"/>
+
+          <!-- Row 3: Anchored on-chain ledger block -->
+          <path d="M15 295H155V435A140 140 0 0 1 15 295Z" fill="#3B6250"/>
+          <rect x="155" y="295" width="140" height="140" fill="#23416B"/>
+          <circle cx="225" cy="365" r="34" fill="#F3EFE6"/>
+          <circle cx="225" cy="365" r="10" fill="#23416B"/>
+          <rect x="295" y="295" width="140" height="140" fill="#F3EFE6"/>
+          <path d="M335 365H395M365 335L395 365L365 395" stroke="#191918" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <span class="bottom-left">Open source · Apache-2.0 · Unaudited · Stellar Testnet only</span>
+      <span class="bottom-right">github.com/r-json/CoreFlow</span>
+    </footer>
+  </div>
+</body>
+</html>

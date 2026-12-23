@@ -1,7 +1,7 @@
 {
   "name": "@coreflow/example-marketplace-hold",
   "version": "0.1.0-alpha",
-  "description": "Example: a marketplace payment hold released by an issuer-signed delivery claim (Soroban + CoreFlow Kit).",
+  "description": "Example: a marketplace payment hold released by an issuer-signed delivery claim (Soroban + CoreFlow).",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",

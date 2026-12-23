@@ -18,6 +18,16 @@ export default defineConfig({
     port: 5173,
     strictPort: false,
     fs: { allow: [repoRoot] },
+    ...(process.env.VITE_API_ENABLED === '1'
+      ? {
+          proxy: {
+            '/api': {
+              target: 'http://127.0.0.1:8787',
+              changeOrigin: false,
+            },
+          },
+        }
+      : {}),
   },
   // @coreflow/sdk is linked from packages/sdk, so Vite must pre-bundle it
   // (and its CommonJS dependency @stellar/stellar-base) explicitly.

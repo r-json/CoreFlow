@@ -188,7 +188,7 @@ export async function runDoctor(
   }
 
   const lines: string[] = [
-    ok ? 'PASS: CoreFlow Kit toolchain is ready.' : 'FAIL: One or more toolchain requirements are not met.',
+    ok ? 'PASS: CoreFlow toolchain is ready.' : 'FAIL: One or more toolchain requirements are not met.',
     ...checks.flatMap((c) => [
       `  [${c.status.toUpperCase()}] ${c.name}: found=${c.found ?? 'missing'} (required ${c.required})`,
       ...(c.nextStep ? [`         Next step: ${c.nextStep}`] : []),

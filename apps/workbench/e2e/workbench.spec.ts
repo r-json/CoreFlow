@@ -18,7 +18,7 @@ async function noHorizontalScroll(page: Page) {
   expect(scroll, 'page must not scroll sideways').toBeLessThanOrEqual(client);
 }
 
-const ROUTES = ['', 'compose', 'verify', 'inspect', 'vectors', 'errors', 'evidence'];
+const ROUTES = ['', 'workspace', 'compose', 'verify', 'inspect', 'vectors', 'errors', 'evidence', 'account'];
 
 test('every page renders without console errors or sideways scrolling', async ({ page }) => {
   const errors = watchErrors(page);
@@ -38,7 +38,7 @@ test('landing hero preset hands off to Workbench and attack simulator catches ta
   ).toBeVisible();
   await expect(page.getByText('npx @coreflow/cli create my-app', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'PAGASA Signal #3 Relief' }).click();
+  await page.getByRole('button', { name: 'Webhook Settlement' }).click();
   await page.getByRole('button', { name: /Inspect & Verify/ }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Compose & sign' })).toBeVisible();
@@ -109,12 +109,36 @@ test('keyboard: skip link reaches the content and the error lookup works', async
   await expect(page.getByText('1106 ClaimAlreadyUsed')).toBeVisible();
 });
 
+test('dual Google/Varial sign-in dialog, 5-step walkthrough, and live ML-DSA-65 Post-Quantum lab work without errors', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto('./#/');
+  await page.getByRole('button', { name: 'Connect Varial Wallet' }).click();
+  await expect(page.getByText('Sign in to CoreFlow')).toBeVisible();
+  await expect(page.getByText(/single-use SEP-53 message challenge/)).toBeVisible();
+  await page.getByRole('button', { name: 'Close sign in dialog' }).click();
+
+  await page.getByRole('button', { name: 'Walkthrough', exact: true }).click();
+  await expect(page.getByText('Account & Stellar Registration')).toBeVisible();
+  await page.getByRole('button', { name: 'Dismiss' }).click();
+
+  await page.goto('./#/account');
+  await expect(page.getByRole('heading', { level: 1, name: /Account & Post-Quantum Security/ })).toBeVisible();
+  await page.getByRole('tab', { name: /Post-Quantum \(Protocol 30\)/ }).click();
+  await page.getByRole('button', { name: /Generate ML-DSA-65 Keypair & Run Live Verification/ }).click();
+  await expect(page.getByText(/PASSED \(3309 bytes/)).toBeVisible();
+  await expect(page.getByText(/REJECTED \(PASS\)/)).toHaveCount(2);
+  await noHorizontalScroll(page);
+  expect(errors).toEqual([]);
+});
+
 test('desktop 1280px and 1440px viewports have zero horizontal scroll', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop viewport audit');
   const errors = watchErrors(page);
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const r of ['', 'compose', 'inspect']) {
+    for (const r of ['', 'workspace', 'compose', 'inspect', 'account']) {
       await page.goto(`./#/${r}`);
       await expect(page.locator('h1')).toBeVisible();
       await noHorizontalScroll(page);
