@@ -114,4 +114,10 @@ export const PLATFORM_SCHEMA_STATEMENTS: string[] = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
   `CREATE INDEX IF NOT EXISTS platform_audit_events_user_id_idx ON platform_audit_events (user_id)`,
+
+  `CREATE TABLE IF NOT EXISTS platform_system_config (
+    key TEXT PRIMARY KEY,
+    value_json JSONB NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
 ];

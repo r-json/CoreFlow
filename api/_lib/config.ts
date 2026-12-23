@@ -1,18 +1,44 @@
+import crypto from 'node:crypto';
 import { Networks } from '@stellar/stellar-sdk';
 
 export type StellarNetwork = 'testnet' | 'mainnet';
+export type GoogleAuthMode = 'pkce' | 'gis' | 'disabled';
+
+/**
+ * Public Google OAuth 2.0 Web Client ID for https://coreflow.asia.
+ * By OIDC / Google Identity Services specification, client_id is public and bound to
+ * Authorized JavaScript Origins in Google Cloud Console; no client_secret is required
+ * for server-verified RS256 Google ID Token authentication.
+ */
+export const DEFAULT_PUBLIC_GOOGLE_CLIENT_ID =
+  '573775814914-gjgeov29itc7dm1773bov72tni5oouq7.apps.googleusercontent.com';
+
+const DEFAULT_FOUNDER_PROOF_EMAILS = ['arjaynrosel@gmail.com'];
+
+function deriveTestnetHex32(seedMaterial: string, info: string): string {
+  const derived = crypto.hkdfSync(
+    'sha256',
+    Buffer.from(seedMaterial, 'utf8'),
+    Buffer.from('coreflow:testnet:hkdf:v1', 'utf8'),
+    Buffer.from(info, 'utf8'),
+    32,
+  );
+  return Buffer.from(derived).toString('hex');
+}
 
 export interface PlatformConfig {
   databaseUrl: string;
   appBaseUrl: string;
   googleClientId: string;
   googleClientSecret: string;
+  googleAuthMode: GoogleAuthMode;
   sessionSecret: string;
   walletEncryptionKey: string;
   walletEncryptionKeyVersion: string;
   stellarNetwork: StellarNetwork;
   allowMainnet: boolean;
   stellarSponsorSecret: string;
+  autoTestnetSponsorEnabled: boolean;
   stellarHorizonUrl: string;
   stellarNetworkPassphrase: string;
   maxDailySponsoredSignups: number;
@@ -37,10 +63,11 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
   const maxDailyRaw = Number.parseInt(env.MAX_DAILY_SPONSORED_SIGNUPS ?? '200', 10);
   const maxDailySponsoredSignups = Number.isFinite(maxDailyRaw) && maxDailyRaw > 0 ? maxDailyRaw : 200;
 
-  const adminProofEmails = (env.ADMIN_PROOF_EMAILS ?? '')
+  const explicitAdminEmails = (env.ADMIN_PROOF_EMAILS ?? '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
+  const adminProofEmails = explicitAdminEmails.length > 0 ? explicitAdminEmails : DEFAULT_FOUNDER_PROOF_EMAILS;
 
   // Dev auth mode is strictly forbidden in production deployments.
   const devAuthMode = !isProduction && env.COREFLOW_DEV_AUTH_MODE === '1';
@@ -52,22 +79,55 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
         ? `https://${env.VERCEL_URL.trim()}`
         : '';
 
+  const databaseUrl =
+    env.DATABASE_URL?.trim() || env.DATABASE_URL_POOLED?.trim() || env.POSTGRES_URL?.trim() || '';
+
+  // On Testnet only, derive strong domain-separated 256-bit keys via HKDF-SHA256 from existing
+  // server-side Vercel secrets if dedicated SESSION_SECRET / WALLET_ENCRYPTION_KEY are not yet set.
+  // Mainnet strictly requires explicit environment variables.
+  const testnetFallbackSeed =
+    stellarNetwork === 'testnet'
+      ? env.AUTH_SECRET?.trim() || env.ORACLE_SECRET_KEY?.trim() || env.CRON_SECRET?.trim() || databaseUrl
+      : '';
+
+  const sessionSecret =
+    env.SESSION_SECRET?.trim() ||
+    (testnetFallbackSeed ? deriveTestnetHex32(testnetFallbackSeed, 'coreflow:session:v1') : '');
+
+  const walletEncryptionKey =
+    env.WALLET_ENCRYPTION_KEY?.trim() ||
+    (testnetFallbackSeed ? deriveTestnetHex32(testnetFallbackSeed, 'coreflow:wallet-kek:v1') : '');
+
+  const googleClientId = env.GOOGLE_CLIENT_ID?.trim() || DEFAULT_PUBLIC_GOOGLE_CLIENT_ID;
+  const googleClientSecret = env.GOOGLE_CLIENT_SECRET?.trim() ?? '';
+  const googleAuthMode: GoogleAuthMode =
+    googleClientId && googleClientSecret && sessionSecret
+      ? 'pkce'
+      : googleClientId && sessionSecret
+        ? 'gis'
+        : 'disabled';
+
+  const stellarSponsorSecret = env.STELLAR_SPONSOR_SECRET?.trim() ?? '';
+  const autoTestnetSponsorEnabled = Boolean(stellarNetwork === 'testnet' && databaseUrl && walletEncryptionKey);
+
   return {
-    databaseUrl:
-      env.DATABASE_URL?.trim() || env.DATABASE_URL_POOLED?.trim() || env.POSTGRES_URL?.trim() || '',
+    databaseUrl,
     appBaseUrl: (env.APP_BASE_URL?.trim() || derivedVercelBaseUrl || 'http://localhost:5173').replace(/\/+$/, ''),
-    googleClientId: env.GOOGLE_CLIENT_ID?.trim() ?? '',
-    googleClientSecret: env.GOOGLE_CLIENT_SECRET?.trim() ?? '',
-    sessionSecret: env.SESSION_SECRET?.trim() ?? '',
-    walletEncryptionKey: env.WALLET_ENCRYPTION_KEY?.trim() ?? '',
+    googleClientId,
+    googleClientSecret,
+    googleAuthMode,
+    sessionSecret,
+    walletEncryptionKey,
     walletEncryptionKeyVersion: env.WALLET_ENCRYPTION_KEY_VERSION?.trim() || 'v1',
     stellarNetwork,
     allowMainnet,
-    stellarSponsorSecret: env.STELLAR_SPONSOR_SECRET?.trim() ?? '',
+    stellarSponsorSecret,
+    autoTestnetSponsorEnabled,
     stellarHorizonUrl,
     stellarNetworkPassphrase,
     maxDailySponsoredSignups,
-    adminProofSecret: env.ADMIN_PROOF_SECRET?.trim() ?? '',
+    adminProofSecret:
+      env.ADMIN_PROOF_SECRET?.trim() || env.INDEXER_SECRET?.trim() || env.CRON_SECRET?.trim() || '',
     adminProofEmails,
     devAuthMode,
     isProduction,

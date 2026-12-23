@@ -1,18 +1,36 @@
 import { ExternalLink, KeyRound, Loader2, ShieldCheck, UserCheck, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth';
+import { loadGoogleIdentityServices } from '../lib/googleGis';
 
 export function SignInModal() {
-  const { signInModalOpen, closeSignInModal, signInWithGoogle, signInWithVarial, authError } = useAuth();
+  const {
+    signInModalOpen,
+    closeSignInModal,
+    signInWithGoogle,
+    completeGoogleGisLogin,
+    signInWithVarial,
+    capabilities,
+    authError,
+  } = useAuth();
   const [varialBusy, setVarialBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [gisReady, setGisReady] = useState(false);
+  const [gisLoading, setGisLoading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [varialMissing, setVarialMissing] = useState(false);
+  const gisContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const useGis = capabilities.googleAuthMode === 'gis';
 
   useEffect(() => {
     if (!signInModalOpen) {
       setLocalError(null);
       setVarialMissing(false);
       setVarialBusy(false);
+      setGoogleBusy(false);
+      setGisReady(false);
+      setGisLoading(false);
       return;
     }
     const onKeyDown = (e: KeyboardEvent) => {
@@ -21,6 +39,72 @@ export function SignInModal() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [signInModalOpen, closeSignInModal]);
+
+  useEffect(() => {
+    if (!signInModalOpen || !useGis) return;
+    let cancelled = false;
+    setGisLoading(true);
+    setGisReady(false);
+
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/google/start?mode=nonce', { credentials: 'same-origin' });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          clientId?: string;
+          nonce?: string;
+          error?: { message?: string };
+        };
+        if (!res.ok || !data.clientId || !data.nonce) {
+          throw new Error(data.error?.message ?? 'Could not initialize Google Sign-In challenge.');
+        }
+
+        const gis = await loadGoogleIdentityServices();
+        if (cancelled || !gisContainerRef.current) return;
+
+        gisContainerRef.current.innerHTML = '';
+        gis.initialize({
+          client_id: data.clientId,
+          nonce: data.nonce,
+          ux_mode: 'popup',
+          callback: (resp) => {
+            if (!resp.credential) {
+              setLocalError('Google Sign-In did not return a credential.');
+              return;
+            }
+            setLocalError(null);
+            setGoogleBusy(true);
+            void completeGoogleGisLogin(resp.credential, '/#/workspace?welcome=1').then((result) => {
+              setGoogleBusy(false);
+              if (!result.ok) {
+                setLocalError(result.error ?? 'Google Sign-In verification failed.');
+              }
+            });
+          },
+        });
+
+        gis.renderButton(gisContainerRef.current, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'pill',
+          width: 340,
+        });
+        setGisReady(true);
+      } catch (err) {
+        if (!cancelled) {
+          setLocalError(err instanceof Error ? err.message : 'Unable to initialize Google Sign-In.');
+        }
+      } finally {
+        if (!cancelled) setGisLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [signInModalOpen, useGis, completeGoogleGisLogin]);
 
   if (!signInModalOpen) return null;
 
@@ -64,26 +148,52 @@ export function SignInModal() {
         </div>
 
         <div className="grid gap-3 p-5">
-          {/* Option 1: Google Account */}
-          <button
-            type="button"
-            onClick={() => signInWithGoogle('/#/workspace?welcome=1')}
-            className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[#0070F3] hover:bg-[#EFF6FF]/40 cursor-pointer"
-          >
-            <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-              <UserCheck className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
-              Continue with Google
-            </span>
-            <span className="text-xs leading-relaxed text-[var(--text-muted)]">
-              Automatically provisions an encrypted Testnet Stellar account and records a CAP-33 registration
-              transaction. Export your key or delete your account at any time.
-            </span>
-          </button>
+          {/* Option 1: Google Account (GIS RS256 OIDC when active, PKCE redirect fallback) */}
+          {useGis ? (
+            <div className="grid gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+                {googleBusy ? (
+                  <Loader2 className="h-4 w-4 animate-spin text-[#0070F3]" aria-hidden="true" />
+                ) : (
+                  <UserCheck className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+                )}
+                {googleBusy ? 'Verifying Google account & sponsoring Stellar address…' : 'Google Account'}
+              </div>
+              <p className="m-0 text-xs leading-relaxed text-[var(--text-muted)]">
+                Automatically provisions an encrypted Testnet Stellar account and records a CAP-33 registration
+                transaction. Export your key or delete your account at any time.
+              </p>
+              <div className="flex min-h-[44px] items-center justify-center pt-1">
+                <div ref={gisContainerRef} className={googleBusy ? 'pointer-events-none opacity-60' : ''} />
+                {gisLoading && !gisReady ? (
+                  <span className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0070F3]" aria-hidden="true" />
+                    Loading Google Sign-In…
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => signInWithGoogle('/#/workspace?welcome=1')}
+              className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[#0070F3] hover:bg-[#EFF6FF]/40 cursor-pointer"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+                <UserCheck className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+                Continue with Google
+              </span>
+              <span className="text-xs leading-relaxed text-[var(--text-muted)]">
+                Automatically provisions an encrypted Testnet Stellar account and records a CAP-33 registration
+                transaction. Export your key or delete your account at any time.
+              </span>
+            </button>
+          )}
 
           {/* Option 2: Varial Wallet (SEP-53) */}
           <button
             type="button"
-            disabled={varialBusy}
+            disabled={varialBusy || googleBusy}
             onClick={() => void handleVarial()}
             className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[#0070F3] hover:bg-[#EFF6FF]/40 cursor-pointer disabled:opacity-60"
           >

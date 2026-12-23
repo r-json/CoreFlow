@@ -89,6 +89,8 @@ export interface ClaimDraftClient {
 export interface AuthCapabilities {
   network: 'testnet' | 'mainnet';
   googleAuthConfigured: boolean;
+  googleAuthMode?: 'pkce' | 'gis' | 'disabled';
+  googleClientId?: string | null;
   devAuthMode: boolean;
   sponsorConfigured: boolean;
 }
@@ -212,6 +214,7 @@ interface AuthContextValue {
   setTutorialStep: (step: number) => void;
   completeTutorial: () => void;
   signInWithGoogle: (returnTo?: string) => void;
+  completeGoogleGisLogin: (credential: string, returnTo?: string) => Promise<{ ok: boolean; error?: string }>;
   signInWithVarial: () => Promise<{ ok: boolean; notInstalled?: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
@@ -246,6 +249,8 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 const DEFAULT_CAPABILITIES: AuthCapabilities = {
   network: 'testnet',
   googleAuthConfigured: false,
+  googleAuthMode: 'disabled',
+  googleClientId: null,
   devAuthMode: false,
   sponsorConfigured: false,
 };
@@ -338,6 +343,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ? 'Sign-in session expired. Please click Continue with Google again.'
           : 'Google Sign-In could not complete. Please try again.',
       );
+    }
+    if (params.get('signin') === 'google') {
+      setSignInModalOpen(true);
     }
 
     // Probe same-origin session API only when API backend is active (deployed host,
@@ -457,6 +465,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signInWithGoogle = useCallback(
     (returnTo = '/#/workspace') => {
       setAuthError(null);
+      if (capabilities.googleAuthMode === 'gis') {
+        setSignInModalOpen(true);
+        return;
+      }
       setSignInModalOpen(false);
       try {
         localStorage.setItem(STORAGE_AUTH_HINT_KEY, '1');
@@ -469,7 +481,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       window.location.href = `/api/auth/google/start?${q.toString()}`;
     },
-    [capabilities.devAuthMode, capabilities.googleAuthConfigured],
+    [capabilities.devAuthMode, capabilities.googleAuthConfigured, capabilities.googleAuthMode],
+  );
+
+  const completeGoogleGisLogin = useCallback(
+    async (credential: string, returnTo = '/#/workspace'): Promise<{ ok: boolean; error?: string }> => {
+      setAuthError(null);
+      const res = await safeJsonFetch<{
+        ok: boolean;
+        isNewUser?: boolean;
+        redirectTo?: string;
+        error?: { message?: string };
+      }>('/api/auth/google/callback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential, returnTo }),
+      });
+
+      if (!res.ok) {
+        const message = res.data?.error?.message ?? 'Google Sign-In verification failed.';
+        setAuthError(message);
+        return { ok: false, error: message };
+      }
+
+      try {
+        localStorage.setItem(STORAGE_AUTH_HINT_KEY, '1');
+      } catch {
+        // Ignore storage errors
+      }
+
+      setSignInModalOpen(false);
+      await refreshSession();
+      navigate('workspace', res.data?.isNewUser ? 'welcome=1' : undefined);
+      return { ok: true };
+    },
+    [refreshSession],
   );
 
   const signInWithVarial = useCallback(async (): Promise<{ ok: boolean; notInstalled?: boolean; error?: string }> => {
@@ -735,6 +781,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setTutorialStep,
       completeTutorial,
       signInWithGoogle,
+      completeGoogleGisLogin,
       signInWithVarial,
       logout,
       refreshSession,
@@ -775,6 +822,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setTutorialStep,
       completeTutorial,
       signInWithGoogle,
+      completeGoogleGisLogin,
       signInWithVarial,
       logout,
       refreshSession,

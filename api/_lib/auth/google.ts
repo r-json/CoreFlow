@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import type { PlatformConfig } from '../config.js';
 import {
@@ -21,8 +22,90 @@ export interface OAuthStateCookie {
   issuedAt: number;
 }
 
+export interface GisNonceCookie {
+  nonce: string;
+  issuedAt: number;
+}
+
 export function buildGoogleRedirectUri(config: PlatformConfig): string {
   return `${config.appBaseUrl}/api/auth/google/callback`;
+}
+
+export function createGisNonceChallenge(config: PlatformConfig): {
+  clientId: string;
+  nonce: string;
+  signedNonceCookie: string;
+} {
+  if (!config.googleClientId || !config.sessionSecret) {
+    throw new Error('GOOGLE_CLIENT_ID and SESSION_SECRET are required for Google Identity Services.');
+  }
+  const nonce = generateOpaqueToken(24);
+  const payload: GisNonceCookie = { nonce, issuedAt: Date.now() };
+  const signedNonceCookie = signPayload(JSON.stringify(payload), config.sessionSecret);
+  return { clientId: config.googleClientId, nonce, signedNonceCookie };
+}
+
+export function parseAndVerifyGisNonce(
+  signedCookie: string | undefined,
+  config: PlatformConfig,
+): GisNonceCookie | null {
+  if (!signedCookie || !config.sessionSecret) return null;
+  const parsed = verifySignedPayload<GisNonceCookie>(signedCookie, config.sessionSecret);
+  if (!parsed || typeof parsed.nonce !== 'string' || !parsed.nonce) return null;
+  // Expire GIS nonce after 15 minutes
+  if (Date.now() - parsed.issuedAt > 15 * 60 * 1000) return null;
+  return parsed;
+}
+
+export async function verifyGoogleIdToken(
+  idToken: string,
+  config: PlatformConfig,
+  opts: {
+    expectedNonce?: string;
+    keySet?: Parameters<typeof jwtVerify>[1];
+  } = {},
+): Promise<VerifiedGoogleIdentity> {
+  if (!config.googleClientId) {
+    throw new Error('GOOGLE_CLIENT_ID is not configured.');
+  }
+
+  const { payload } = await jwtVerify(idToken, opts.keySet ?? googleJwks, {
+    issuer: ['https://accounts.google.com', 'accounts.google.com'],
+    audience: config.googleClientId,
+  });
+
+  if (opts.expectedNonce !== undefined) {
+    const tokenNonce = typeof payload.nonce === 'string' ? payload.nonce : '';
+    const a = Buffer.from(tokenNonce, 'utf8');
+    const b = Buffer.from(opts.expectedNonce, 'utf8');
+    if (!tokenNonce || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      throw new Error('Google ID token nonce mismatch.');
+    }
+  }
+
+  const googleSub = typeof payload.sub === 'string' ? payload.sub : '';
+  const email = typeof payload.email === 'string' ? payload.email : '';
+  const emailVerified = payload.email_verified === true;
+  const displayName =
+    typeof payload.name === 'string' && payload.name.trim()
+      ? payload.name.trim()
+      : email.split('@')[0] || 'CoreFlow Builder';
+  const avatarUrl = typeof payload.picture === 'string' ? payload.picture : null;
+
+  if (!googleSub || !email) {
+    throw new Error('Verified Google ID token is missing required sub or email claim.');
+  }
+  if (!emailVerified) {
+    throw new Error('Google email address must be verified before creating a CoreFlow account.');
+  }
+
+  return {
+    googleSub,
+    email,
+    emailVerified,
+    displayName,
+    avatarUrl,
+  };
 }
 
 export function createGoogleOAuthStart(config: PlatformConfig, returnTo = '/#/workspace'): {
@@ -108,32 +191,5 @@ export async function exchangeGoogleCodeForIdentity(
     throw new Error('Google OAuth response did not include an id_token.');
   }
 
-  const { payload } = await jwtVerify(tokens.id_token, googleJwks, {
-    issuer: ['https://accounts.google.com', 'accounts.google.com'],
-    audience: config.googleClientId,
-  });
-
-  const googleSub = typeof payload.sub === 'string' ? payload.sub : '';
-  const email = typeof payload.email === 'string' ? payload.email : '';
-  const emailVerified = payload.email_verified === true;
-  const displayName =
-    typeof payload.name === 'string' && payload.name.trim()
-      ? payload.name.trim()
-      : email.split('@')[0] || 'CoreFlow Builder';
-  const avatarUrl = typeof payload.picture === 'string' ? payload.picture : null;
-
-  if (!googleSub || !email) {
-    throw new Error('Verified Google ID token is missing required sub or email claim.');
-  }
-  if (!emailVerified) {
-    throw new Error('Google email address must be verified before creating a CoreFlow account.');
-  }
-
-  return {
-    googleSub,
-    email,
-    emailVerified,
-    displayName,
-    avatarUrl,
-  };
+  return verifyGoogleIdToken(tokens.id_token, config);
 }

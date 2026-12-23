@@ -8,6 +8,7 @@ export interface CookieOptions {
 
 export const SESSION_COOKIE_NAME = 'cf_session';
 export const OAUTH_STATE_COOKIE_NAME = 'cf_oauth_state';
+export const GIS_NONCE_COOKIE_NAME = 'cf_gis_nonce';
 
 export function serializeCookie(name: string, value: string, opts: CookieOptions = {}): string {
   const parts = [`${name}=${encodeURIComponent(value)}`];

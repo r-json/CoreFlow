@@ -1,10 +1,12 @@
-import { createGoogleOAuthStart } from '../../_lib/auth/google.js';
+import { createGisNonceChallenge, createGoogleOAuthStart } from '../../_lib/auth/google.js';
 import { onboardOrLoginGoogleUser } from '../../_lib/auth/onboarding.js';
 import { createUserSession } from '../../_lib/auth/session.js';
 import { getPlatformConfig } from '../../_lib/config.js';
 import {
   errorResponse,
+  GIS_NONCE_COOKIE_NAME,
   isSecureOrigin,
+  jsonResponse,
   logApiError,
   logApiEvent,
   OAUTH_STATE_COOKIE_NAME,
@@ -16,11 +18,12 @@ export async function GET(request: Request): Promise<Response> {
   const config = getPlatformConfig();
   const url = new URL(request.url);
   const returnTo = url.searchParams.get('returnTo') ?? '/#/workspace';
+  const mode = url.searchParams.get('mode');
 
   try {
     // Non-production local dev / E2E helper when Google Cloud creds aren't wired locally.
     // Strictly refused when VERCEL_ENV === 'production' or NODE_ENV === 'production'.
-    if (config.devAuthMode && url.searchParams.get('mode') === 'dev') {
+    if (config.devAuthMode && mode === 'dev') {
       const devEmail = (url.searchParams.get('email') ?? 'builder@coreflow.dev').trim().toLowerCase();
       const devName = (url.searchParams.get('name') ?? 'CoreFlow Test Builder').trim();
       const { user, isNewUser } = await onboardOrLoginGoogleUser(
@@ -39,11 +42,39 @@ export async function GET(request: Request): Promise<Response> {
       return redirectResponse(`${config.appBaseUrl}${target}`, [cookieHeader]);
     }
 
-    if (!config.googleClientId || !config.googleClientSecret || !config.sessionSecret) {
+    // Google Identity Services (GIS) RS256 ID Token nonce endpoint (no client_secret required)
+    if (mode === 'nonce') {
+      if (config.googleAuthMode === 'disabled') {
+        return errorResponse(503, 'GOOGLE_OAUTH_NOT_CONFIGURED', 'Google Sign-In is not configured on this server.');
+      }
+      const { clientId, nonce, signedNonceCookie } = createGisNonceChallenge(config);
+      const nonceCookie = serializeCookie(GIS_NONCE_COOKIE_NAME, signedNonceCookie, {
+        httpOnly: true,
+        secure: isSecureOrigin(config.appBaseUrl, request),
+        sameSite: 'Lax',
+        path: '/',
+        maxAge: 900,
+      });
+      return jsonResponse(
+        {
+          ok: true,
+          mode: config.googleAuthMode,
+          clientId,
+          nonce,
+        },
+        { cookies: [nonceCookie] },
+      );
+    }
+
+    if (config.googleAuthMode === 'gis') {
+      return redirectResponse(`${config.appBaseUrl}/#/?signin=google`);
+    }
+
+    if (config.googleAuthMode !== 'pkce') {
       return errorResponse(
         503,
         'GOOGLE_OAUTH_NOT_CONFIGURED',
-        'Google Sign-In is not configured on this server yet. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and SESSION_SECRET.',
+        'Google Sign-In is not configured on this server yet.',
       );
     }
 
