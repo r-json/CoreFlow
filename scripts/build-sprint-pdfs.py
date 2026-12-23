@@ -757,10 +757,10 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
         else:
             kpis["pass_rate_sub"] = f"{expr} executed"
 
-    # Hours & Variance from planned-vs-actual.md TOTAL row
+    # Hours & Variance from planned-vs-actual.md TOTAL (or REVISED TOTAL) row
     pva = doc_map.get("planned-vs-actual", "")
     m_pva = re.search(
-        r"\|\s*\*\*TOTAL\*\*.*?\|\s*\*\*([0-9.]+)\s*hrs.*?\*\*\s*\|\s*\*\*([0-9.]+)\s*hrs.*?\*\*\s*\|\s*\*\*([^*]+)\*\*",
+        r"\|\s*\*\*(?:REVISED\s+)?TOTAL\*\*.*?\|\s*\*\*([0-9.]+)\s*hrs.*?\*\*\s*\|\s*\*\*([0-9.]+)\s*hrs.*?\*\*\s*\|\s*\*\*([^*]+)\*\*",
         pva,
     )
     if m_pva:
@@ -774,6 +774,9 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
     if "PENDING 72h COOLDOWN" in so:
         kpis["status_val"] = "crates.io Live"
         kpis["status_sub"] = "PR #17 merged · npm queued"
+    elif "PR #24" in so:
+        kpis["status_val"] = "coreflow.asia Live"
+        kpis["status_sub"] = "PRs #18–#24 merged · CI green"
     elif "19/19" in so or "PR #18" in so:
         kpis["status_val"] = "PR #18 Merged"
         kpis["status_sub"] = "19 of 19 CI checks passed"
