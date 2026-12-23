@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm --prefix packages/sdk ci && npm --prefix packages/sdk run build && npm --prefix apps/workbench ci",
+  "installCommand": "npm --prefix packages/sdk ci && npm --prefix packages/sdk run build && npm --prefix api ci && npm --prefix apps/workbench ci",
   "buildCommand": "npm --prefix apps/workbench run build",
   "outputDirectory": "apps/workbench/dist",
   "git": {

@@ -127,7 +127,7 @@ export function generateReleaseManifest({
   fs.writeFileSync(path.join(outDir, 'release-metadata.json'), JSON.stringify(metadata, null, 2) + '\n');
 
   const lines = [
-    `# CoreFlow Kit \`${tag}\``,
+    `# CoreFlow \`${tag}\``,
     '',
     '> **Status:** Unaudited, Stellar Testnet only. Do not use to protect real value.',
     '',

@@ -1,13 +1,13 @@
-# CoreFlow Kit — Agent Orientation & Engineering Rules
+# CoreFlow — Agent Orientation & Engineering Rules
 
-**Active Scope (`kit/v0.2.0-alpha`):** CoreFlow Kit `v0.2.0-alpha` (Apache-2.0, unaudited, Stellar Testnet only) — a developer toolkit for verifying issuer-signed off-chain Ed25519 claims inside Soroban smart contracts.
+**Active Scope (`kit/v0.2.0-alpha`):** CoreFlow `v0.2.0-alpha` (Apache-2.0, unaudited, Stellar Testnet only) — a developer toolkit for verifying issuer-signed off-chain Ed25519 claims inside Soroban smart contracts.
 
 **Hard Scope Boundary (Zero Exceptions):**
-- **DO NOT** modify `src/`, `prisma/`, `contracts/core-flow/`, or any CoreFlow payroll app files. The payroll app is a frozen reference application and explicitly **out of scope** per the approved Instawards SOW.
+- **DO NOT** modify `src/`, `prisma/`, `contracts/core-flow/`, or any legacy payroll reference app files. The payroll app is a frozen reference application and explicitly **out of scope** per the approved Instawards SOW.
 - **DO NOT** modify the wire v1 claim format (`docs/kit/claim-format.md`) — 256-byte `CFCL` v1 layout is frozen for `v0.2.0-alpha`.
 - **DO NOT** downgrade `packages/attest` off `soroban-sdk = "=29.0.1"` or introduce OpenZeppelin dependencies.
 
-## Repository Map (CoreFlow Kit)
+## Repository Map (CoreFlow)
 
 - `packages/attest/` — `coreflow-attest` Rust crate (`soroban-sdk = "=29.0.1"`, Rust `1.97.1`, `wasm32v1-none`), issuer registry, sequence/unique-id replay protection, `MockIssuer` (`testutils`).
 - `packages/sdk/` — `@coreflow/sdk` TypeScript package (encode, sign, pre-verify, decode/diff, error mapping, and `v0.2` `@coreflow/sdk/rpc` read-only inspection).
@@ -15,7 +15,7 @@
 - `packages/cli/` — `@coreflow/cli` (`v0.2` deliverable: `sign`, `verify`, `inspect`, `diff`, `explain`, `doctor`, `create`, `state`, `simulate` + `templates/`).
 - `apps/workbench/` — Browser Workbench (Vite + React, offline-only, golden-file reference for CLI parity).
 - `examples/marketplace-hold/` — Worked Soroban contract + Testnet E2E harness.
-- `docs/kit/` & `docs/01`–`03` & `docs/sprint-1/` — Normative claim spec, security model, roadmap, and SOW/SE2 governance docs.
+- `docs/kit/` & `docs/01`–`03` & `docs/sprint-1/` — Normative claim spec, security model, roadmap, and Instawards SOW governance docs.
 
 ## Mandatory Verification Commands (Run Before Declaring Any Task Done)
 

@@ -1,4 +1,4 @@
-# CoreFlow Kit — Sprint 1 Planned vs. Actual Report
+# CoreFlow — Sprint 1 Planned vs. Actual Report
 
 - **Sprint:** Sprint 1 / Week 1 (`kit/v0.2.0-alpha` · 40 Planned Hours: 30h Dev / 10h QA · 20 Planned SP)
 - **Pull Requests & Commits:** [PR #17 (Merged)](https://github.com/r-json/CoreFlow/pull/17) (`696651c`, `d46b982`, `9b9c0b7`) · Tag `v0.1.1` (`c3e8257`, `88b68e2`) · [PR #18 (CI Green)](https://github.com/r-json/CoreFlow/pull/18) (`663ad66`, `429b76e`)

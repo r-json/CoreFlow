@@ -1,4 +1,4 @@
-# CoreFlow Kit — Sprint 1 User Story Report
+# CoreFlow — Sprint 1 User Story Report
 
 - **Sprint:** Sprint 1 / Week 1 (Deliverable 1 part 1 & Deliverable 2 part 1 · Milestone M1 part 1)
 - **Sprint Goal:** Prove registry trusted publishing (`v0.1.1` + 4-job `clean-install` matrix) and ship `@coreflow/cli` core commands (`sign`, `verify`, `inspect`, `diff`, `explain`) with `--json`, documented exit codes, and unit tests.

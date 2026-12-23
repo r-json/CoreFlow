@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1600, initial-scale=1.0" />
+<title>CoreFlow — Introducing @coreflow/cli</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1600px;
+    height: 900px;
+    overflow: hidden;
+    background: #E4E8EC;
+    color: #191918;
+    font-family: 'HarmonyOS Sans', 'Noto Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    width: 1600px;
+    height: 900px;
+    padding: 72px 88px 66px 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #E4E8EC;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-img {
+    height: 28px;
+    width: auto;
+    display: block;
+  }
+
+  .wordmark-text {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #191918;
+  }
+
+  .top-right {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 14px;
+    color: #565F6B;
+  }
+
+  .spread {
+    display: grid;
+    grid-template-columns: 0.88fr 1.12fr;
+    gap: 64px;
+    align-items: center;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .kicker {
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #23416B;
+  }
+
+  h1 {
+    font-family: 'Noto Serif', 'C059', Georgia, serif;
+    font-size: 66px;
+    font-weight: 400;
+    line-height: 1.09;
+    letter-spacing: -0.028em;
+    color: #191918;
+  }
+
+  h1 .mono {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 52px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    color: #23416B;
+  }
+
+  .lead {
+    font-size: 21px;
+    line-height: 1.52;
+    color: #48505B;
+    max-width: 500px;
+  }
+
+  /* Flat Matte Ink Monograph Plate — zero macOS dots, zero drop shadows */
+  .plate {
+    background: #191918;
+    color: #F3EFE6;
+    padding: 46px 48px;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 16px;
+    line-height: 1.82;
+  }
+
+  .p-prompt { color: #8BB19B; }
+  .p-cmd { color: #F3EFE6; font-weight: 600; }
+  .p-arg { color: #B9B5AA; }
+  .p-dim { color: #7C786F; }
+  .p-ok { color: #8BB19B; }
+  .p-gold { color: #D4A13E; }
+
+  .plate-rule {
+    height: 1px;
+    background: rgba(243, 239, 230, 0.14);
+    margin: 24px 0;
+  }
+
+  .line { white-space: pre; }
+
+  .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 26px;
+    border-top: 1px solid rgba(25, 25, 24, 0.14);
+    font-size: 15px;
+    color: #565F6B;
+  }
+
+  .bottom-right {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 14.5px;
+    color: #191918;
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <header class="top">
+      <div class="wordmark">
+        <img src="coreflow-logo.png" alt="CoreFlow" class="logo-img" />
+        <span class="wordmark-text">CoreFlow</span>
+      </div>
+      <span class="top-right">Sprint 1 · packages/cli</span>
+    </header>
+
+    <main class="spread">
+      <section class="copy">
+        <div class="kicker">Developer Tooling</div>
+        <h1>Introducing<br/><span class="mono">@coreflow/cli</span></h1>
+        <p class="lead">
+          Five local commands—sign, verify, inspect, diff, and explain—for debugging 256-byte Soroban claims before they touch the chain.
+        </p>
+      </section>
+
+      <section class="plate">
+        <div class="line"><span class="p-prompt">$</span> <span class="p-cmd">coreflow verify</span> <span class="p-arg">--claim delivery.json</span></div>
+        <div class="line"><span class="p-dim">  1  Issuer registered    —  Contract only (1101)</span></div>
+        <div class="line">  2  Validity window      <span class="p-ok">passed</span> <span class="p-dim">(1102)</span></div>
+        <div class="line">  3  Not expired          <span class="p-ok">passed</span> <span class="p-dim">(1103)</span></div>
+        <div class="line">  4  Replay fields        <span class="p-ok">passed</span> <span class="p-dim">(1104)</span></div>
+        <div class="line"><span class="p-dim">  5  Not replayed         —  Contract only (1105/1106)</span></div>
+        <div class="line">  6  Ed25519 signature    <span class="p-ok">passed</span></div>
+
+        <div class="plate-rule"></div>
+
+        <div class="line"><span class="p-prompt">$</span> <span class="p-cmd">coreflow explain</span> <span class="p-gold">1106</span></div>
+        <div class="line">  <span class="p-gold">1106</span> · ClaimAlreadyUsed <span class="p-dim">(step 5)</span></div>
+        <div class="line"><span class="p-arg">  This (issuer, claim_id) was already accepted.</span></div>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <span>Env/file secret isolation · Deterministic --json · Zero external arg-parser deps</span>
+      <span class="bottom-right">github.com/r-json/CoreFlow</span>
+    </footer>
+  </div>
+</body>
+</html>

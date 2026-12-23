@@ -30,7 +30,7 @@ const PKG_VERSION: string = (() => {
   }
 })();
 
-const HELP_TEXT = `coreflow ${PKG_VERSION} — CoreFlow Kit CLI (unaudited, Stellar Testnet only)
+const HELP_TEXT = `coreflow ${PKG_VERSION} — CoreFlow CLI (unaudited, Stellar Testnet only)
 
 Usage:
   coreflow <command> [options]

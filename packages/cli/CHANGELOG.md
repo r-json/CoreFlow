@@ -10,7 +10,7 @@ All notable changes to `@coreflow/cli` are documented here. The format follows
 
 - Core CLI commands with `--json` output and documented exit codes (`0`, `1`, `2`, `3`):
   - `sign`: signs wire-v1 claims using issuer keys loaded strictly from `--key-env` or `--key-file` (rejects raw secret CLI arguments and scrubs secrets from all output/error paths).
-  - `verify`: runs off-chain verification in exact Soroban contract order (`1101–1109`) matching CoreFlow Kit Workbench.
+  - `verify`: runs off-chain verification in exact Soroban contract order (`1101–1109`) matching the CoreFlow Workbench.
   - `inspect`: decodes 256-byte preimages into all 14 layout fields with offsets, sizes, meanings, and warnings.
   - `diff`: compares two 256-byte preimages byte-for-byte and identifies the first differing field and byte offset.
   - `explain`: resolves `1101–1109`, `Error(Contract, #XXXX)`, `Error(Crypto, InvalidInput)`, and `@coreflow/sdk` error codes.

@@ -18,7 +18,9 @@ import { motion } from 'framer-motion';
 import {
   AlertTriangle,
   Binary,
+  BookmarkPlus,
   Clock,
+  Compass,
   KeyRound,
   Link2Off,
   RefreshCw,
@@ -27,10 +29,13 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Terminal,
   Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '../auth';
+import { HelpTip } from '../components/HelpTip';
 import { ByteMap, VerificationPipeline5, type PipelineCheckItem } from '../components/preimage';
 import { Badge, Callout, CodeBlock, CopyButton, Field, PageHeader, Status } from '../components/ui';
 import { NETWORK_OPTIONS, REFERENCE_CONTRACT_ID, passphraseFor, prettyJSON, type NetworkChoice } from '../lib/claims';
@@ -90,7 +95,7 @@ const formFromPreset = (presetId: PresetId): Form => {
   };
 };
 
-const initialForm = (): Form => formFromPreset('delivery');
+const initialForm = (): Form => formFromPreset('kyc');
 
 type Errors = Partial<Record<keyof Form, string>>;
 
@@ -148,11 +153,11 @@ function build(form: Form, seed: Uint8Array): Built {
     issuer = issuerPublicKey(signingSeed.value);
   }
 
-  if (form.claimTypeName.trim() === '') errors.claimTypeName = 'Enter a claim type name, e.g. marketplace.delivery.v1.';
+  if (form.claimTypeName.trim() === '') errors.claimTypeName = 'Enter a claim type name, e.g. compliance.kyc.v1.';
 
   let subject: Uint8Array | undefined;
   if (form.subjectMode === 'text') {
-    if (form.subject === '') errors.subject = 'Enter the subject, e.g. order:42.';
+    if (form.subject === '') errors.subject = 'Enter the subject, e.g. account:tier2-deposit.';
     else subject = sha256(form.subject);
   } else {
     const parsed = parseHex(form.subject, 'The subject', 32);
@@ -279,19 +284,90 @@ function Segmented<T extends string>({
 }
 
 export function Compose() {
-  const { composePreset, openInVerify, openInInspect } = useHandoff();
+  const { composePreset, composeDraft, openInVerify, openInInspect } = useHandoff();
+  const {
+    authenticated,
+    experienceMode,
+    setExperienceMode,
+    markChecklist,
+    createDraft,
+    openSignInModal,
+    openTutorial,
+  } = useAuth();
   const [form, setForm] = useState<Form>(() =>
     composePreset ? formFromPreset(composePreset.presetId) : initialForm(),
   );
   const [seed, setSeed] = useState<Uint8Array>(() => crypto.getRandomValues(new Uint8Array(32)));
   const [attack, setAttack] = useState<AttackSimulation>('none');
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('bytes');
+  const [draftTitle, setDraftTitle] = useState('');
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    markChecklist('triedGuidedCompose');
+  }, [markChecklist]);
 
   useEffect(() => {
     if (!composePreset) return;
     setForm(formFromPreset(composePreset.presetId));
     setAttack('none');
   }, [composePreset]);
+
+  useEffect(() => {
+    if (!composeDraft) return;
+    const d = composeDraft.draft;
+    setForm((prev) => ({
+      ...prev,
+      network: (d.network === 'mainnet' || d.network === 'futurenet' || d.network === 'custom'
+        ? d.network
+        : 'testnet') as NetworkChoice,
+      contractId: d.contractId,
+      claimTypeName: d.claimTypeName,
+      subjectMode: 'text',
+      subject: d.subject,
+      payloadMode: 'text',
+      payload: d.payload,
+      payloadEncoding: d.payloadEncoding,
+      replayMode: d.replayMode,
+      issuedAt: String(nowSeconds()),
+      lifetime: String(d.lifetimeSeconds),
+    }));
+    setDraftTitle(d.title);
+    setAttack('none');
+  }, [composeDraft]);
+
+  function triggerAttack(next: AttackSimulation) {
+    setAttack(next);
+    if (next !== 'none') markChecklist('ranAttackSim');
+  }
+
+  async function handleSaveDraft() {
+    setSaveStatus(null);
+    if (!authenticated) {
+      openSignInModal();
+      return;
+    }
+    const title = draftTitle.trim() || `${form.claimTypeName} (${form.subject})`;
+    const res = await createDraft({
+      title,
+      scenarioPreset: composePreset?.presetId ?? null,
+      claimTypeName: form.claimTypeName,
+      subject: form.subject,
+      payload: form.payload,
+      payloadEncoding: form.payloadEncoding,
+      replayMode: form.replayMode,
+      contractId: form.contractId.trim(),
+      network: form.network,
+      lifetimeSeconds: Math.max(1, Number.parseInt(form.lifetime, 10) || 900),
+    });
+    if (res.ok) {
+      setSaveStatus('Saved to your Workspace! Reopen or edit it anytime from Workspace.');
+      setSaveOpen(false);
+    } else {
+      setSaveStatus(res.error ?? 'Could not save draft.');
+    }
+  }
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -538,8 +614,108 @@ export function Compose() {
         title="Compose & sign"
         lede="Edit a real-world fact below, sign it off-chain with Ed25519, and run the exact same verification order as coreflow-attest on Soroban."
       >
-        <Badge kind="local" />
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-0.5 text-xs"
+            role="group"
+            aria-label="Workbench complexity mode"
+          >
+            <button
+              type="button"
+              aria-pressed={experienceMode === 'guided'}
+              onClick={() => setExperienceMode('guided')}
+              className={`rounded-lg px-2.5 py-1 font-semibold transition cursor-pointer ${
+                experienceMode === 'guided'
+                  ? 'bg-[var(--surface)] text-[#0070F3] shadow-xs'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              Guided Mode
+            </button>
+            <button
+              type="button"
+              aria-pressed={experienceMode === 'pro'}
+              onClick={() => setExperienceMode('pro')}
+              className={`rounded-lg px-2.5 py-1 font-semibold transition cursor-pointer ${
+                experienceMode === 'pro'
+                  ? 'bg-[var(--surface)] text-[var(--text)] shadow-xs'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              Pro Mode
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSaveOpen((o) => !o)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3]/40 hover:text-[#0070F3] cursor-pointer"
+          >
+            <BookmarkPlus className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
+            Save Draft
+          </button>
+          <Badge kind="local" />
+        </div>
       </PageHeader>
+
+      {experienceMode === 'guided' ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0070F3]/25 bg-[#EFF6FF]/60 px-4 py-3 text-xs text-[var(--text)]">
+          <div className="flex items-start gap-2.5">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#0070F3]" aria-hidden="true" />
+            <p className="m-0 leading-relaxed">
+              <strong>Guided Mode:</strong> Pre-populated with a realistic Soroban attestation pattern using a local
+              ephemeral key. Edit the <strong>Subject</strong> or trigger <strong>Tamper 1 Byte</strong> below to
+              inspect verification behavior.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => openTutorial(2)}
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[#0070F3] cursor-pointer"
+          >
+            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+            Step-by-step help
+          </button>
+        </div>
+      ) : null}
+
+      {saveOpen ? (
+        <div className="wb-card flex flex-wrap items-end gap-3 border-[#0070F3]/35 bg-[#EFF6FF]/30">
+          <div className="min-w-[240px] flex-1">
+            <Field
+              label="Draft name"
+              hint={
+                authenticated
+                  ? 'Saved privately to your CoreFlow Workspace (you can edit or delete it anytime).'
+                  : 'Sign in with Google or Varial to persist drafts across sessions.'
+              }
+            >
+              {({ id }) => (
+                <input
+                  id={id}
+                  type="text"
+                  className="wb-input"
+                  value={draftTitle}
+                  onChange={(e) => setDraftTitle(e.target.value)}
+                  placeholder={`${form.claimTypeName} (${form.subject})`}
+                />
+              )}
+            </Field>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleSaveDraft()}
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 text-xs font-semibold text-white hover:bg-[#0058CC] cursor-pointer"
+          >
+            {authenticated ? 'Save to Workspace' : 'Sign in to Save'}
+          </button>
+        </div>
+      ) : null}
+
+      {saveStatus ? (
+        <Callout tone="ok" title={saveStatus}>
+          <span />
+        </Callout>
+      ) : null}
 
       {/* Visual 5-Check Verification Pipeline + "Break It on Purpose" Attack Simulator Bar */}
       <section className="wb-card grid gap-4" aria-labelledby="pipeline-heading">
@@ -577,7 +753,7 @@ export function Compose() {
 
           <button
             type="button"
-            onClick={() => setAttack('none')}
+            onClick={() => triggerAttack('none')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
               attack === 'none'
                 ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
@@ -591,7 +767,7 @@ export function Compose() {
           <button
             type="button"
             disabled={!built.claim || !built.signatureHex}
-            onClick={() => setAttack('replay')}
+            onClick={() => triggerAttack('replay')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'replay'
                 ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
@@ -605,7 +781,7 @@ export function Compose() {
           <button
             type="button"
             disabled={!built.claim || !built.signatureHex}
-            onClick={() => setAttack('tamper')}
+            onClick={() => triggerAttack('tamper')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'tamper'
                 ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
@@ -619,7 +795,7 @@ export function Compose() {
           <button
             type="button"
             disabled={!built.claim || !built.signatureHex}
-            onClick={() => setAttack('wrong-contract')}
+            onClick={() => triggerAttack('wrong-contract')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'wrong-contract'
                 ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
@@ -633,7 +809,7 @@ export function Compose() {
           <button
             type="button"
             disabled={!built.claim || !built.signatureHex}
-            onClick={() => setAttack('expired')}
+            onClick={() => triggerAttack('expired')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'expired'
                 ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
@@ -780,7 +956,7 @@ export function Compose() {
                 label="Subject"
                 hint={
                   form.subjectMode === 'text'
-                    ? 'What the claim is about (e.g. order:42 or municipality:PH-0517-naga). Hashed with SHA-256.'
+                    ? 'What the claim is about (e.g. account:tier2-deposit or transfer:tx_9042). Hashed with SHA-256.'
                     : 'Exactly 32 bytes.'
                 }
                 error={errors.subject}
@@ -834,6 +1010,10 @@ export function Compose() {
             <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0">
               <legend className="mb-1 text-sm font-bold tracking-[-0.015em] text-[var(--text)]">
                 2. Locked to one contract &amp; network
+                <HelpTip
+                  term="Contract ID (C...)"
+                  plainEnglish="Every Soroban smart contract on Stellar has a 56-character address starting with C. Baking it into the signed bytes stops someone from reusing this receipt on a different contract."
+                />
               </legend>
               <p className="-mt-2 text-xs text-[var(--text-muted)]">
                 Both digests are baked into the 256-byte preimage, so a claim signed for Contract A never verifies on
@@ -907,6 +1087,10 @@ export function Compose() {
             <fieldset className="m-0 grid min-w-0 gap-4 border-0 p-0">
               <legend className="mb-1 text-sm font-bold tracking-[-0.015em] text-[var(--text)]">
                 3. One-time use (replay-proof) &amp; real expiry
+                <HelpTip
+                  term="Replay Protection"
+                  plainEnglish="Ensures a signed receipt can only release funds or trigger an action once. Unique ID uses a random 32-byte ID; Sequence uses an incrementing counter."
+                />
               </legend>
               <Segmented
                 name="replay-mode"
@@ -1006,16 +1190,38 @@ export function Compose() {
                   error={errors.lifetime}
                 >
                   {({ id, describedBy, invalid }) => (
-                    <input
-                      id={id}
-                      type="text"
-                      inputMode="numeric"
-                      className="wb-input mono"
-                      value={form.lifetime}
-                      aria-invalid={invalid}
-                      aria-describedby={describedBy}
-                      onChange={(e) => set('lifetime', e.target.value)}
-                    />
+                    <div className="grid gap-1.5">
+                      <input
+                        id={id}
+                        type="text"
+                        inputMode="numeric"
+                        className="wb-input mono"
+                        value={form.lifetime}
+                        aria-invalid={invalid}
+                        aria-describedby={describedBy}
+                        onChange={(e) => set('lifetime', e.target.value)}
+                      />
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { label: '15 min', seconds: '900' },
+                          { label: '1 hour', seconds: '3600' },
+                          { label: '24 hours', seconds: '86400' },
+                        ].map((opt) => (
+                          <button
+                            key={opt.seconds}
+                            type="button"
+                            onClick={() => set('lifetime', opt.seconds)}
+                            className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition cursor-pointer ${
+                              form.lifetime === opt.seconds
+                                ? 'border-[#0070F3]/40 bg-[#EFF6FF] text-[#0052CC]'
+                                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   )}
                 </Field>
               </div>

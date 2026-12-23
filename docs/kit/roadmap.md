@@ -1,8 +1,8 @@
-# CoreFlow Kit v0.2.0-alpha: plan
+# CoreFlow v0.2.0-alpha: plan
 
 **Status: proposed, not started.**
 
-**Outcome:** a Stellar developer installs CoreFlow Kit from npm and crates.io,
+**Outcome:** a Stellar developer installs CoreFlow from npm and crates.io,
 generates a tested claim-gated Soroban contract with one command, and inspects
 a deployed contract's issuer registry, replay state and storage TTL from the
 terminal before paying a fee.

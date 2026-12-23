@@ -10,9 +10,9 @@
 
 ### Let your Soroban contract trust off-chain facts — without running an oracle or funding a backend wallet.
 
-Your backend signs a **256-byte** event — *"Order #42 delivered"*, *"PAGASA Signal No. 3 raised"*, or *"Milestone 2 passed"* — with Ed25519 (**0 XLM gas**). Your Soroban contract verifies issuer, contract binding, signed expiry, and replay protection in one call.
+Your backend signs a **256-byte** event — *"SEP-12 KYC approved"*, *"fiat transfer cleared"*, or *"FX quote & spend cap authorized"* — with Ed25519 (**0 XLM gas**). Your Soroban contract verifies issuer, contract binding, signed expiry, and replay protection in one call.
 
-[![Kit CI](https://github.com/r-json/CoreFlow/actions/workflows/kit.yml/badge.svg?branch=main)](https://github.com/r-json/CoreFlow/actions/workflows/kit.yml)
+[![CoreFlow CI](https://github.com/r-json/CoreFlow/actions/workflows/kit.yml/badge.svg?branch=main)](https://github.com/r-json/CoreFlow/actions/workflows/kit.yml)
 [![crates.io](https://img.shields.io/badge/crates.io-coreflow--attest%200.1.1-0070F3)](https://crates.io/crates/coreflow-attest)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0A0A0A)](LICENSE)
 [![Network: Stellar Testnet](https://img.shields.io/badge/network-Stellar%20Testnet-10B981)](examples/marketplace-hold)

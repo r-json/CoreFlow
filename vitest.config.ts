@@ -25,6 +25,7 @@ export default defineConfig({
       'packages/**',
       'examples/**',
       'apps/**',
+      'api/**',
     ],
     coverage: {
       provider: 'v8',

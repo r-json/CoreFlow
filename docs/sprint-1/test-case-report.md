@@ -1,12 +1,12 @@
-# CoreFlow Kit — Sprint 1 Test Case Report
+# CoreFlow — Sprint 1 Test Case Report
 
-> Structured strictly to PUP CCIS SE2 Module 6 Software Quality Assurance guidelines (Test Case ID, Test Scenario, Preconditions, Test Data, Execution Steps, Expected Result, Actual Result, Status, and official Pass Rate formula).
+> Structured to formal Software Quality Assurance reporting standards (Test Case ID, Test Scenario, Preconditions, Test Data, Execution Steps, Expected Result, Actual Result, Status, and Pass Rate formula).
 
 ---
 
-## 1. Test Execution Summary & Official Pass Rate Formula
+## 1. Test Execution Summary & Pass Rate Formula
 
-Per PUP SE2 Module 6, the official Test Pass Rate is calculated as:
+The Test Pass Rate is calculated as:
 
 $$\text{Pass Rate} = \frac{\text{Passed Test Cases}}{\text{Executed Test Cases}} \times 100$$
 
@@ -17,15 +17,15 @@ $$\text{Pass Rate} = \frac{\text{Passed Test Cases}}{\text{Executed Test Cases}}
 | Passed Test Cases | 15 (Release Gate: ≥95%) | **13** | 0 failures across all executed suites |
 | Failed Test Cases | 0 Critical / 0 High | **0** | 0 Critical / 0 High / 0 Medium / 0 Low open |
 | Blocked / Pending Cooldown | 0 | **2** | `TC-REL-003`, `TC-REL-005` (`[PENDING npm 72h COOLDOWN — UNLOCKS 2026-12-25 20:14 UTC]`) |
-| **Official SE2 Pass Rate (`Passed / Executed × 100`)** | **100.00%** | **100.00% (`13 / 13 × 100`)** | Exceeds ≥95% release gate |
+| **Test Pass Rate (`Passed / Executed × 100`)** | **100.00%** | **100.00% (`13 / 13 × 100`)** | Exceeds ≥95% release gate |
 | Overall Suite Coverage (`Passed / Total × 100`) | 100.00% | **86.67% (`13 / 15 × 100`)** | Reaches 100% once npm 72h cooldown ends & `51154985113` reruns |
 
 ### Verified CI Runs & Registry Evidence
 
-- **PR #17 (Merged):** https://github.com/r-json/CoreFlow/pull/17 · CoreFlow Kit CI: https://github.com/r-json/CoreFlow/actions/runs/51143527702 · CoreFlow CI Pipeline (incl. `gitleaks`): https://github.com/r-json/CoreFlow/actions/runs/51143527869
+- **PR #17 (Merged):** https://github.com/r-json/CoreFlow/pull/17 · CoreFlow CI: https://github.com/r-json/CoreFlow/actions/runs/51143527702 · CoreFlow CI Pipeline (incl. `gitleaks`): https://github.com/r-json/CoreFlow/actions/runs/51143527869
 - **`release.yml` Dry Run on `main` (PASS):** https://github.com/r-json/CoreFlow/actions/runs/51144526663
 - **Live crates.io OIDC Publish (`coreflow-attest 0.1.1` — PASS):** https://github.com/r-json/CoreFlow/actions/runs/51153361168/job/157982392975 · https://crates.io/crates/coreflow-attest/0.1.1
-- **PR #18 (`@coreflow/cli` + regressions — ALL CI GREEN):** https://github.com/r-json/CoreFlow/pull/18 · CoreFlow Kit CI: https://github.com/r-json/CoreFlow/actions/runs/51167821546
+- **PR #18 (`@coreflow/cli` + regressions — ALL CI GREEN):** https://github.com/r-json/CoreFlow/pull/18 · CoreFlow CI: https://github.com/r-json/CoreFlow/actions/runs/51167821546
 
 ---
 

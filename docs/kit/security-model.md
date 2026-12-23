@@ -2,7 +2,7 @@
 
 > **Audit status:** 0.1.0-alpha has not been audited. Use it on Testnet only. Do not use it to protect real value.
 
-This page sets out what CoreFlow Kit protects against, what it leaves to you, and how to test your integration. It assumes you have read [claim-format.md](claim-format.md), which is normative. For the key runbook see [key-rotation.md](key-rotation.md). For cases where another tool fits better, see [when-not-to-use.md](when-not-to-use.md).
+This page sets out what CoreFlow protects against, what it leaves to you, and how to test your integration. It assumes you have read [claim-format.md](claim-format.md), which is normative. For the key runbook see [key-rotation.md](key-rotation.md). For cases where another tool fits better, see [when-not-to-use.md](when-not-to-use.md).
 
 ## What the kit guarantees
 

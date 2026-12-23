@@ -1,0 +1,71 @@
+# CoreFlow — Onboarding Platform Architecture & Setup Guide
+
+> **Phase 1 Technical Blueprint** for evolving `coreflow.asia` (`apps/workbench` + Vercel Node.js Functions + Neon/Postgres Drizzle ORM) into a user-onboarding-ready Stellar platform while keeping frozen `src/`, `prisma/`, `contracts/core-flow/`, and `packages/*` 100% untouched.
+
+---
+
+## 1. Repository Isolation Map
+
+| Path | Role | Scope Rule |
+|---|---|---|
+| `api/` | Self-contained Vercel Node.js Fluid Compute Functions (`api/package.json` + 9 Web API route handlers + `api/_lib/` shared modules) | New onboarding platform backend; zero collision with frozen `src/` or `prisma/`. |
+| `api/_lib/db/` | Drizzle ORM PostgreSQL schema (`platform_*` tables incl. `platform_auth_challenges`), idempotent SQL bootstrap migration, dual Neon Serverless (`@neondatabase/serverless`) + local `pg` driver | Uses `platform_*` table prefix to isolate completely from legacy Prisma tables. |
+| `api/_lib/crypto/` | Envelope encryption (`AES-256-GCM` per-user DEK wrapped by versioned KEK), SEP-53 Ed25519 signature verifier, session token hashing, privacy-preserving signup commitment hashing | Never logs or returns plaintext secrets except on explicit confirmed user key export. |
+| `api/_lib/stellar/` | CAP-33 Sponsored Reserves account creator (Google) + Varial on-chain registration relayer (`submitWalletRegistrationTx`) + `Memo.hash` proof commitment, Horizon client, sequence-lock retry logic, Mainnet safety guards | Defaults strictly to Stellar Testnet; Mainnet requires `COREFLOW_ALLOW_MAINNET=1` + daily cap. |
+| `apps/workbench/` | Upgraded Vite + React 19 platform: dual Google + Varial (`@stellar/varial-sdk@7.0.0`) Sign-In Modal, Guided/Pro Compose UX, `#/workspace`, `#/account` (CRUD + Key Export + PQ ML-DSA-65 Lab + Account Erasure), Interactive 5-Step Walkthrough & Setup Checklist | Preserves zero-external-request Offline Mode on `/#/evidence` and all existing Vitest + Playwright gates. |
+| `src/`, `prisma/`, `contracts/core-flow/`, `packages/*`, `docs/kit/claim-format.md` | Frozen Instawards `v0.2.0-alpha` & legacy payroll reference app | **ZERO MODIFICATIONS.** |
+
+---
+
+## 2. Vercel API Route Map (9 Functions — Safely Under Vercel Hobby 12-Function Limit)
+
+| Endpoint | Methods | Purpose |
+|---|---|---|
+| `/api/health` | `GET` | Platform status, active Stellar network (`testnet`/`mainnet`), Google OAuth, Varial SEP-53 & Sponsor readiness flags, `pqReady: true`. |
+| `/api/auth/google/start` | `GET` | Starts Google OAuth 2.0 Authorization Code + PKCE flow (`state` + `code_verifier` signed in `HttpOnly` cookie). Supports non-production local demo sign-in only when `COREFLOW_DEV_AUTH_MODE=1`. |
+| `/api/auth/google/callback` | `GET` | Validates PKCE + exchanges Google code → verifies email → idempotently creates user, AES-256-GCM encrypted Stellar `G...` keypair, and submits CAP-33 sponsored account + signup commitment tx → sets `HttpOnly; Secure; SameSite=Lax` cookie → redirects to `/#/workspace?welcome=1` (new) or `/#/workspace` (returning). |
+| `/api/auth/varial` | `POST` | Self-custodial Varial Wallet (`@stellar/varial-sdk`) authentication: `{ action: "challenge", publicKey }` issues a single-use, domain-bound, 5-minute expiring SEP-53 message challenge; `{ action: "verify", challengeId, publicKey, signatureBase64 }` consumes the challenge atomically, verifies the Ed25519 SEP-53 signature, logs a Stellar registration tx (`Memo.hash`) on first signup, and sets an `HttpOnly` session cookie. |
+| `/api/auth/session` | `GET`, `POST` | `GET`: returns authenticated user profile, wallets, signup proof receipt, active sessions, and draft count. `POST`: `{ action: "logout" }` revokes current session and clears cookie. |
+| `/api/account` | `GET`, `PATCH`, `DELETE` | `GET ?export=1`: full JSON data portability export. `PATCH`: update display name, handle, bio, `experienceMode` (`guided`/`pro`), `preferredPreset`, tutorial/checklist progress, or link optional external `G...`/`C...` wallet. `DELETE`: requires `{ confirmation: "DELETE" }`, hard-deletes user/sessions/drafts/audit logs and **cryptographically shreds** encrypted wallet keys & signup salt. |
+| `/api/account/wallet` | `POST` | Authenticated wallet & security actions: `export_secret` (explicit confirmation required → returns decrypted `S...` seed for Varial/Freighter import + logs audit event), `retry_sponsor` (idempotently retries CAP-33 provisioning if pending/failed), `register_pq_preview` (persists client-generated Protocol 30 ML-DSA-65 public key hash + context + lifecycle stage without touching server custody), `revoke_other_sessions`. |
+| `/api/drafts` | `GET`, `POST`, `PATCH`, `DELETE` | Full CRUD for saved claim drafts scoped strictly to `session.userId`. |
+| `/api/admin/onboarding-proof` | `GET` | Founder/auditor proof export (`?format=json\|csv`, optional `?includeEmail=1` for private internal audit; default exports anonymized user ID, email domain, Stellar `G...` address, confirmed `signupTxHash`, ledger, network, and Stellar Expert URL). Gated by `Authorization: Bearer $ADMIN_PROOF_SECRET` or allowlisted `ADMIN_PROOF_EMAILS` session. |
+
+---
+
+## 3. Environment Variables (`.env.workbench.example`)
+
+Never commit real values. Copy `.env.workbench.example` to `.env.local` for local dev or configure in Vercel Project Settings:
+
+- `DATABASE_URL` — Neon Postgres pooled URL (via `vercel integration add neon`) or local Postgres URL (`postgresql://...`).
+- `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — Google Cloud OAuth 2.0 Web Client credentials (Authorized redirect URI: `https://coreflow.asia/api/auth/google/callback` and `http://localhost:5173/api/auth/google/callback`).
+- `APP_BASE_URL` — Public origin (`https://coreflow.asia` in production; `http://localhost:5173` locally).
+- `SESSION_SECRET` — 32+ byte hex secret for signing OAuth state cookies and session integrity.
+- `WALLET_ENCRYPTION_KEY` — 64 hex chars (32-byte AES-256-GCM KEK) for envelope-encrypting embedded Stellar seeds (`WALLET_ENCRYPTION_KEY_VERSION=v1`).
+- `STELLAR_NETWORK` — `testnet` (default) or `mainnet`.
+- `STELLAR_SPONSOR_SECRET` — Funded Stellar `S...` Sponsor Treasury key paying CAP-33 reserves & fees (on Testnet, fund free via Friendbot).
+- `COREFLOW_ALLOW_MAINNET` — Must explicitly be set to `1` alongside `STELLAR_NETWORK=mainnet` to unlock Mainnet sponsoring.
+- `MAX_DAILY_SPONSORED_SIGNUPS` — Daily sponsor budget guardrail (default `200`).
+- `ADMIN_PROOF_SECRET` & `ADMIN_PROOF_EMAILS` — Guards `GET /api/admin/onboarding-proof`.
+- `COREFLOW_DEV_AUTH_MODE` — Optional `1` for local development/E2E testing without Google Cloud credentials (strictly refused when `VERCEL_ENV === 'production'` or `NODE_ENV === 'production'`).
+
+---
+
+## 4. Database Setup & Local Development
+
+```bash
+# 1. Install dependencies
+npm --prefix packages/sdk ci && npm --prefix packages/sdk run build
+npm --prefix api ci
+npm --prefix apps/workbench ci
+
+# 2. Apply idempotent platform_* schema to Postgres (Neon or local Postgres)
+npm --prefix api run db:migrate
+
+# 3. Run local API server (port 8787) + Workbench Vite dev server (port 5173, proxies /api -> 8787)
+npm --prefix api run dev
+npm --prefix apps/workbench run dev
+
+# 4. Run live Stellar Testnet CAP-33 sponsored account proof smoke test
+npm --prefix api run test:live-sponsor
+```

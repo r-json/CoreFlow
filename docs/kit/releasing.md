@@ -1,6 +1,6 @@
-# Releasing CoreFlow Kit (OIDC Trusted Publishing Runbook)
+# Releasing CoreFlow (OIDC Trusted Publishing Runbook)
 
-> **Status:** CoreFlow Kit is unaudited and Stellar Testnet only. All regular releases publish exclusively from GitHub Actions ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)) using short-lived OIDC tokens — **zero long-lived npm or crates.io tokens stored in GitHub Secrets**.
+> **Status:** CoreFlow is unaudited and Stellar Testnet only. All regular releases publish exclusively from GitHub Actions ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)) using short-lived OIDC tokens — **zero long-lived npm or crates.io tokens stored in GitHub Secrets**.
 
 ---
 
@@ -60,7 +60,7 @@ Once Trusted Publishing is linked on both registries and temporary tokens are re
    ```
 5. Commit, merge into `main` via PR, then push the tag:
    ```bash
-   git tag -a v0.1.1 -m "CoreFlow Kit v0.1.1 (OIDC release pipeline proof)"
+   git tag -a v0.1.1 -m "CoreFlow v0.1.1 (OIDC release pipeline proof)"
    git push origin v0.1.1
    ```
 6. Verify the automated workflow run:

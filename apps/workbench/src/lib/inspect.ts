@@ -32,7 +32,12 @@ export interface Inspection {
 }
 
 /** Claim type names the Workbench can recognise from their hash. */
-export const KNOWN_CLAIM_TYPES = ['marketplace.delivery.v1'];
+export const KNOWN_CLAIM_TYPES = [
+  'compliance.kyc.v1',
+  'payments.settlement.v1',
+  'risk.policy.quote.v1',
+  'marketplace.delivery.v1',
+];
 
 export interface InspectOptions {
   now: bigint;

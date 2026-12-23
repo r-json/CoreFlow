@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a change or an addition to CoreFlow Kit.
+description: Suggest a change or an addition to CoreFlow.
 labels: [enhancement]
 body:
   - type: markdown

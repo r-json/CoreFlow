@@ -23,6 +23,8 @@
     "@coreflow/sdk": "file:../../packages/sdk",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/jetbrains-mono": "^5.3.1",
+    "@noble/post-quantum": "^0.8.1",
+    "@stellar/varial-sdk": "^7.0.0",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.95.0",
     "react": "^19.2.0",

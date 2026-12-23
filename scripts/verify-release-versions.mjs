@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Validates that a release tag (`v<semver>`) matches every publishable CoreFlow Kit
+ * Validates that a release tag (`v<semver>`) matches every publishable CoreFlow
  * package manifest and that npm/crates.io trusted-publishing invariants hold.
  *
  * Checks:

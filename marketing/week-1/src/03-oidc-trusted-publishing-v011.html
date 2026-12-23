@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1600, initial-scale=1.0" />
+<title>CoreFlow — Zero static publish tokens</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1600px;
+    height: 900px;
+    overflow: hidden;
+    background: #191918;
+    color: #F3EFE6;
+    font-family: 'HarmonyOS Sans', 'Noto Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    width: 1600px;
+    height: 900px;
+    padding: 72px 88px 66px 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #191918;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-img {
+    height: 28px;
+    width: auto;
+    display: block;
+  }
+
+  .wordmark-text {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #F3EFE6;
+  }
+
+  .top-right {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 14px;
+    color: #8E8A80;
+  }
+
+  /* Quiet Editorial Line Schematic */
+  .schematic-wrap {
+    padding: 36px 0 24px 0;
+  }
+
+  /* Editorial Hero Copy */
+  .copy-block {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 64px;
+    align-items: end;
+    padding-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Noto Serif', 'C059', Georgia, serif;
+    font-size: 74px;
+    font-weight: 400;
+    line-height: 1.07;
+    letter-spacing: -0.028em;
+    color: #F3EFE6;
+  }
+
+  .right-note {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 8px;
+  }
+
+  .lead {
+    font-size: 21px;
+    line-height: 1.52;
+    color: #B9B5AA;
+  }
+
+  .lead code {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 19px;
+    color: #F3EFE6;
+  }
+
+  .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 26px;
+    border-top: 1px solid rgba(243, 239, 230, 0.14);
+    font-size: 15px;
+    color: #8E8A80;
+  }
+
+  .bottom-right {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 14.5px;
+    color: #E8E4D9;
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <header class="top">
+      <div class="wordmark">
+        <img src="coreflow-logo.png" alt="CoreFlow" class="logo-img" />
+        <span class="wordmark-text">CoreFlow</span>
+      </div>
+      <span class="top-right">Release Engineering · PR #17</span>
+    </header>
+
+    <!-- Minimalist Architectural Line-Art Schematic -->
+    <section class="schematic-wrap">
+      <svg width="1424" height="250" viewBox="0 0 1424 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Main horizontal axis -->
+        <line x1="150" y1="110" x2="1274" y2="110" stroke="#F3EFE6" stroke-opacity="0.22" stroke-width="1.5"/>
+
+        <!-- Connecting active spans -->
+        <line x1="188" y1="110" x2="656" y2="110" stroke="#F3EFE6" stroke-opacity="0.55" stroke-width="1.5"/>
+        <line x1="768" y1="110" x2="1230" y2="110" stroke="#8BB19B" stroke-width="2"/>
+
+        <!-- Node 1: Git tag -->
+        <circle cx="150" cy="110" r="38" fill="#191918" stroke="#F3EFE6" stroke-width="1.8"/>
+        <rect x="137" y="97" width="26" height="26" fill="#F3EFE6"/>
+        <text x="150" y="42" text-anchor="middle" fill="#8E8A80" font-family="Source Code Pro, monospace" font-size="13" letter-spacing="1.4">01</text>
+        <text x="150" y="182" text-anchor="middle" fill="#F3EFE6" font-family="Source Code Pro, monospace" font-size="17">git tag v0.1.1</text>
+        <text x="150" y="208" text-anchor="middle" fill="#8E8A80" font-family="HarmonyOS Sans, Noto Sans, sans-serif" font-size="14.5">manifest parity + SHA256SUMS</text>
+
+        <!-- Midpoint label 1 -->
+        <text x="422" y="92" text-anchor="middle" fill="#8E8A80" font-family="Source Code Pro, monospace" font-size="13.5">id-token: write</text>
+
+        <!-- Node 2: GitHub OIDC -->
+        <circle cx="712" cy="110" r="54" fill="#191918" stroke="#F3EFE6" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <circle cx="712" cy="110" r="34" fill="#23416B"/>
+        <circle cx="712" cy="110" r="10" fill="#F3EFE6"/>
+        <text x="712" y="34" text-anchor="middle" fill="#8E8A80" font-family="Source Code Pro, monospace" font-size="13" letter-spacing="1.4">02</text>
+        <text x="712" y="188" text-anchor="middle" fill="#F3EFE6" font-family="Source Code Pro, monospace" font-size="17">GitHub OIDC</text>
+        <text x="712" y="214" text-anchor="middle" fill="#8E8A80" font-family="HarmonyOS Sans, Noto Sans, sans-serif" font-size="14.5">short-lived credentials · zero stored keys</text>
+
+        <!-- Midpoint label 2 -->
+        <text x="1002" y="92" text-anchor="middle" fill="#8BB19B" font-family="Source Code Pro, monospace" font-size="13.5">trusted publishing</text>
+
+        <!-- Node 3: crates.io live -->
+        <circle cx="1274" cy="110" r="44" fill="#3B6250"/>
+        <path d="M1259 110L1269 120L1290 99" stroke="#F3EFE6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="1274" y="42" text-anchor="middle" fill="#8BB19B" font-family="Source Code Pro, monospace" font-size="13" letter-spacing="1.4">03</text>
+        <text x="1274" y="182" text-anchor="middle" fill="#F3EFE6" font-family="Source Code Pro, monospace" font-size="17">crates.io</text>
+        <text x="1274" y="208" text-anchor="middle" fill="#8BB19B" font-family="HarmonyOS Sans, Noto Sans, sans-serif" font-size="14.5">coreflow-attest 0.1.1 live</text>
+      </svg>
+    </section>
+
+    <section class="copy-block">
+      <h1>Zero static<br/>publish tokens.</h1>
+      <div class="right-note">
+        <p class="lead">
+          <code>coreflow-attest 0.1.1</code> is published on crates.io via short-lived GitHub OIDC credentials, with npm provenance wired into the same release pipeline.
+        </p>
+      </div>
+    </section>
+
+    <footer class="bottom">
+      <span>Apache-2.0 · Unaudited · Stellar Testnet only · soroban-sdk =29.0.1</span>
+      <span class="bottom-right">crates.io/crates/coreflow-attest/0.1.1</span>
+    </footer>
+  </div>
+</body>
+</html>

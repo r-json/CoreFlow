@@ -1,4 +1,4 @@
-# CoreFlow Kit `v0.2.0-alpha` — Weekly Software Design Plan (Week 1 / Sprint 1)
+# CoreFlow `v0.2.0-alpha` — Weekly Software Design Plan (Week 1 / Sprint 1)
 
 > **Document ID:** `03-software-design-plan-week1`  
 > **Sprint:** Sprint 1 / Week 1 (40h: 30h Dev / 10h QA · Deliverables D1 part 1 & D2 part 1)  

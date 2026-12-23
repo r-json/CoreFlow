@@ -1,9 +1,9 @@
-# CoreFlow Kit `v0.2.0-alpha` — Weekly Software Design Plan (Week 2 / Sprint 2)
+# CoreFlow `v0.2.0-alpha` — Weekly Software Design Plan (Week 2 / Sprint 2)
 
 > **Document ID:** `03-software-design-plan-week2`  
-> **Sprint:** Sprint 2 / Week 2 (40h: 30h Dev / 10h QA · SOW Deliverable 2 Part 2 & Deliverable 3 · Milestones M1–M2)  
-> **Scope:** Semver Prerelease Range Guard (`scripts/verify-release-versions.mjs`), `coreflow doctor`, 16-Vector Workbench Golden-File Parity, `@coreflow/cli` CI Tarball Artifact, `coreflow create` Scaffold (`--replay sequence` & `--replay unique-id`), Contract Mutation Guard (6 mutants), SEP-55 Attested WASM Release Workflow, and `scaffold-e2e` Matrix CI  
-> **Frozen Dependencies:** Wire v1 claim format (`docs/kit/claim-format.md`), `coreflow-attest` (`soroban-sdk = "=29.0.1"`), `@coreflow/sdk`, `@coreflow/test-vectors`, `apps/workbench`. Zero payroll-app modifications (`src/`, `prisma/`, `contracts/core-flow/` untouched). Commit `696651c` preserved untouched as the pre-CLI `v0.1.1` OIDC release point.
+> **Sprint:** Sprint 2 / Week 2 (SOW Deliverable 2 Part 2, Deliverable 3 & Week 2 User Onboarding Expansion · Milestones M1–M2 + Platform Onboarding Readiness)  
+> **Scope:** Semver Prerelease Range Guard (`scripts/verify-release-versions.mjs`), `coreflow doctor`, 16-Vector Workbench Golden-File Parity, `@coreflow/cli` CI Tarball Artifact, `coreflow create` Scaffold (`--replay sequence` & `--replay unique-id`), Contract Mutation Guard (6 mutants), SEP-55 Attested WASM Release Workflow, `scaffold-e2e` Matrix CI, **AND** `coreflow.asia` User Onboarding Platform (`api/` + `apps/workbench`: Google OAuth PKCE, CAP-33 sponsored Stellar accounts with verifiable `Memo.hash` signup proof, full user data CRUD/export/erasure, Guided/Pro UX, 5-step interactive tutorial, and Stellar Protocol 30 / CAP-87 ML-DSA-65 readiness)  
+> **Frozen Dependencies:** Wire v1 claim format (`docs/kit/claim-format.md`), `coreflow-attest` (`soroban-sdk = "=29.0.1"`), `@coreflow/sdk`, `@coreflow/test-vectors`. Zero legacy payroll-app modifications (`src/`, `prisma/`, `contracts/core-flow/` untouched). Commit `696651c` preserved untouched as the pre-CLI `v0.1.1` OIDC release point.
 
 ---
 
@@ -145,3 +145,27 @@ Every privileged call in `contracts/<crate_name>/tests/contract.rs` uses explici
 ### 5.2 CI Pipeline Additions (`.github/workflows/kit.yml`)
 1. **`cli` job:** Runs `setup`, `typecheck`, `test` (including 16-vector Workbench golden parity), `build`, packs `@coreflow/sdk` & `@coreflow/cli` `.tgz` tarballs (no npm publish until Week 4 `v0.2.0-alpha`), smoke-installs them in a clean temp directory (`coreflow --version`, `explain 1106`, `verify`), and uploads `coreflow-cli-tarballs`.
 2. **`scaffold-e2e` matrix job (`needs: cli`, `replay: [sequence, unique-id]`):** Installs Rust `1.97.1` (`wasm32v1-none`), Stellar CLI `30.1.0`, and Node `22`; downloads the `@coreflow/cli` tarball; verifies `coreflow doctor`; runs `coreflow create` into an empty directory; enforces zero `mock_all_auths`; runs `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, `stellar contract build`, `npm install`, `npm run bindings`, `npm run typecheck`, `npm test`, and `bash scripts/mutation-check.sh` (all 6 mutants killed).
+
+---
+
+## 6. Week 2 Platform User Onboarding & Post-Quantum Readiness (`api/` & `apps/workbench`)
+
+To prepare `coreflow.asia` for real Week 2 user onboarding without touching frozen legacy `src/`, `prisma/`, `contracts/core-flow/`, or `packages/*`, Sprint 2 was expanded with an isolated full-stack onboarding layer documented in [`docs/onboarding/BENCHMARK_AND_UX_SPEC.md`](onboarding/BENCHMARK_AND_UX_SPEC.md), [`docs/onboarding/POST_QUANTUM_READINESS.md`](onboarding/POST_QUANTUM_READINESS.md), and [`docs/onboarding/ARCHITECTURE_AND_SETUP.md`](onboarding/ARCHITECTURE_AND_SETUP.md):
+
+### 6.1 Dual-Path Authentication (Google OAuth PKCE + Varial SEP-53) & On-Chain Signup Proof (`api/`)
+- **9 Self-Contained Vercel Node.js Fluid Compute Functions (`api/package.json`, Drizzle ORM + Neon/Postgres `platform_*` tables):** `/api/health`, `/api/auth/google/start`, `/api/auth/google/callback`, `/api/auth/varial`, `/api/auth/session`, `/api/account`, `/api/account/wallet`, `/api/drafts`, and `/api/admin/onboarding-proof`.
+- **Google Sign-In Path (Zero Wallet Barrier):** Signing in with Google (`Authorization Code + PKCE`) idempotently generates an Ed25519 Stellar keypair, encrypts its 32-byte seed using **AES-256-GCM envelope encryption** (per-wallet DEK wrapped by versioned KEK + AAD binding), and submits an atomic **CAP-33 Sponsored Reserves** transaction (`beginSponsoringFutureReserves` → `createAccount(0 XLM)` → `endSponsoringFutureReserves`) with `Memo.hash(SHA-256("coreflow:signup:v1:" + userId + ":" + perUserSalt))`.
+- **Varial Wallet Path (`@stellar/varial-sdk@7.0.0` SEP-53):** Experienced Stellar builders authenticate self-custodially by signing a single-use, domain-bound, 5-minute expiring **SEP-53** message challenge (`platform_auth_challenges`, consumed atomically to block replay; no balance-moving transaction prompt). First sign-in records a verifiable Stellar registration transaction (`submitWalletRegistrationTx` with `Memo.hash`) so 100% of accounts—Google and Varial—have on-chain proof.
+- **Privacy + Proof Guarantee:** Raw email PII is never written to the public Stellar ledger; every account has a verifiable on-chain transaction hash & Stellar Expert proof link exportable via `GET /api/admin/onboarding-proof?format=json|csv`, while deleting the user + salt cleanly achieves Right to Erasure.
+- **Mainnet Safety Guardrail:** Defaults strictly to Stellar Testnet; Mainnet requires both `STELLAR_NETWORK=mainnet` and `COREFLOW_ALLOW_MAINNET=1` plus a rolling 24h sponsor cap (`MAX_DAILY_SPONSORED_SIGNUPS`).
+
+### 6.2 User Data Authority, Beginner UX & Interactive Walkthrough (`apps/workbench`)
+- **Clean Landing Page Funnel:** Upgraded `LandingNavbar`, `BlueprintHero`, `SignInModal`, and `OnboardingStrip` offer restrained developer-tooling copy with **Continue with Google**, **Connect Varial Wallet**, and **Walkthrough**, showcasing three production Soroban patterns (**Compliance Gate** `compliance.kyc.v1`, **Webhook Settlement** `payments.settlement.v1`, **Signed Quote & Limit** `risk.policy.quote.v1`) while preserving zero-external-network-calls integrity on `/#/evidence`.
+- **Guided Mode vs. Pro Mode:** Newcomers default to plain-English Guided Mode with human-friendly expiry presets (`15 min`, `1 hour`, `24 hours`), contextual `?` `HelpTip` popovers, and a Save Draft flow; Soroban pros switch to Pro Mode in one click.
+- **Interactive 5-Step Tutorial & Checklist:** Skippable, keyboard-accessible `OnboardingTour` walks first-time users from their verified Stellar signup receipt → scenario choice → Guided Compose → "Break It on Purpose" (`Tamper 1 Byte` / `Replay 1106`) → Account & Post-Quantum controls, backed by a collapsible `OnboardingChecklist` on `#/workspace`.
+- **Full Data Sovereignty (`#/account`):** Edit profile/preferences, CRUD saved claim drafts, export full account data JSON, reveal/export `S...` secret key for Varial/Freighter portability, optionally link external `G...`/`C...` wallets, revoke other sessions, or hard-delete account + cryptographically shred keys with two-step `DELETE` confirmation.
+
+### 6.3 Stellar Post-Quantum Readiness (Protocol 30 / CAP-87 ML-DSA)
+- Ingested the official [`stellar/stellar-dev-skill/skills/stellar-post-quantum`](https://github.com/stellar/stellar-dev-skill/tree/main/skills/stellar-post-quantum) specification (`SKILL.md`, `contract-accounts.md`, `client-signing.md`).
+- Designed `platform_wallets` for multi-scheme keys (`ED25519`, `ML_DSA_65`, `ML_DSA_87`, `HYBRID_ED25519_ML_DSA`), 32-byte `SHA-256(pk)` `key_data` hashes, explicit FIPS 204 context strings, and safe monotonic `pq_lifecycle_state` transitions (`CLASSIC_ONLY` → `PQ_SIGNER_ADDED` → `PQ_TESTED` → `PQ_ENFORCED`).
+- Shipped an interactive in-browser **FIPS 204 ML-DSA-65 Lab** (`#/account` → Post-Quantum tab, powered by `@noble/post-quantum`) verifying `1,952`-byte public keys, `3,309`-byte signatures, single-bit tamper rejection, and context-mismatch rejection — with seeds kept strictly client-side and zero changes to frozen `packages/attest` (`soroban-sdk = "=29.0.1"`).

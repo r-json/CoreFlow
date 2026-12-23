@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1600, initial-scale=1.0" />
+<title>CoreFlow — Six ways off-chain claims break on Soroban</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1600px;
+    height: 900px;
+    overflow: hidden;
+    background: #E3E8DF;
+    color: #191918;
+    font-family: 'HarmonyOS Sans', 'Noto Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    width: 1600px;
+    height: 900px;
+    padding: 72px 88px 66px 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #E3E8DF;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-img {
+    height: 28px;
+    width: auto;
+    display: block;
+  }
+
+  .wordmark-text {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #191918;
+  }
+
+  .top-right {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 14px;
+    color: #555C52;
+  }
+
+  .spread {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 72px;
+    align-items: center;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .kicker {
+    font-size: 14.5px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #355645;
+  }
+
+  h1 {
+    font-family: 'Noto Serif', 'C059', Georgia, serif;
+    font-size: 66px;
+    font-weight: 400;
+    line-height: 1.09;
+    letter-spacing: -0.028em;
+    color: #191918;
+  }
+
+  .lead {
+    font-size: 21px;
+    line-height: 1.52;
+    color: #464C44;
+    max-width: 490px;
+  }
+
+  .lead code {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 19px;
+    color: #191918;
+  }
+
+  /* 3x2 Bauhaus Symbolic Diagram Matrix */
+  .matrix {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .glyph {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #F4F2EC;
+    border: 1px solid rgba(25, 25, 24, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tile-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 2px;
+  }
+
+  .tile-label {
+    font-size: 15.5px;
+    font-weight: 500;
+    color: #191918;
+  }
+
+  .tile-num {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 13px;
+    color: #6B7268;
+  }
+
+  .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 26px;
+    border-top: 1px solid rgba(25, 25, 24, 0.14);
+    font-size: 15px;
+    color: #555C52;
+  }
+
+  .bottom-right {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 14.5px;
+    color: #191918;
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <header class="top">
+      <div class="wordmark">
+        <img src="coreflow-logo.png" alt="CoreFlow" class="logo-img" />
+        <span class="wordmark-text">CoreFlow</span>
+      </div>
+      <span class="top-right">Engineering Note</span>
+    </header>
+
+    <main class="spread">
+      <section class="copy">
+        <div class="kicker">Soroban Security Model</div>
+        <h1>Six ways off-chain claims break on Soroban.</h1>
+        <p class="lead">
+          Calling <code>ed25519_verify</code> is the small part. Most failures live in serialization, storage, and test setup.
+        </p>
+      </section>
+
+      <section class="matrix">
+        <!-- 01: Signed-byte drift (two misaligned halves) -->
+        <div class="tile">
+          <div class="glyph">
+            <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+              <rect x="20" y="24" width="30" height="50" fill="#191918"/>
+              <rect x="60" y="36" width="30" height="50" fill="#3B6250"/>
+              <line x1="55" y1="16" x2="55" y2="94" stroke="#191918" stroke-width="1.6" stroke-dasharray="3 4"/>
+            </svg>
+          </div>
+          <div class="tile-meta">
+            <span class="tile-label">Signed-byte drift</span>
+            <span class="tile-num">01</span>
+          </div>
+        </div>
+
+        <!-- 02: Replays (overlapping duplicate circles) -->
+        <div class="tile">
+          <div class="glyph">
+            <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+              <circle cx="44" cy="55" r="26" fill="#191918"/>
+              <circle cx="68" cy="55" r="26" stroke="#191918" stroke-width="2.4" fill="none"/>
+              <circle cx="68" cy="55" r="8" fill="#C46D4E"/>
+            </svg>
+          </div>
+          <div class="tile-meta">
+            <span class="tile-label">Replays</span>
+            <span class="tile-num">02</span>
+          </div>
+        </div>
+
+        <!-- 03: TTL != expiry (extended unbounded line past clock mark) -->
+        <div class="tile">
+          <div class="glyph">
+            <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+              <circle cx="48" cy="55" r="28" stroke="#191918" stroke-width="2.4"/>
+              <line x1="48" y1="55" x2="48" y2="35" stroke="#191918" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="48" y1="55" x2="94" y2="55" stroke="#C46D4E" stroke-width="3" stroke-linecap="round"/>
+              <path d="M86 48L94 55L86 62" stroke="#C46D4E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="tile-meta">
+            <span class="tile-label">TTL ≠ expiry</span>
+            <span class="tile-num">03</span>
+          </div>
+        </div>
+
+        <!-- 04: Temp storage (evicted dotted block) -->
+        <div class="tile">
+          <div class="glyph">
+            <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+              <rect x="24" y="62" width="62" height="22" fill="#191918"/>
+              <rect x="24" y="26" width="62" height="26" stroke="#191918" stroke-width="2" stroke-dasharray="5 5"/>
+            </svg>
+          </div>
+          <div class="tile-meta">
+            <span class="tile-label">Temp storage</span>
+            <span class="tile-num">04</span>
+          </div>
+        </div>
+
+        <!-- 05: Host traps (hard diagonal abort) -->
+        <div class="tile">
+          <div class="glyph">
+            <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+              <polygon points="55,20 88,82 22,82" fill="#191918"/>
+              <line x1="55" y1="43" x2="55" y2="62" stroke="#F4F2EC" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="55" cy="71" r="2.8" fill="#D4A13E"/>
+            </svg>
+          </div>
+          <div class="tile-meta">
+            <span class="tile-label">Host traps</span>
+            <span class="tile-num">05</span>
+          </div>
+        </div>
+
+        <!-- 06: mock_all_auths (open gate) -->
+        <div class="tile">
+          <div class="glyph">
+            <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+              <rect x="24" y="24" width="16" height="62" fill="#191918"/>
+              <rect x="70" y="24" width="16" height="62" fill="#191918"/>
+              <line x1="16" y1="55" x2="94" y2="55" stroke="#23416B" stroke-width="3.2"/>
+              <circle cx="55" cy="55" r="7" fill="#23416B"/>
+            </svg>
+          </div>
+          <div class="tile-meta">
+            <span class="tile-label">Auth mocks</span>
+            <span class="tile-num">06</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom">
+      <span>36/36 mutation-tested checks across Rust crate, TypeScript SDK, and example contract</span>
+      <span class="bottom-right">r-json.github.io/CoreFlow</span>
+    </footer>
+  </div>
+</body>
+</html>

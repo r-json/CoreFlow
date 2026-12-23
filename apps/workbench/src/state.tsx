@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import type { ClaimDraftClient } from './auth';
 import type { PresetId } from './lib/presets';
 import { navigate } from './lib/router';
 
@@ -29,13 +30,20 @@ export interface ComposePresetRequest {
   nonce: number;
 }
 
+export interface ComposeDraftRequest {
+  draft: ClaimDraftClient;
+  nonce: number;
+}
+
 interface Handoff {
   verifyDraft?: VerifyDraft;
   inspectDraft?: InspectDraft;
   composePreset?: ComposePresetRequest;
+  composeDraft?: ComposeDraftRequest;
   inspectFocus: 'xray' | 'diff';
   setInspectFocus: (tab: 'xray' | 'diff') => void;
   openInCompose: (presetId?: PresetId) => void;
+  openDraftInCompose: (draft: ClaimDraftClient) => void;
   openInVerify: (draft: VerifyDraft) => void;
   openInInspect: (draft: InspectDraft) => void;
 }
@@ -50,6 +58,7 @@ export function HandoffProvider({ children }: { children: ReactNode }) {
   const [verifyDraft, setVerifyDraft] = useState<VerifyDraft>();
   const [inspectDraft, setInspectDraft] = useState<InspectDraft>();
   const [composePreset, setComposePreset] = useState<ComposePresetRequest>();
+  const [composeDraft, setComposeDraft] = useState<ComposeDraftRequest>();
   const [inspectFocus, setInspectFocus] = useState<'xray' | 'diff'>('xray');
 
   const value = useMemo<Handoff>(
@@ -57,12 +66,17 @@ export function HandoffProvider({ children }: { children: ReactNode }) {
       verifyDraft,
       inspectDraft,
       composePreset,
+      composeDraft,
       inspectFocus,
       setInspectFocus,
       openInCompose: (presetId) => {
         if (presetId) {
           setComposePreset((prev) => ({ presetId, nonce: (prev?.nonce ?? 0) + 1 }));
         }
+        navigate('compose');
+      },
+      openDraftInCompose: (draft) => {
+        setComposeDraft((prev) => ({ draft, nonce: (prev?.nonce ?? 0) + 1 }));
         navigate('compose');
       },
       openInVerify: (draft) => {
@@ -75,7 +89,7 @@ export function HandoffProvider({ children }: { children: ReactNode }) {
         navigate('inspect');
       },
     }),
-    [verifyDraft, inspectDraft, composePreset, inspectFocus],
+    [verifyDraft, inspectDraft, composePreset, composeDraft, inspectFocus],
   );
   return <HandoffContext.Provider value={value}>{children}</HandoffContext.Provider>;
 }

@@ -6,7 +6,7 @@
 |---|---|
 | 0.1.0-alpha | Supported for Testnet use. **Not audited.** Do not use it to protect real value. |
 
-The CoreFlow Kit packages (`packages/attest`, `packages/sdk`,
+The CoreFlow packages (`packages/attest`, `packages/sdk`,
 `packages/test-vectors`) and `examples/marketplace-hold` are in scope, as are
 the claim format specification and the security model in `docs/kit/`.
 

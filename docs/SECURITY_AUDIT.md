@@ -1,8 +1,8 @@
 # CoreFlow — Security Review Report
 
-> **Note:** an internal review of the CoreFlow payroll app written by its own
+> **Note:** an internal review of the legacy payroll reference app written by its own
 > developers. It is not an independent security audit, and it does not cover
-> CoreFlow Kit, which has not been audited.
+> CoreFlow (the Soroban signed-claim toolkit), which has not been audited.
 
 > **Version:** 1.0  
 > **Date:** August 2026  

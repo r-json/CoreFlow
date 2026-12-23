@@ -1,9 +1,13 @@
 import { MotionConfig } from 'framer-motion';
 import { useEffect, useState, type ReactNode } from 'react';
+import { AuthProvider } from './auth';
 import { LandingNavbar } from './components/landing/LandingNavbar';
+import { OnboardingTour } from './components/OnboardingTour';
+import { SignInModal } from './components/SignInModal';
 import { SiteFooter, type Theme } from './components/SiteFooter';
 import { WorkbenchChrome } from './components/WorkbenchChrome';
 import { useRoute, type Route } from './lib/router';
+import { Account } from './pages/Account';
 import { Compose } from './pages/Compose';
 import { Errors } from './pages/Errors';
 import { Evidence } from './pages/Evidence';
@@ -11,15 +15,18 @@ import { Inspect } from './pages/Inspect';
 import { Overview } from './pages/Overview';
 import { Vectors } from './pages/Vectors';
 import { Verify } from './pages/Verify';
+import { Workspace } from './pages/Workspace';
 
 const PAGES: Record<Route, () => ReactNode> = {
   overview: () => <Overview />,
+  workspace: () => <Workspace />,
   compose: () => <Compose />,
   verify: () => <Verify />,
   inspect: () => <Inspect />,
   vectors: () => <Vectors />,
   errors: () => <Errors />,
   evidence: () => <Evidence />,
+  account: () => <Account />,
 };
 
 function readTheme(): Theme {
@@ -57,33 +64,38 @@ export function App() {
   }, [route]);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-        <a
-          className="skip-link"
-          href="#main"
-          onClick={(e) => {
-            e.preventDefault();
-            document.getElementById('main')?.focus();
-          }}
-        >
-          Skip to content
-        </a>
+    <AuthProvider>
+      <MotionConfig reducedMotion="user">
+        <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
+          <a
+            className="skip-link"
+            href="#main"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById('main')?.focus();
+            }}
+          >
+            Skip to content
+          </a>
 
-        {isLanding ? <LandingNavbar /> : <WorkbenchChrome route={route} />}
+          {isLanding ? <LandingNavbar /> : <WorkbenchChrome route={route} />}
 
-        <main id="main" className="main-focus flex-1" tabIndex={-1}>
-          <div key={route}>{PAGES[route]()}</div>
-        </main>
+          <main id="main" className="main-focus flex-1" tabIndex={-1}>
+            <div key={route}>{PAGES[route]()}</div>
+          </main>
 
-        <SiteFooter
-          route={route}
-          theme={theme}
-          onThemeChange={setTheme}
-          showWorkbenchNav={isLanding}
-          darkSurface={isLanding}
-        />
-      </div>
-    </MotionConfig>
+          <OnboardingTour />
+          <SignInModal />
+
+          <SiteFooter
+            route={route}
+            theme={theme}
+            onThemeChange={setTheme}
+            showWorkbenchNav={isLanding}
+            darkSurface={isLanding}
+          />
+        </div>
+      </MotionConfig>
+    </AuthProvider>
   );
 }
