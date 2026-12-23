@@ -1,8 +1,10 @@
 import { PREIMAGE_LAYOUT, type PreimageFieldName } from '@coreflow/sdk';
+import { motion } from 'framer-motion';
 import { CheckCircle2, Clock, KeyRound, Lock, ShieldAlert, ShieldCheck, XCircle } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { groupHex } from '../lib/format';
 import type { FieldRow } from '../lib/inspect';
+import { DURATION, EASE, FAIL_MICRO_SHAKE, SPRING } from '../lib/motion';
 import type { VerificationStep } from '../lib/verification';
 import { Status } from './ui';
 
@@ -78,6 +80,33 @@ export function ByteMap({
   dark?: boolean;
 }) {
   const [internalField, setInternalField] = useState<PreimageFieldName | null>(null);
+  const [changedFields, setChangedFields] = useState<ReadonlySet<PreimageFieldName>>(() => new Set());
+  const prevHexRef = useRef<string | undefined>(preimageHex);
+  const pulseTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    const prev = prevHexRef.current;
+    prevHexRef.current = preimageHex;
+    if (!prev || !preimageHex || prev === preimageHex || prev.length !== preimageHex.length) {
+      return;
+    }
+    const mutated = new Set<PreimageFieldName>();
+    for (const f of PREIMAGE_LAYOUT) {
+      const start = f.offset * 2;
+      const end = (f.offset + f.size) * 2;
+      if (prev.slice(start, end) !== preimageHex.slice(start, end)) {
+        mutated.add(f.name);
+      }
+    }
+    if (mutated.size > 0) {
+      setChangedFields(mutated);
+      window.clearTimeout(pulseTimerRef.current);
+      pulseTimerRef.current = window.setTimeout(() => setChangedFields(new Set()), 480);
+    }
+  }, [preimageHex]);
+
+  useEffect(() => () => window.clearTimeout(pulseTimerRef.current), []);
+
   const hovered = activeField !== undefined ? activeField : internalField;
   const setHovered = (f: PreimageFieldName | null) => {
     setInternalField(f);
@@ -137,13 +166,14 @@ export function ByteMap({
         {FIELD_FOR_BYTE.map((name, i) => {
           const isDiff = diff?.has(name);
           const isTampered = tamperedByteOffset === i;
+          const isChanged = changedFields.has(name);
           const isHighlighted = hovered === name;
           const isDim = hovered !== null && hovered !== name && !isDiff && !isTampered;
           return (
             <span
               key={i}
               onMouseEnter={() => setHovered(name)}
-              className={`byte-cell g-${GROUP_OF[name]}${isDiff ? ' is-diff' : ''}${isTampered ? ' is-tampered' : ''}${isHighlighted ? ' is-highlighted' : ''}${isDim ? ' is-dim' : ''}`}
+              className={`byte-cell g-${GROUP_OF[name]}${isDiff ? ' is-diff' : ''}${isTampered ? ' is-tampered' : ''}${isChanged ? ' is-changed' : ''}${isHighlighted ? ' is-highlighted' : ''}${isDim ? ' is-dim' : ''}`}
               title={`byte ${i}: ${name}`}
             />
           );
@@ -359,7 +389,7 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
       aria-label="5-check verification pipeline"
       data-testid="verification-pipeline"
     >
-      {items.map((item) => {
+      {items.map((item, idx) => {
         const IconComp = PIPELINE_ICONS[item.id];
         const tone =
           item.state === 'fail'
@@ -380,11 +410,18 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
                 : 'text-[var(--text-muted)]';
 
         return (
-          <div
-            key={item.id}
+          <motion.div
+            key={`${item.id}-${item.state}-${item.code ?? ''}`}
             data-testid={`pipeline-step-${item.id}`}
             data-state={item.state}
-            className={`grid content-between gap-2 rounded-xl border p-3 transition-all duration-150 ${tone}`}
+            initial={{ opacity: 0.72, y: 2 }}
+            animate={item.state === 'fail' ? { opacity: 1, y: 0, x: FAIL_MICRO_SHAKE.x } : { opacity: 1, y: 0, x: 0 }}
+            transition={
+              item.state === 'fail'
+                ? { duration: 0.2, ease: 'easeInOut' }
+                : { duration: DURATION.fast, delay: idx * 0.035, ease: EASE.outExpo }
+            }
+            className={`grid content-between gap-2 rounded-xl border p-3 transition-colors duration-150 ${tone}`}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--text-muted)]">
@@ -392,9 +429,23 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
                 <IconComp className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
               {item.state === 'pass' ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                <motion.span
+                  initial={{ scale: 0.7, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ ...SPRING.snappy, delay: idx * 0.035 }}
+                  className="inline-flex"
+                >
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                </motion.span>
               ) : item.state === 'fail' ? (
-                <XCircle className="h-4 w-4 text-rose-600" aria-hidden="true" />
+                <motion.span
+                  initial={{ scale: 0.7, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={SPRING.snappy}
+                  className="inline-flex"
+                >
+                  <XCircle className="h-4 w-4 text-rose-600" aria-hidden="true" />
+                </motion.span>
               ) : (
                 <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
               )}
@@ -416,7 +467,7 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
                 {item.code}
               </span>
             ) : null}
-          </div>
+          </motion.div>
         );
       })}
     </div>

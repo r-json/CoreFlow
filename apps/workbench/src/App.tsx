@@ -1,11 +1,14 @@
-import { MotionConfig } from 'framer-motion';
+import { motion, MotionConfig } from 'framer-motion';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AuthProvider } from './auth';
+import { CommandPalette } from './components/CommandPalette';
 import { LandingNavbar } from './components/landing/LandingNavbar';
 import { OnboardingTour } from './components/OnboardingTour';
 import { SignInModal } from './components/SignInModal';
 import { SiteFooter, type Theme } from './components/SiteFooter';
+import { ToastProvider } from './components/Toast';
 import { WorkbenchChrome } from './components/WorkbenchChrome';
+import { PAGE_REVEAL } from './lib/motion';
 import { useRoute, type Route } from './lib/router';
 import { Account } from './pages/Account';
 import { Compose } from './pages/Compose';
@@ -66,35 +69,45 @@ export function App() {
   return (
     <AuthProvider>
       <MotionConfig reducedMotion="user">
-        <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-          <a
-            className="skip-link"
-            href="#main"
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById('main')?.focus();
-            }}
-          >
-            Skip to content
-          </a>
+        <ToastProvider>
+          <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
+            <a
+              className="skip-link"
+              href="#main"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById('main')?.focus();
+              }}
+            >
+              Skip to content
+            </a>
 
-          {isLanding ? <LandingNavbar /> : <WorkbenchChrome route={route} />}
+            {isLanding ? <LandingNavbar /> : <WorkbenchChrome route={route} />}
 
-          <main id="main" className="main-focus flex-1" tabIndex={-1}>
-            <div key={route}>{PAGES[route]()}</div>
-          </main>
+            <main id="main" className="main-focus flex-1" tabIndex={-1}>
+              <motion.div
+                key={route}
+                initial={PAGE_REVEAL.initial}
+                animate={PAGE_REVEAL.animate}
+                transition={PAGE_REVEAL.transition}
+              >
+                {PAGES[route]()}
+              </motion.div>
+            </main>
 
-          <OnboardingTour />
-          <SignInModal />
+            <OnboardingTour />
+            <SignInModal />
+            <CommandPalette theme={theme} onThemeChange={setTheme} />
 
-          <SiteFooter
-            route={route}
-            theme={theme}
-            onThemeChange={setTheme}
-            showWorkbenchNav={isLanding}
-            darkSurface={isLanding}
-          />
-        </div>
+            <SiteFooter
+              route={route}
+              theme={theme}
+              onThemeChange={setTheme}
+              showWorkbenchNav={isLanding}
+              darkSurface={isLanding}
+            />
+          </div>
+        </ToastProvider>
       </MotionConfig>
     </AuthProvider>
   );

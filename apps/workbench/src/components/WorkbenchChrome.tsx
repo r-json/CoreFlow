@@ -9,16 +9,19 @@ import {
   GitCompareArrows,
   LayoutDashboard,
   Layers,
+  Search,
   ShieldCheck,
   User,
   UserCheck,
   WifiOff,
 } from 'lucide-react';
 import { useAuth } from '../auth';
+import { SPRING } from '../lib/motion';
 import { REAL_WORLD_PRESETS, type PresetId } from '../lib/presets';
 import { hrefFor, navigate, type Route } from '../lib/router';
 import { useHandoff } from '../state';
 import { CoreFlowMark } from './BrandMark';
+import { dispatchOpenCommandPalette } from './CommandPalette';
 
 type ModeKey = 'sign-verify' | 'xray' | 'diff' | 'vectors';
 
@@ -108,6 +111,16 @@ export function WorkbenchChrome({ route }: { route: Route }) {
 
             <button
               type="button"
+              onClick={dispatchOpenCommandPalette}
+              aria-label="Open command palette"
+              className="hidden items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)] sm:inline-flex cursor-pointer"
+            >
+              <Search className="h-3 w-3" aria-hidden="true" />
+              <kbd className="font-mono text-[10.5px]">⌘K</kbd>
+            </button>
+
+            <button
+              type="button"
               onClick={() => openTutorial(0)}
               className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3]/40 hover:text-[#0070F3] cursor-pointer"
             >
@@ -169,7 +182,7 @@ export function WorkbenchChrome({ route }: { route: Route }) {
                   {isActive ? (
                     <motion.span
                       layoutId="wb-mode-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                      transition={SPRING.snappy}
                       className="absolute inset-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] shadow-xs"
                     />
                   ) : null}
@@ -187,66 +200,39 @@ export function WorkbenchChrome({ route }: { route: Route }) {
             <a href={hrefFor('overview')} aria-current={route === 'overview' ? 'page' : undefined} className="sr-only">
               Overview
             </a>
-            <a
-              href={hrefFor('workspace')}
-              aria-current={route === 'workspace' ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
-                route === 'workspace'
-                  ? 'bg-[#EFF6FF] font-semibold text-[#0070F3]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
-              }`}
-            >
-              <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
-              Workspace
-            </a>
-            <a
-              href={hrefFor('verify')}
-              aria-current={route === 'verify' ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
-                route === 'verify'
-                  ? 'bg-[#EFF6FF] font-semibold text-[#0070F3]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
-              }`}
-            >
-              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              Verify
-            </a>
-            <a
-              href={hrefFor('errors')}
-              aria-current={route === 'errors' ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
-                route === 'errors'
-                  ? 'bg-[#EFF6FF] font-semibold text-[#0070F3]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
-              }`}
-            >
-              <FileWarning className="h-3.5 w-3.5" aria-hidden="true" />
-              Error codes
-            </a>
-            <a
-              href={hrefFor('evidence')}
-              aria-current={route === 'evidence' ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
-                route === 'evidence'
-                  ? 'bg-[#EFF6FF] font-semibold text-[#0070F3]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
-              }`}
-            >
-              <BookCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Testnet evidence
-            </a>
-            <a
-              href={hrefFor('account')}
-              aria-current={route === 'account' ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium no-underline transition ${
-                route === 'account'
-                  ? 'bg-[#EFF6FF] font-semibold text-[#0070F3]'
-                  : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
-              }`}
-            >
-              <User className="h-3.5 w-3.5" aria-hidden="true" />
-              Account &amp; PQ
-            </a>
+            {(
+              [
+                { r: 'workspace', label: 'Workspace', icon: LayoutDashboard },
+                { r: 'verify', label: 'Verify', icon: Layers },
+                { r: 'errors', label: 'Error codes', icon: FileWarning },
+                { r: 'evidence', label: 'Testnet evidence', icon: BookCheck },
+                { r: 'account', label: 'Account & PQ', icon: User },
+              ] as const
+            ).map(({ r, label, icon: Icon }) => {
+              const active = route === r;
+              return (
+                <a
+                  key={r}
+                  href={hrefFor(r)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 no-underline transition-colors ${
+                    active
+                      ? 'font-semibold text-[#0070F3]'
+                      : 'font-medium text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="wb-nav-indicator"
+                      transition={SPRING.snappy}
+                      className="absolute inset-0 rounded-lg bg-[#EFF6FF] dark:bg-[#0070F3]/15"
+                    />
+                  ) : null}
+                  <Icon className="relative z-10 h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="relative z-10">{label}</span>
+                </a>
+              );
+            })}
           </div>
         </nav>
       </div>

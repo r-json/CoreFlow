@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   BadgeCheck,
@@ -19,7 +20,9 @@ import { useState } from 'react';
 import { useAuth, type ClaimDraftClient } from '../auth';
 import { HelpTip } from '../components/HelpTip';
 import { OnboardingChecklist } from '../components/OnboardingChecklist';
+import { useToast } from '../components/Toast';
 import { Callout, CopyButton, PageHeader } from '../components/ui';
+import { DURATION, EASE } from '../lib/motion';
 import { REAL_WORLD_PRESETS, type PresetId } from '../lib/presets';
 import { navigate } from '../lib/router';
 import { useHandoff } from '../state';
@@ -46,6 +49,7 @@ export function Workspace() {
     deleteDraft,
   } = useAuth();
   const { openInCompose, openDraftInCompose } = useHandoff();
+  const { toast } = useToast();
 
   const [retrying, setRetrying] = useState(false);
   const [retryMsg, setRetryMsg] = useState<string | null>(null);
@@ -57,13 +61,25 @@ export function Workspace() {
     setRetryMsg(null);
     const res = await retrySponsor();
     setRetrying(false);
-    setRetryMsg(res.ok ? 'On-chain registration updated.' : (res.error ?? 'Could not complete registration yet.'));
+    const msg = res.ok ? 'On-chain registration updated.' : (res.error ?? 'Could not complete registration yet.');
+    setRetryMsg(msg);
+    toast({
+      title: res.ok ? 'Registration confirmed' : 'Registration retry failed',
+      description: msg,
+      tone: res.ok ? 'ok' : 'bad',
+    });
   }
 
   async function handleSaveDraftTitle(draft: ClaimDraftClient) {
     if (!editTitle.trim()) return;
     await updateDraft(draft.id, { title: editTitle.trim() });
     setEditingDraftId(null);
+    toast({ title: 'Draft renamed', description: editTitle.trim() });
+  }
+
+  async function handleDeleteDraft(draft: ClaimDraftClient) {
+    await deleteDraft(draft.id);
+    toast({ title: 'Draft deleted', description: draft.title, tone: 'info' });
   }
 
   return (
@@ -135,7 +151,17 @@ export function Workspace() {
           </div>
 
           {loading ? (
-            <p className="text-xs text-[var(--text-muted)]">Loading session and Stellar account details…</p>
+            <div className="grid gap-3" aria-label="Loading Stellar account details" role="status">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3.5">
+                <div className="wb-skeleton h-3 w-44" />
+                <div className="wb-skeleton mt-2.5 h-4 w-full max-w-md" />
+              </div>
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-3.5">
+                <div className="wb-skeleton h-3 w-52" />
+                <div className="wb-skeleton mt-2.5 h-3.5 w-3/4" />
+                <div className="wb-skeleton mt-2 h-3.5 w-40" />
+              </div>
+            </div>
           ) : authenticated && primaryWallet ? (
             <div className="grid gap-3">
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3.5">
@@ -338,83 +364,90 @@ export function Workspace() {
           </div>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
-            {drafts.map((draft) => (
-              <div
-                key={draft.id}
-                className="grid gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-4"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  {editingDraftId === draft.id ? (
-                    <div className="flex flex-1 items-center gap-1.5">
-                      <input
-                        type="text"
-                        value={editTitle}
-                        onChange={(e) => setEditTitle(e.target.value)}
-                        aria-label="Draft title"
-                        className="wb-input text-xs"
-                      />
+            <AnimatePresence initial={false}>
+              {drafts.map((draft) => (
+                <motion.div
+                  key={draft.id}
+                  layout
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97, transition: { duration: DURATION.micro } }}
+                  transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
+                  className="grid gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-4"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    {editingDraftId === draft.id ? (
+                      <div className="flex flex-1 items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={editTitle}
+                          onChange={(e) => setEditTitle(e.target.value)}
+                          aria-label="Draft title"
+                          className="wb-input text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void handleSaveDraftTitle(draft)}
+                          className="rounded-lg bg-[#0070F3] px-2.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <FileText className="h-4 w-4 shrink-0 text-[#0070F3]" aria-hidden="true" />
+                        <h3 className="text-sm font-bold text-[var(--text)]">{draft.title}</h3>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => void handleSaveDraftTitle(draft)}
-                        className="rounded-lg bg-[#0070F3] px-2.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                        aria-label={`Rename ${draft.title}`}
+                        onClick={() => {
+                          setEditingDraftId(draft.id);
+                          setEditTitle(draft.title);
+                        }}
+                        className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)] cursor-pointer"
                       >
-                        Save
+                        <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${draft.title}`}
+                        onClick={() => void handleDeleteDraft(draft)}
+                        className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bad-soft)] hover:text-[var(--bad)] cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 shrink-0 text-[#0070F3]" aria-hidden="true" />
-                      <h3 className="text-sm font-bold text-[var(--text)]">{draft.title}</h3>
-                    </div>
-                  )}
-                  <div className="flex items-center gap-1">
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="rounded bg-[var(--surface)] px-2 py-0.5 border border-[var(--border)]">
+                      {draft.claimTypeName}
+                    </span>
+                    <span className="rounded bg-[var(--surface)] px-2 py-0.5 border border-[var(--border)]">
+                      {draft.subject}
+                    </span>
+                    <span className="rounded bg-[var(--surface)] px-2 py-0.5 border border-[var(--border)]">
+                      {draft.replayMode}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      Updated {new Date(draft.updatedAt).toLocaleDateString()}
+                    </span>
                     <button
                       type="button"
-                      aria-label={`Rename ${draft.title}`}
-                      onClick={() => {
-                        setEditingDraftId(draft.id);
-                        setEditTitle(draft.title);
-                      }}
-                      className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)] cursor-pointer"
+                      onClick={() => openDraftInCompose(draft)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)] border border-[var(--border-strong)] px-3 py-1 text-xs font-semibold text-[var(--text)] hover:border-[#0070F3]/40 hover:text-[#0070F3] cursor-pointer"
                     >
-                      <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Delete ${draft.title}`}
-                      onClick={() => void deleteDraft(draft.id)}
-                      className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bad-soft)] hover:text-[var(--bad)] cursor-pointer"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Open in Compose
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
                     </button>
                   </div>
-                </div>
-                <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
-                  <span className="rounded bg-[var(--surface)] px-2 py-0.5 border border-[var(--border)]">
-                    {draft.claimTypeName}
-                  </span>
-                  <span className="rounded bg-[var(--surface)] px-2 py-0.5 border border-[var(--border)]">
-                    {draft.subject}
-                  </span>
-                  <span className="rounded bg-[var(--surface)] px-2 py-0.5 border border-[var(--border)]">
-                    {draft.replayMode}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between pt-1">
-                  <span className="text-[11px] text-[var(--text-muted)]">
-                    Updated {new Date(draft.updatedAt).toLocaleDateString()}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => openDraftInCompose(draft)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)] border border-[var(--border-strong)] px-3 py-1 text-xs font-semibold text-[var(--text)] hover:border-[#0070F3]/40 hover:text-[#0070F3] cursor-pointer"
-                  >
-                    Open in Compose
-                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            ))}
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </section>

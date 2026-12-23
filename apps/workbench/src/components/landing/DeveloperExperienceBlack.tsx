@@ -10,6 +10,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import { DURATION, EASE, SPRING } from '../../lib/motion';
 import { hrefFor } from '../../lib/router';
 import { CopyButton } from '../ui';
 
@@ -170,10 +171,10 @@ export function DeveloperExperienceBlack() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={replayMode ? 'replay' : 'clean'}
-                    initial={{ opacity: 0, y: 6 }}
+                    initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
                   >
                     {activeJsonLines.map((line, i) => {
                       const isBad =
@@ -336,7 +337,7 @@ export function DeveloperExperienceBlack() {
                     {active ? (
                       <motion.span
                         layoutId="dx-code-tab"
-                        transition={{ type: 'spring', stiffness: 450, damping: 34 }}
+                        transition={SPRING.snappy}
                         className="absolute inset-0 rounded-lg border border-white/15 bg-[#161618]"
                       />
                     ) : null}
