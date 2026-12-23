@@ -1,5 +1,127 @@
 import { Asset, Horizon, Keypair, Memo, Operation, StrKey, TransactionBuilder } from '@stellar/stellar-sdk';
+import { eq } from 'drizzle-orm';
 import { assertNetworkSponsorAllowed, explorerTxUrl, type PlatformConfig } from '../config.js';
+import {
+  decryptSeedEnvelope,
+  encryptSeedEnvelope,
+  type EncryptedSeedBlob,
+} from '../crypto/envelope.js';
+import { ensurePlatformSchema } from '../db/client.js';
+import { platformSystemConfig } from '../db/schema.js';
+
+const TESTNET_SPONSOR_CONFIG_KEY = 'testnet_sponsor_v1';
+const TESTNET_SPONSOR_AAD = 'system:testnet_sponsor_v1';
+
+interface StoredSponsorRecord {
+  publicKey: string;
+  encryptedSeedBlob: EncryptedSeedBlob;
+  createdAt: string;
+}
+
+async function fundViaFriendbot(publicKey: string): Promise<void> {
+  const res = await fetch(`https://friendbot.stellar.org/?addr=${encodeURIComponent(publicKey)}`);
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    // Friendbot returns 400 "createAccountAlreadyExist" if already funded — safe to ignore
+    if (!body.includes('createAccountAlreadyExist')) {
+      throw new Error(`Stellar Testnet Friendbot funding failed (${res.status}): ${body.slice(0, 160)}`);
+    }
+  }
+}
+
+/**
+ * Resolves the Stellar Sponsor Treasury secret key safely:
+ * - Uses explicit STELLAR_SPONSOR_SECRET env var when configured.
+ * - On Stellar Mainnet, NEVER auto-provisions (fails closed).
+ * - On Stellar Testnet, lazily creates a Friendbot-funded Sponsor Treasury keypair,
+ *   encrypts its 32-byte seed with AES-256-GCM envelope encryption into `platform_system_config`,
+ *   and re-funds via Friendbot automatically if a Testnet reset clears it.
+ */
+export async function resolveEffectiveSponsorSecret(
+  config: PlatformConfig,
+  opts: { fundTestnetAccount?: (publicKey: string) => Promise<void>; checkTestnetAccountExists?: (publicKey: string) => Promise<boolean> } = {},
+): Promise<string> {
+  assertNetworkSponsorAllowed(config);
+
+  if (config.stellarSponsorSecret && StrKey.isValidEd25519SecretSeed(config.stellarSponsorSecret)) {
+    return config.stellarSponsorSecret;
+  }
+
+  if (config.stellarNetwork !== 'testnet') {
+    throw new Error('STELLAR_SPONSOR_SECRET must be configured explicitly for Stellar Mainnet.');
+  }
+  if (!config.databaseUrl || !config.walletEncryptionKey) {
+    throw new Error('DATABASE_URL and WALLET_ENCRYPTION_KEY are required for Testnet Sponsor Treasury storage.');
+  }
+
+  const db = await ensurePlatformSchema(config.databaseUrl);
+  const funder = opts.fundTestnetAccount ?? fundViaFriendbot;
+
+  const loadStored = async (): Promise<{ keypair: Keypair; publicKey: string } | null> => {
+    const [row] = await db
+      .select()
+      .from(platformSystemConfig)
+      .where(eq(platformSystemConfig.key, TESTNET_SPONSOR_CONFIG_KEY))
+      .limit(1);
+    if (!row) return null;
+    const rec = row.valueJson as unknown as StoredSponsorRecord;
+    if (!rec?.encryptedSeedBlob || !rec?.publicKey) return null;
+    const rawSeed = decryptSeedEnvelope(rec.encryptedSeedBlob, TESTNET_SPONSOR_AAD, config.walletEncryptionKey);
+    const kp = keypairFromRawSeed(rawSeed);
+    rawSeed.fill(0);
+    return { keypair: kp, publicKey: rec.publicKey };
+  };
+
+  let stored = await loadStored();
+  if (!stored) {
+    const fresh = Keypair.random();
+    await funder(fresh.publicKey());
+    const rawSeed = fresh.rawSecretKey();
+    const encryptedSeedBlob = encryptSeedEnvelope(
+      new Uint8Array(rawSeed),
+      TESTNET_SPONSOR_AAD,
+      config.walletEncryptionKey,
+      config.walletEncryptionKeyVersion,
+    );
+    rawSeed.fill(0);
+
+    const record: StoredSponsorRecord = {
+      publicKey: fresh.publicKey(),
+      encryptedSeedBlob,
+      createdAt: new Date().toISOString(),
+    };
+    await db
+      .insert(platformSystemConfig)
+      .values({
+        key: TESTNET_SPONSOR_CONFIG_KEY,
+        valueJson: record as unknown as Record<string, unknown>,
+      })
+      .onConflictDoNothing();
+
+    // Re-read the winning row in case two cold starts raced simultaneously
+    stored = (await loadStored()) ?? { keypair: fresh, publicKey: fresh.publicKey() };
+  } else {
+    // Self-heal if Stellar Testnet was periodically reset
+    const checkExists =
+      opts.checkTestnetAccountExists ??
+      (async (pub: string) => {
+        try {
+          const server = new Horizon.Server(config.stellarHorizonUrl);
+          await server.loadAccount(pub);
+          return true;
+        } catch (err) {
+          if (isNotFoundError(err)) return false;
+          return true;
+        }
+      });
+    const exists = await checkExists(stored.publicKey);
+    if (!exists) {
+      await funder(stored.publicKey);
+    }
+  }
+
+  return stored.keypair.secret();
+}
 
 export interface SponsorProvisionInput {
   userKeypair: Keypair;

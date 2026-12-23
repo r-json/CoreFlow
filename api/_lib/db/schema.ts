@@ -169,9 +169,16 @@ export const platformAuditEvents = pgTable(
   (t) => [index('platform_audit_events_user_id_idx').on(t.userId)],
 );
 
+export const platformSystemConfig = pgTable('platform_system_config', {
+  key: text('key').primaryKey(),
+  valueJson: jsonb('value_json').$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export type PlatformUser = typeof platformUsers.$inferSelect;
 export type PlatformWallet = typeof platformWallets.$inferSelect;
 export type PlatformSession = typeof platformSessions.$inferSelect;
 export type PlatformClaimDraft = typeof platformClaimDrafts.$inferSelect;
 export type PlatformAuditEvent = typeof platformAuditEvents.$inferSelect;
 export type PlatformAuthChallenge = typeof platformAuthChallenges.$inferSelect;
+export type PlatformSystemConfigRow = typeof platformSystemConfig.$inferSelect;

@@ -22,6 +22,7 @@ import { logApiError, logApiEvent } from '../http.js';
 import {
   keypairFromRawSeed,
   liveHorizonSponsorTransport,
+  resolveEffectiveSponsorSecret,
   type SponsorTransport,
 } from '../stellar/sponsor.js';
 
@@ -172,6 +173,15 @@ export async function provisionSponsoredAccountForWallet(
     .where(eq(platformWallets.id, wallet.id));
 
   try {
+    const effectiveSponsorSecret =
+      transport === liveHorizonSponsorTransport
+        ? await resolveEffectiveSponsorSecret(config)
+        : config.stellarSponsorSecret;
+    const effectiveConfig: PlatformConfig =
+      effectiveSponsorSecret !== config.stellarSponsorSecret
+        ? { ...config, stellarSponsorSecret: effectiveSponsorSecret }
+        : config;
+
     let result;
     if (wallet.custodyMode === 'EMBEDDED_ENCRYPTED') {
       if (!wallet.encryptedSeedBlob) {
@@ -192,7 +202,7 @@ export async function provisionSponsoredAccountForWallet(
             userKeypair,
             commitmentHashHex: wallet.commitmentHash!,
           },
-          config,
+          effectiveConfig,
         ),
       );
     } else if (wallet.custodyMode === 'VARIAL_SELF_CUSTODY') {
@@ -202,7 +212,7 @@ export async function provisionSponsoredAccountForWallet(
             userPublicKey: wallet.publicKey,
             commitmentHashHex: wallet.commitmentHash!,
           },
-          config,
+          effectiveConfig,
         ),
       );
     } else {

@@ -1,7 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { Keypair } from '@stellar/stellar-sdk';
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
+import { createGisNonceChallenge, parseAndVerifyGisNonce, verifyGoogleIdToken } from '../_lib/auth/google.js';
+import { getPlatformConfig } from '../_lib/config.js';
 import {
   computeSignupCommitment,
   decryptSeedEnvelope,
@@ -97,5 +100,67 @@ describe('envelope encryption & privacy commitments', () => {
     expect(verifySep53Signature(`${message}!`, sigB64, kp.publicKey())).toBe(false);
     expect(verifySep53Signature(message, sigB64, other.publicKey())).toBe(false);
     expect(verifySep53Signature(message, 'not-valid-base64', kp.publicKey())).toBe(false);
+  });
+
+  it('verifies Google Identity Services RS256 ID tokens with nonce binding and rejects mismatch/unverified', async () => {
+    const { publicKey, privateKey } = await generateKeyPair('RS256');
+    const jwk = await exportJWK(publicKey);
+    jwk.kid = 'test-google-key-1';
+    jwk.alg = 'RS256';
+    const localJwks = createLocalJWKSet({ keys: [jwk] });
+
+    const cfg = getPlatformConfig({
+      DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
+      GOOGLE_CLIENT_ID: '12345.apps.googleusercontent.com',
+      SESSION_SECRET: randomBytes(32).toString('hex'),
+    });
+    expect(cfg.googleAuthMode).toBe('gis');
+
+    const challenge = createGisNonceChallenge(cfg);
+    expect(parseAndVerifyGisNonce(challenge.signedNonceCookie, cfg)?.nonce).toBe(challenge.nonce);
+
+    const validJwt = await new SignJWT({
+      sub: 'google-sub-gis-1',
+      email: 'builder@coreflow.asia',
+      email_verified: true,
+      name: 'CoreFlow Builder',
+      nonce: challenge.nonce,
+    })
+      .setProtectedHeader({ alg: 'RS256', kid: 'test-google-key-1' })
+      .setIssuer('https://accounts.google.com')
+      .setAudience('12345.apps.googleusercontent.com')
+      .setIssuedAt()
+      .setExpirationTime('5m')
+      .sign(privateKey);
+
+    const verified = await verifyGoogleIdToken(validJwt, cfg, {
+      expectedNonce: challenge.nonce,
+      keySet: localJwks,
+    });
+    expect(verified.email).toBe('builder@coreflow.asia');
+    expect(verified.googleSub).toBe('google-sub-gis-1');
+
+    // Wrong nonce must be rejected
+    await expect(
+      verifyGoogleIdToken(validJwt, cfg, { expectedNonce: 'wrong-nonce', keySet: localJwks }),
+    ).rejects.toThrow(/nonce mismatch/i);
+
+    // Unverified email must be rejected
+    const unverifiedJwt = await new SignJWT({
+      sub: 'google-sub-gis-2',
+      email: 'unverified@example.com',
+      email_verified: false,
+      nonce: challenge.nonce,
+    })
+      .setProtectedHeader({ alg: 'RS256', kid: 'test-google-key-1' })
+      .setIssuer('https://accounts.google.com')
+      .setAudience('12345.apps.googleusercontent.com')
+      .setIssuedAt()
+      .setExpirationTime('5m')
+      .sign(privateKey);
+
+    await expect(
+      verifyGoogleIdToken(unverifiedJwt, cfg, { expectedNonce: challenge.nonce, keySet: localJwks }),
+    ).rejects.toThrow(/must be verified/i);
   });
 });

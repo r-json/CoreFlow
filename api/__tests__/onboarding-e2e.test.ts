@@ -10,7 +10,7 @@ import { getPlatformConfig } from '../_lib/config.js';
 import { sha256Hex, signSep53Message } from '../_lib/crypto/envelope.js';
 import { closeDb, ensurePlatformSchema, setTestDbOverride, type PlatformDb } from '../_lib/db/client.js';
 import * as schema from '../_lib/db/schema.js';
-import type { SponsorTransport } from '../_lib/stellar/sponsor.js';
+import { resolveEffectiveSponsorSecret, type SponsorTransport } from '../_lib/stellar/sponsor.js';
 import * as sessionRoute from '../auth/session.js';
 import * as varialRoute from '../auth/varial.js';
 import * as accountRoute from '../account/index.js';
@@ -369,5 +369,38 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const rec = proof.records.find((r) => r.stellarPublicKey === varialKp.publicKey());
     expect(rec?.authProvider).toBe('varial');
     expect(rec?.signupTxHash).toBe(first.primaryWallet.signupTxHash);
+  });
+
+  it('auto-provisions an AES-256-GCM encrypted Testnet Sponsor Treasury in Postgres and strictly refuses Mainnet', async () => {
+    setupEnv();
+    const testnetCfg = { ...getPlatformConfig(), stellarSponsorSecret: '' };
+    const fundedKeys: string[] = [];
+
+    const firstSecret = await resolveEffectiveSponsorSecret(testnetCfg, {
+      fundTestnetAccount: async (pub) => {
+        fundedKeys.push(pub);
+      },
+      checkTestnetAccountExists: async () => true,
+    });
+    expect(firstSecret.startsWith('S')).toBe(true);
+    expect(fundedKeys).toHaveLength(1);
+
+    // Subsequent call reuses the exact same encrypted sponsor from platform_system_config without re-funding
+    const secondSecret = await resolveEffectiveSponsorSecret(testnetCfg, {
+      fundTestnetAccount: async (pub) => {
+        fundedKeys.push(pub);
+      },
+      checkTestnetAccountExists: async () => true,
+    });
+    expect(secondSecret).toBe(firstSecret);
+    expect(fundedKeys).toHaveLength(1);
+
+    // Mainnet MUST refuse auto-provisioning even if COREFLOW_ALLOW_MAINNET=1
+    const mainnetCfg = {
+      ...testnetCfg,
+      stellarNetwork: 'mainnet' as const,
+      allowMainnet: true,
+    };
+    await expect(resolveEffectiveSponsorSecret(mainnetCfg)).rejects.toThrow(/STELLAR_SPONSOR_SECRET/i);
   });
 });

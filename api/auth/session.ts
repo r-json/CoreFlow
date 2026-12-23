@@ -17,9 +17,11 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const authCapabilities = {
       network: config.stellarNetwork,
-      googleAuthConfigured: Boolean(config.googleClientId && config.googleClientSecret && config.sessionSecret),
+      googleAuthConfigured: config.googleAuthMode !== 'disabled',
+      googleAuthMode: config.googleAuthMode,
+      googleClientId: config.googleClientId || null,
       devAuthMode: config.devAuthMode,
-      sponsorConfigured: Boolean(config.stellarSponsorSecret),
+      sponsorConfigured: Boolean(config.stellarSponsorSecret || config.autoTestnetSponsorEnabled),
     };
 
     const ctx = await getAuthenticatedContext(request, config);
