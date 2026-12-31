@@ -47,19 +47,6 @@ export function loadGoogleIdentityServices(): Promise<GoogleAccountsId> {
   }
 
   scriptLoadPromise = new Promise<GoogleAccountsId>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[data-coreflow-gis="1"]');
-    if (existing) {
-      existing.addEventListener('load', () => {
-        if (window.google?.accounts?.id) resolve(window.google.accounts.id);
-        else reject(new Error('Google Identity Services loaded without accounts.id API.'));
-      });
-      existing.addEventListener('error', () => {
-        scriptLoadPromise = null;
-        reject(new Error('Could not load Google Sign-In script. Check your network connection or content blocker.'));
-      });
-      return;
-    }
-
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
@@ -70,11 +57,14 @@ export function loadGoogleIdentityServices(): Promise<GoogleAccountsId> {
         resolve(window.google.accounts.id);
       } else {
         scriptLoadPromise = null;
+        script.remove();
         reject(new Error('Google Identity Services loaded without accounts.id API.'));
       }
     };
     script.onerror = () => {
       scriptLoadPromise = null;
+      // A failed script never fires another event, so the next attempt needs a new element.
+      script.remove();
       reject(new Error('Could not load Google Sign-In script. Check your network connection or content blocker.'));
     };
     document.head.appendChild(script);

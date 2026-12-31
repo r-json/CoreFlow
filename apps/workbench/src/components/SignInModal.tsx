@@ -21,6 +21,7 @@ export function SignInModal() {
   const [gisLoading, setGisLoading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [varialMissing, setVarialMissing] = useState(false);
+  const [gisAttempt, setGisAttempt] = useState(0);
   const gisContainerRef = useRef<HTMLDivElement | null>(null);
 
   const useGis = capabilities.googleAuthMode === 'gis';
@@ -76,10 +77,12 @@ export function SignInModal() {
             }
             setLocalError(null);
             setGoogleBusy(true);
-            void completeGoogleGisLogin(resp.credential, '/#/workspace?welcome=1').then((result) => {
+            void completeGoogleGisLogin(resp.credential, '/#/workspace').then((result) => {
               setGoogleBusy(false);
               if (!result.ok) {
                 setLocalError(result.error ?? 'Google Sign-In verification failed.');
+                // The server consumed this nonce, so the current button can only fail again.
+                setGisAttempt((n) => n + 1);
               }
             });
           },
@@ -106,7 +109,7 @@ export function SignInModal() {
     return () => {
       cancelled = true;
     };
-  }, [signInModalOpen, useGis, completeGoogleGisLogin]);
+  }, [signInModalOpen, useGis, completeGoogleGisLogin, gisAttempt]);
 
   async function handleVarial() {
     setLocalError(null);
@@ -192,7 +195,7 @@ export function SignInModal() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => signInWithGoogle('/#/workspace?welcome=1')}
+                  onClick={() => signInWithGoogle('/#/workspace')}
                   className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[#0070F3] hover:bg-[#EFF6FF]/40 cursor-pointer"
                 >
                   <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">

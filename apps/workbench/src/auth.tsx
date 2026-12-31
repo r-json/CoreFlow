@@ -293,45 +293,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const refreshSession = useCallback(async () => {
-    setLoading(true);
-    const res = await safeJsonFetch<{
-      ok: boolean;
-      authenticated: boolean;
-      capabilities?: AuthCapabilities;
-      user?: PlatformUserClient;
-      wallets?: PlatformWalletClient[];
-      sessions?: ActiveSessionClient[];
-    }>('/api/auth/session');
+  const loadSession = useCallback(
+    async (isNewUser: boolean) => {
+      setLoading(true);
+      const res = await safeJsonFetch<{
+        ok: boolean;
+        authenticated: boolean;
+        capabilities?: AuthCapabilities;
+        user?: PlatformUserClient;
+        wallets?: PlatformWalletClient[];
+        sessions?: ActiveSessionClient[];
+      }>('/api/auth/session');
 
-    if (res.data?.capabilities) {
-      setCapabilities(res.data.capabilities);
-      setApiAvailable(true);
-    }
-
-    if (res.ok && res.data?.authenticated && res.data.user) {
-      setAuthenticated(true);
-      setUser(res.data.user);
-      setWallets(res.data.wallets ?? []);
-      setSessions(res.data.sessions ?? []);
-      setApiAvailable(true);
-      await refreshDrafts();
-
-      // Auto-launch the interactive first-run tutorial on initial Google sign-up (?welcome=1)
-      const params = hashQueryParams();
-      if (params.get('welcome') === '1' && !res.data.user.tutorialCompletedAt) {
-        setTutorialStepState(res.data.user.tutorialStep ?? 0);
-        setTutorialOpen(true);
+      if (res.data?.capabilities) {
+        setCapabilities(res.data.capabilities);
+        setApiAvailable(true);
       }
-    } else {
-      setAuthenticated(false);
-      setUser(null);
-      setWallets([]);
-      setSessions([]);
-      setDrafts([]);
-    }
-    setLoading(false);
-  }, [refreshDrafts]);
+
+      if (res.ok && res.data?.authenticated && res.data.user) {
+        setAuthenticated(true);
+        setUser(res.data.user);
+        setWallets(res.data.wallets ?? []);
+        setSessions(res.data.sessions ?? []);
+        setApiAvailable(true);
+        await refreshDrafts();
+
+        // Auto-launch the first-run tutorial on sign-up: in-page (isNewUser) or after a redirect (?welcome=1)
+        const params = hashQueryParams();
+        if ((isNewUser || params.get('welcome') === '1') && !res.data.user.tutorialCompletedAt) {
+          setTutorialStepState(res.data.user.tutorialStep ?? 0);
+          setTutorialOpen(true);
+        }
+      } else {
+        setAuthenticated(false);
+        setUser(null);
+        setWallets([]);
+        setSessions([]);
+        setDrafts([]);
+      }
+      setLoading(false);
+    },
+    [refreshDrafts],
+  );
+  const refreshSession = useCallback(() => loadSession(false), [loadSession]);
 
   useEffect(() => {
     // Check query param for OAuth errors on landing
@@ -341,7 +345,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAuthError(
         err === 'invalid_oauth_state'
           ? 'Sign-in session expired. Please click Continue with Google again.'
-          : 'Google Sign-In could not complete. Please try again.',
+          : err === 'email_already_registered'
+            ? 'This email already belongs to another CoreFlow account. Use the Google account you signed up with.'
+            : 'Google Sign-In could not complete. Please try again.',
       );
     }
     if (params.get('signin') === 'google') {
@@ -511,11 +517,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       setSignInModalOpen(false);
-      await refreshSession();
+      await loadSession(res.data?.isNewUser === true);
       navigate('workspace', res.data?.isNewUser ? 'welcome=1' : undefined);
       return { ok: true };
     },
-    [refreshSession],
+    [loadSession],
   );
 
   const signInWithVarial = useCallback(async (): Promise<{ ok: boolean; notInstalled?: boolean; error?: string }> => {
@@ -574,10 +580,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     setSignInModalOpen(false);
-    await refreshSession();
+    await loadSession(verifyRes.data?.isNewUser === true);
     navigate('workspace', verifyRes.data?.isNewUser ? 'welcome=1' : undefined);
     return { ok: true };
-  }, [refreshSession]);
+  }, [loadSession]);
 
   const logout = useCallback(async () => {
     await safeJsonFetch('/api/auth/session', {
