@@ -175,6 +175,20 @@ export const platformSystemConfig = pgTable('platform_system_config', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/**
+ * One row per sponsored signup, kept after the account is deleted so that deleting accounts
+ * cannot reset the daily ceiling. It deliberately holds nothing that points to a person.
+ */
+export const platformSponsoredSignups = pgTable(
+  'platform_sponsored_signups',
+  {
+    id: text('id').primaryKey(),
+    network: text('network').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('platform_sponsored_signups_created_at_idx').on(t.createdAt)],
+);
+
 export type PlatformUser = typeof platformUsers.$inferSelect;
 export type PlatformWallet = typeof platformWallets.$inferSelect;
 export type PlatformSession = typeof platformSessions.$inferSelect;

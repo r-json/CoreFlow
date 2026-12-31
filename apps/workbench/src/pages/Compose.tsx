@@ -1,6 +1,6 @@
 import {
-  claimToJSON,
   claimType,
+  claimToJSON,
   contractDigest,
   encodeClaim,
   issuerFromStrkey,
@@ -410,6 +410,7 @@ export function Compose() {
         verifyContractId: built.ctx.contractId,
         verifyNow: built.baseNow,
         displayedPreimageHex: tamperedPreimage,
+        displayedJSON: claimToJSON(tamperedClaim),
         tamperedByteOffset: TAMPER_BYTE_OFFSET,
       };
     }
@@ -580,30 +581,14 @@ export function Compose() {
         verifyContractId: simulation.verifyContractId,
         now: simulation.verifyNow,
         attack,
-        tamperedByteOffset: simulation.tamperedByteOffset,
         report: activeReport,
       }),
     [activeReport, attack, built.json, built.signatureHex, form.contractId, form.network, passphrase, simulation],
   );
 
   const cliJsonOutput = useMemo(
-    () =>
-      prettyJSON(
-        buildCliJsonOutput({
-          claimJSON: built.json,
-          signatureHex: built.signatureHex,
-          preimageHex: simulation.displayedPreimageHex,
-          network: form.network,
-          passphrase,
-          contractId: form.contractId.trim(),
-          verifyContractId: simulation.verifyContractId,
-          now: simulation.verifyNow,
-          attack,
-          tamperedByteOffset: simulation.tamperedByteOffset,
-          report: activeReport,
-        }),
-      ),
-    [activeReport, attack, built.json, built.signatureHex, form.contractId, form.network, passphrase, simulation],
+    () => (activeReport ? prettyJSON(buildCliJsonOutput(activeReport)) : undefined),
+    [activeReport],
   );
 
   const tamperedDiffSet = useMemo(() => {
@@ -1528,7 +1513,7 @@ export function Compose() {
                     <CodeBlock
                       dark
                       title="Claim JSON"
-                      code={prettyJSON(built.json)}
+                      code={prettyJSON(simulation.displayedJSON ?? built.json)}
                       download="claim.json"
                       copyLabel="Copy claim JSON"
                     />
@@ -1559,6 +1544,7 @@ export function Compose() {
                       dark
                       title="@coreflow/cli · inspect"
                       code={cliData.inspectCmd}
+                      wrap
                       copyLabel="Copy inspect"
                     />
                     {cliData.explainCmd ? (
@@ -1605,7 +1591,25 @@ export function Compose() {
                 ) : null}
 
                 {inspectorTab === 'json' ? (
-                  <CodeBlock dark title="coreflow verify --json output" code={cliJsonOutput} copyLabel="Copy JSON" />
+                  <>
+                    {attack === 'replay' ? (
+                      <p className="text-xs leading-relaxed text-neutral-300">
+                        <code className="font-mono">verify</code> runs offline and cannot see that a claim was already
+                        used, so it still passes. The contract rejects the second submission with{' '}
+                        {form.replayMode === 'sequence' ? '1105 NonceMismatch' : '1106 ClaimAlreadyUsed'}.
+                      </p>
+                    ) : null}
+                    {cliJsonOutput ? (
+                      <CodeBlock
+                        dark
+                        title="coreflow verify --json output"
+                        code={cliJsonOutput}
+                        copyLabel="Copy JSON"
+                      />
+                    ) : (
+                      <p className="text-xs leading-relaxed text-neutral-300">Sign the claim to see the output.</p>
+                    )}
+                  </>
                 ) : null}
               </div>
 

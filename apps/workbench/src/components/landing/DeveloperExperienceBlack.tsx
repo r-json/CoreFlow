@@ -10,34 +10,10 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import { CLI_COMMANDS, VERIFY_ARGS, VERIFY_EXPIRED_OUTPUT, VERIFY_PASS_OUTPUT } from '../../lib/cliSamples';
 import { DURATION, EASE, SPRING } from '../../lib/motion';
 import { hrefFor } from '../../lib/router';
 import { CopyButton } from '../ui';
-
-const CLEAN_JSON_LINES = [
-  '{',
-  '  "ok": true,',
-  '  "exitCode": 0,',
-  '  "bytes": 256,',
-  '  "issuer": "registered",',
-  '  "contractBinding": "CBZZ4A...KL7H6K",',
-  '  "window": "valid (expires_at > now)",',
-  '  "replay": "unused (unique-id)",',
-  '  "signature": "Ed25519 verified"',
-  '}',
-];
-
-const REPLAY_JSON_LINES = [
-  '{',
-  '  "ok": false,',
-  '  "exitCode": 1,',
-  '  "bytes": 256,',
-  '  "code": 1106,',
-  '  "error": "ClaimAlreadyUsed",',
-  '  "storageKey": "CfaUsed (Persistent)",',
-  '  "nextStep": "Sign a fresh claim with a new claim_id."',
-  '}',
-];
 
 const RUST_SNIPPET = `use coreflow_attest::{registry, verify_claim, Claim};
 use soroban_sdk::{contract, contractimpl, BytesN, Env};
@@ -109,10 +85,10 @@ const DOES_NOT_PROVE_ITEMS = [
 ];
 
 export function DeveloperExperienceBlack() {
-  const [replayMode, setReplayMode] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [codeTab, setCodeTab] = useState<'rust' | 'ts'>('rust');
 
-  const activeJsonLines = replayMode ? REPLAY_JSON_LINES : CLEAN_JSON_LINES;
+  const outputLines = (expired ? VERIFY_EXPIRED_OUTPUT : VERIFY_PASS_OUTPUT).split('\n');
 
   return (
     <section id="dx" className="scroll-mt-20 border-t border-white/10 bg-black py-24 text-white md:py-28">
@@ -126,7 +102,8 @@ export function DeveloperExperienceBlack() {
             First-class Soroban developer experience
           </h2>
           <p className="mt-4 text-base leading-relaxed text-neutral-400">
-            Debug byte offsets, inspect live contract storage (<code className="oled-pill mx-0.5">CfaIssuer</code>
+            Debug byte offsets, see which contract storage guards each claim (
+            <code className="oled-pill mx-0.5">CfaIssuer</code>
             <code className="oled-pill mx-0.5">CfaSeq</code>
             <code className="oled-pill mx-0.5">CfaUsed</code>
             ), and prove why a claim failed—before spending a single stroop.
@@ -142,51 +119,47 @@ export function DeveloperExperienceBlack() {
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#111113] px-3 py-2">
                 <div className="flex items-center gap-2 font-mono text-xs">
                   <span
-                    className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
-                      replayMode
+                    className={`shrink-0 whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ${
+                      expired
                         ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
                         : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
                     }`}
                   >
-                    {replayMode ? 'Exit 1' : 'Exit 0'}
+                    {expired ? 'Exit 1' : 'Exit 0'}
                   </span>
-                  <span className="text-neutral-200">coreflow verify --json</span>
+                  <span className="text-neutral-200">coreflow {VERIFY_ARGS}</span>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => setReplayMode((v) => !v)}
+                  onClick={() => setExpired((v) => !v)}
                   className={`rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold transition cursor-pointer ${
-                    replayMode
+                    expired
                       ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
                       : 'border-rose-500/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25'
                   }`}
                 >
-                  {replayMode ? 'Reset Clean Pass' : 'Test Replay 1106'}
+                  {expired ? 'Back to a valid claim' : 'Try an expired claim'}
                 </button>
               </div>
 
-              {/* Animated Cascading Terminal/JSON Output with Smooth Black Fade Mask */}
-              <div className="terminal-fade-mask mt-4 min-h-[220px] rounded-xl border border-white/8 bg-[#050506] p-4 font-mono text-xs leading-relaxed">
+              {/* Animated Terminal Output */}
+              <div className="mt-4 min-h-[220px] rounded-xl border border-white/8 bg-[#050506] p-4 font-mono text-xs leading-relaxed">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={replayMode ? 'replay' : 'clean'}
+                    key={expired ? 'expired' : 'valid'}
                     initial={{ opacity: 0, y: 5 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -5 }}
                     transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
                   >
-                    {activeJsonLines.map((line, i) => {
-                      const isBad =
-                        line.includes('"ok": false') || line.includes('1106') || line.includes('ClaimAlreadyUsed');
-                      const isOk =
-                        line.includes('"ok": true') ||
-                        line.includes('Ed25519 verified') ||
-                        line.includes('"registered"');
+                    {outputLines.map((line, i) => {
+                      const isBad = /^(FAIL|Error)|\[FAIL/.test(line);
+                      const isOk = /^PASS|\[PASS/.test(line);
                       return (
                         <div
-                          key={`${replayMode}-${i}`}
-                          className={isBad ? 'text-rose-400' : isOk ? 'text-emerald-400' : 'text-neutral-300'}
+                          key={`${expired}-${i}`}
+                          className={`whitespace-pre-wrap ${isBad ? 'text-rose-400' : isOk ? 'text-emerald-400' : 'text-neutral-300'}`}
                         >
                           {line}
                         </div>
@@ -202,10 +175,8 @@ export function DeveloperExperienceBlack() {
                 <Terminal className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-white">9 Deterministic CLI Commands</h3>
-                <p className="mt-1 font-mono text-xs leading-relaxed text-neutral-400">
-                  sign, verify, inspect, diff, explain, doctor, create, state, simulate
-                </p>
+                <h3 className="text-sm font-semibold text-white">{CLI_COMMANDS.length} Deterministic CLI Commands</h3>
+                <p className="mt-1 font-mono text-xs leading-relaxed text-neutral-400">{CLI_COMMANDS.join(', ')}</p>
               </div>
             </div>
           </div>
@@ -304,8 +275,8 @@ export function DeveloperExperienceBlack() {
                 <h3 className="text-sm font-semibold text-white">Zero Hand-Built Ledger Keys</h3>
                 <p className="mt-1 text-xs leading-relaxed text-neutral-400">
                   <code className="text-neutral-200">coreflow state</code> and{' '}
-                  <code className="text-neutral-200">coreflow simulate</code> query Soroban RPC read-only on
-                  Testnet—never signing or submitting transactions.
+                  <code className="text-neutral-200">coreflow simulate</code> are planned for v0.2.0-alpha. They will
+                  query Soroban RPC read-only on Testnet—never signing or submitting transactions.
                 </p>
               </div>
             </div>

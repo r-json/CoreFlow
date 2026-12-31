@@ -41,11 +41,11 @@ Never commit real values. Copy `.env.workbench.example` to `.env.local` for loca
 - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — Google Cloud OAuth 2.0 Web Client credentials (Authorized redirect URI: `https://coreflow.asia/api/auth/google/callback` and `http://localhost:5173/api/auth/google/callback`).
 - `APP_BASE_URL` — Public origin (`https://coreflow.asia` in production; `http://localhost:5173` locally).
 - `SESSION_SECRET` — 32+ byte hex secret for signing OAuth state cookies and session integrity.
-- `WALLET_ENCRYPTION_KEY` — 64 hex chars (32-byte AES-256-GCM KEK) for envelope-encrypting embedded Stellar seeds (`WALLET_ENCRYPTION_KEY_VERSION=v1`).
+- `WALLET_ENCRYPTION_KEY` — 64 hex chars (32-byte AES-256-GCM KEK) for envelope-encrypting embedded Stellar seeds (`WALLET_ENCRYPTION_KEY_VERSION=v1`). If it is unset on Testnet, the key is derived from another server secret (`AUTH_SECRET`, `ORACLE_SECRET_KEY`, `CRON_SECRET` or `DATABASE_URL`, in that order). Setting it later is safe: older wallets are still opened with the derived key, so keep that older secret unchanged.
 - `STELLAR_NETWORK` — `testnet` (default) or `mainnet`.
 - `STELLAR_SPONSOR_SECRET` — Funded Stellar `S...` Sponsor Treasury key paying CAP-33 reserves & fees (on Testnet, fund free via Friendbot).
 - `COREFLOW_ALLOW_MAINNET` — Must explicitly be set to `1` alongside `STELLAR_NETWORK=mainnet` to unlock Mainnet sponsoring.
-- `MAX_DAILY_SPONSORED_SIGNUPS` — Daily sponsor budget guardrail (default `200`).
+- `MAX_DAILY_SPONSORED_SIGNUPS` — Daily sponsor budget guardrail (default `200`). Counted in `platform_sponsored_signups`, which keeps no user data and is not reduced by account deletion.
 - `ADMIN_PROOF_SECRET` & `ADMIN_PROOF_EMAILS` — Guards `GET /api/admin/onboarding-proof`.
 - `COREFLOW_DEV_AUTH_MODE` — Optional `1` for local development/E2E testing without Google Cloud credentials (strictly refused when `VERCEL_ENV === 'production'` or `NODE_ENV === 'production'`).
 

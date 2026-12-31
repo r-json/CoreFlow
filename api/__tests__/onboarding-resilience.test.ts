@@ -30,7 +30,8 @@ import {
 } from '../_lib/auth/onboarding.js';
 import { createUserSession } from '../_lib/auth/session.js';
 import { getPlatformConfig, type PlatformConfig } from '../_lib/config.js';
-import { sha256Hex } from '../_lib/crypto/envelope.js';
+import { encryptSeedEnvelope, sha256Hex } from '../_lib/crypto/envelope.js';
+import { openWalletSeed } from '../_lib/crypto/wallet-key.js';
 import { closeDb, ensurePlatformSchema, setTestDbOverride, type PlatformDb } from '../_lib/db/client.js';
 import * as schema from '../_lib/db/schema.js';
 import {
@@ -122,6 +123,47 @@ describe('Onboarding resilience: retries, races, partial signups and error hygie
     const second = await onboardOrLoginGoogleUser(who, config, transport);
     expect(second.primaryWallet.provisioningStatus).toBe('CONFIRMED');
     expect(second.primaryWallet.publicKey).toBe(first.primaryWallet.publicKey);
+  });
+
+  it('keeps counting sponsored signups whose accounts were deleted against the daily ceiling', async () => {
+    const { transport, calls } = transportOf(async (commitment) => confirmed(commitment));
+    await db.delete(schema.platformSponsoredSignups);
+    const capped = { ...config, maxDailySponsoredSignups: 1 };
+
+    const first = await onboardOrLoginGoogleUser(identity(), capped, transport);
+    expect(first.primaryWallet.provisioningStatus).toBe('CONFIRMED');
+    await db.delete(schema.platformUsers).where(eq(schema.platformUsers.id, first.user.id));
+
+    const second = await onboardOrLoginGoogleUser(identity(), capped, transport);
+    expect(second.primaryWallet.provisioningStatus).toBe('FAILED_RETRYABLE');
+    expect(second.primaryWallet.provisioningError).toMatch(/ceiling \(1\)/);
+    expect(calls.submitted).toBe(1);
+
+    // The record that outlives the account must not identify its owner.
+    const [row] = await db.select().from(schema.platformSponsoredSignups);
+    expect(Object.keys(row!).sort()).toEqual(['createdAt', 'id', 'network']);
+  });
+
+  it('still opens wallets created under the derived key after WALLET_ENCRYPTION_KEY is set', () => {
+    const base = { DATABASE_URL: 'postgresql://x@localhost/y', AUTH_SECRET: 'seed-material' };
+    const before = getPlatformConfig(base as unknown as NodeJS.ProcessEnv);
+    const after = getPlatformConfig({
+      ...base,
+      WALLET_ENCRYPTION_KEY: randomBytes(32).toString('hex'),
+    } as unknown as NodeJS.ProcessEnv);
+    expect(after.walletEncryptionKey).not.toBe(before.walletEncryptionKey);
+
+    const seed = randomBytes(32);
+    const blob = encryptSeedEnvelope(new Uint8Array(seed), 'usr:G', before.walletEncryptionKey);
+    expect(Buffer.from(openWalletSeed(blob, 'usr:G', after))).toEqual(seed);
+    expect(() => openWalletSeed(blob, 'other:G', after)).toThrow();
+
+    const mainnet = getPlatformConfig({
+      ...base,
+      STELLAR_NETWORK: 'mainnet',
+      WALLET_ENCRYPTION_KEY: randomBytes(32).toString('hex'),
+    } as unknown as NodeJS.ProcessEnv);
+    expect(mainnet.walletFallbackKey).toBe('');
   });
 
   it('adopts a transaction that landed although its response was lost, without submitting again', async () => {

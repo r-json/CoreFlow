@@ -1,6 +1,8 @@
 # CoreFlow v0.2.0-alpha: plan
 
-**Status: proposed, not started.**
+**Status (31 December 2026): in progress.** M2 is met. M1 still needs npm `0.1.1`
+and the clean-install jobs. M3 is Week 3 work; see the
+[Week 3 readiness review](../04-week3-readiness-review.md).
 
 **Outcome:** a Stellar developer installs CoreFlow from npm and crates.io,
 generates a tested claim-gated Soroban contract with one command, and inspects
@@ -32,8 +34,9 @@ features, stays Testnet-only, and the kit stays labelled unaudited.
 ## Design notes
 
 - **TTL.** Issuer and replay entries are persistent. Every write extends an
-  entry's TTL when fewer than a configurable threshold of ledgers remain, up to
-  the network maximum. Claim expiry always comes from the signed `expires_at`,
+  entry's TTL when fewer than a set threshold of ledgers remain. The
+  threshold (1 day) and extension (90 days) are fixed in the crate today; making
+  them configurable is an open Week 3 decision. Claim expiry always comes from the signed `expires_at`,
   never from a TTL.
 - **Archival.** An archived persistent entry is never read as absent, so
   archival affects liveness, not replay safety. Since Protocol 23, simulation

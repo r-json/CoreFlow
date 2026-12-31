@@ -34,6 +34,8 @@ export interface PlatformConfig {
   googleAuthMode: GoogleAuthMode;
   sessionSecret: string;
   walletEncryptionKey: string;
+  /** Derived Testnet key that older wallets may be encrypted under; empty when it is not needed. */
+  walletFallbackKey: string;
   walletEncryptionKeyVersion: string;
   stellarNetwork: StellarNetwork;
   allowMainnet: boolean;
@@ -94,9 +96,12 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
     env.SESSION_SECRET?.trim() ||
     (testnetFallbackSeed ? deriveTestnetHex32(testnetFallbackSeed, 'coreflow:session:v1') : '');
 
-  const walletEncryptionKey =
-    env.WALLET_ENCRYPTION_KEY?.trim() ||
-    (testnetFallbackSeed ? deriveTestnetHex32(testnetFallbackSeed, 'coreflow:wallet-kek:v1') : '');
+  const derivedWalletKey = testnetFallbackSeed
+    ? deriveTestnetHex32(testnetFallbackSeed, 'coreflow:wallet-kek:v1')
+    : '';
+  const explicitWalletKey = env.WALLET_ENCRYPTION_KEY?.trim() ?? '';
+  const walletEncryptionKey = explicitWalletKey || derivedWalletKey;
+  const walletFallbackKey = explicitWalletKey ? derivedWalletKey : '';
 
   const googleClientId = env.GOOGLE_CLIENT_ID?.trim() || DEFAULT_PUBLIC_GOOGLE_CLIENT_ID;
   const googleClientSecret = env.GOOGLE_CLIENT_SECRET?.trim() ?? '';
@@ -118,6 +123,7 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
     googleAuthMode,
     sessionSecret,
     walletEncryptionKey,
+    walletFallbackKey,
     walletEncryptionKeyVersion: env.WALLET_ENCRYPTION_KEY_VERSION?.trim() || 'v1',
     stellarNetwork,
     allowMainnet,
