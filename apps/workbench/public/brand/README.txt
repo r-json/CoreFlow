@@ -7,13 +7,9 @@ Which file to use
   app-icon-*                                            Square and full-bleed. App stores round the corners
 
 Colours
-  Azure    #006EFF to #009EFE     Upper left curve
-  Harbor   #0E4F96 to #0C6696     Lower left and upper right curves
-  Sky      #009AFF to #01C9FE     Lower right curve
-  Core     #FF007A to #7A00FE     Ring, magenta at the top left
-  Brace    #E8E8EA                Braces
-  Ink      #1D1D1F                Text
-  Action   #0071E3                Buttons on the website
+  Blue       #0A6CFF   Loops, braces, buttons on the website
+  Core pink  #FF2D87   The ring, and nothing large
+  Ink        #1D1D1F   The name and text
 
 Type
   Inter (Semibold for the name and headings, Regular for text). JetBrains Mono for code.

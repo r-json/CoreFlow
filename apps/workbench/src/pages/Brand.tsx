@@ -21,12 +21,9 @@ const VERSIONS: { file: string; name: string; use: string; dark?: boolean }[] = 
 ];
 
 const COLOURS = [
-  { name: 'Azure', from: '#006EFF', to: '#009EFE' },
-  { name: 'Harbor', from: '#0E4F96', to: '#0C6696' },
-  { name: 'Sky', from: '#009AFF', to: '#01C9FE' },
-  { name: 'Core', from: '#FF007A', to: '#7A00FE' },
-  { name: 'Brace', from: '#E8E8EA', to: '#E8E8EA' },
-  { name: 'Ink', from: '#1D1D1F', to: '#1D1D1F' },
+  { name: 'Blue', hex: '#0A6CFF', use: 'Loops, braces and buttons' },
+  { name: 'Core pink', hex: '#FF2D87', use: 'The ring, and nothing large' },
+  { name: 'Ink', hex: '#1D1D1F', use: 'The name and text' },
 ];
 
 const RULES = [
@@ -46,7 +43,7 @@ export function Brand() {
         <div>
           <h1 className="text-4xl font-bold leading-[1.06] tracking-[-0.038em] sm:text-6xl">CoreFlow brand kit</h1>
           <p className="mt-4 max-w-lg text-lg text-[var(--text-muted)]">
-            Two loops, one centre and a pair of code braces. Both halves are mirror images around the ring.
+            Two loops and a pair of code braces make one blue shape around a pink core. Both halves are mirror images.
           </p>
           <LinkButton large className="mt-7" href="./brand/coreflow-brand-kit.zip" download>
             Download all files
@@ -102,23 +99,14 @@ export function Brand() {
       </ul>
 
       <h2 className={`${H2} mt-24`}>Colours</h2>
-      <ul className="m-0 mt-8 grid list-none grid-cols-2 gap-5 p-0 sm:grid-cols-3 lg:grid-cols-6">
+      <ul className="m-0 mt-8 grid list-none gap-5 p-0 sm:grid-cols-3">
         {COLOURS.map((c) => (
           <li key={c.name}>
-            <div
-              className="h-24 rounded-2xl border border-[var(--border)]"
-              style={{ background: `linear-gradient(135deg, ${c.from}, ${c.to})` }}
-            />
-            <p className="mt-2 font-medium">{c.name}</p>
-            <p className="font-mono text-[0.8125rem] text-[var(--text-muted)]">
-              {c.from}
-              {c.to === c.from ? null : (
-                <>
-                  <br />
-                  {c.to}
-                </>
-              )}
+            <div className="h-32 rounded-2xl border border-[var(--border)]" style={{ background: c.hex }} />
+            <p className="mt-2 font-medium">
+              {c.name} <span className="font-mono text-[0.8125rem] text-[var(--text-muted)]">{c.hex}</span>
             </p>
+            <p className="text-sm text-[var(--text-muted)]">{c.use}</p>
           </li>
         ))}
       </ul>

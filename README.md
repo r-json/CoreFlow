@@ -17,7 +17,7 @@ Your backend signs a **256-byte** event — *"SEP-12 KYC approved"*, *"fiat tran
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0A0A0A)](LICENSE)
 [![Network: Stellar Testnet](https://img.shields.io/badge/network-Stellar%20Testnet-10B981)](examples/marketplace-hold)
 [![Status: 0.x Alpha · Unaudited](https://img.shields.io/badge/status-0.x%20Alpha%20%C2%B7%20Unaudited-F59E0B)](docs/kit/security-model.md#audit-status)
-[![Try it: coreflow.asia](https://img.shields.io/badge/try%20it-coreflow.asia-0071e3)](https://coreflow.asia)
+[![Try it: coreflow.asia](https://img.shields.io/badge/try%20it-coreflow.asia-0a6cff)](https://coreflow.asia)
 
 **[Try It](https://coreflow.asia)** · **[Quickstart](#quickstart)** · **[How It Works](#how-it-works-in-4-steps)** · **[Claim Format](docs/kit/claim-format.md)** · **[Security Model](#honest-security-model)** · **[Evidence](docs/kit/evidence.md)** · **[Roadmap](#roadmap)**
 
