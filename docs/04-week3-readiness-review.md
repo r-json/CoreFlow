@@ -6,7 +6,10 @@ deliverables checked against the approved statement of work (*CoreFlow Instaward
 **Result:** every open item that could be fixed in the repository is fixed in
 [PR #28](https://github.com/r-json/CoreFlow/pull/28), merged and deployed on 31 December 2026. Milestone M1 is still
 open because npm `0.1.1` is not published. That and the other items in section 2 need the project
-owner. Week 3 code has not been started, and nothing found here blocks it.
+owner. Nothing found here blocked Week 3.
+
+**Update, 1 January 2027:** the Week 3 deliverables are built. See the
+[Sprint 3 report](sprint-3/sprint-3-report.md). Section 3 below is kept as it stood before the work began.
 
 ## 1. Fixed in PR #28
 
@@ -59,7 +62,7 @@ cases, and `property-encoding` with 10,000 cases per language.
    table and our plan (`US-13`) put it in Week 4. Recommendation: build it in Week 3 with the property
    suites, so M3 can be accepted on time.
 2. **TTL threshold.** The SOW says entries are extended below a *configurable* threshold, up to the
-   network maximum. `coreflow-attest` fixes it at 1 day, extending to 90 days. Decide before the
+   network maximum. `coreflow-attest` fixed it at 1 day (30 days since 1 January 2027), extending to 90 days. Decide before the
    Week 4 release whether to add the setting or correct the wording. `state` reads the actual TTL either
    way.
 
