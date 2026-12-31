@@ -1,5 +1,5 @@
 import { ChartNoAxesColumn, CircleCheck, Code2, GraduationCap, Search, Settings, type LucideIcon } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '../auth';
 import { countOf } from '../lib/programs';
 import { hrefFor, navigate, type Route } from '../lib/router';
@@ -10,10 +10,10 @@ import { dispatchOpenCommandPalette } from './CommandPalette';
 import { Button } from './kit';
 
 const PLACES: { route: Route; label: string; icon: LucideIcon }[] = [
+  { route: 'developers', label: 'Developers', icon: Code2 },
   { route: 'programs', label: 'Programs', icon: GraduationCap },
   { route: 'confirm', label: 'Confirm', icon: CircleCheck },
   { route: 'report', label: 'Report', icon: ChartNoAxesColumn },
-  { route: 'developers', label: 'Developers', icon: Code2 },
   { route: 'account', label: 'Settings', icon: Settings },
 ];
 
@@ -129,7 +129,15 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
           <Wordmark />
         </a>
         <nav aria-label="Main" className="grid gap-0.5">
-          {PLACES.map((p) => link(p, false))}
+          {PLACES.map((p) => (
+            <Fragment key={p.route}>
+              {p.route === 'programs' ? (
+                <p className="mb-1 mt-5 px-3 text-xs text-[var(--text-muted)]">Example app</p>
+              ) : null}
+              {p.route === 'account' ? <div className="h-4" /> : null}
+              {link(p, false)}
+            </Fragment>
+          ))}
         </nav>
         <div className="mt-auto grid gap-1">
           <button

@@ -1,6 +1,6 @@
 # CoreFlow Workbench
 
-The site at [coreflow.asia](https://coreflow.asia): the home page, a practice version of payments that wait for proof, and the claim tools for developers who use [`coreflow-attest`](../../packages/attest) and `@coreflow/sdk`.
+The site at [coreflow.asia](https://coreflow.asia): the home page, an example app that pays people once a school confirms them, and the claim tools for developers who use [`coreflow-attest`](../../packages/attest) and `@coreflow/sdk`.
 
 > **Status: 0.x Alpha · Unaudited · Stellar Testnet Only.** Programs are practice only: no money moves and entries stay in the browser. The site never asks for a real secret key.
 
@@ -29,7 +29,7 @@ The static bundle in `dist/` uses relative paths and locally bundled fonts (`Int
 
 | Page                                                 | What it is for                                                                                                     |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Home (`#/`)                                          | What CoreFlow does, with a working demo and what does not work yet                                                 |
+| Home (`#/`)                                          | What the toolkit does, with an example app and what does not work yet                                              |
 | Programs (`#/programs`)                              | Paste a list of people and set money aside for them, with a return date                                            |
 | Confirm (`#/confirm`)                                | What the school, clinic or trainer sees. Each confirmation is a real claim signed and checked with `@coreflow/sdk` |
 | Report (`#/report`)                                  | Who was paid, with the proof for each payment and a CSV download                                                   |

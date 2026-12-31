@@ -96,8 +96,11 @@ export function Research() {
                 Commission on Audit reported 722 students billed more than once in one voucher program.
               </li>
               <li>
-                <strong className="font-semibold">A wallet releases the money in every contract we read.</strong> None
-                of the six projects checks a signed statement from a school or clinic inside its contracts.
+                <strong className="font-semibold">
+                  A wallet releases the money in all twelve payment projects we read.
+                </strong>
+                None checks a signed statement from a school or clinic inside its contracts. Two other projects do check
+                institutional signatures, for certificates and for identity.
               </li>
               <li>
                 <strong className="font-semibold">A signed proof can stop one kind of repeat payment.</strong> It can
@@ -124,18 +127,19 @@ export function Research() {
           <Section id="methods" title="Methods">
             <p>
               We looked for projects that hold or send money for a purpose, using GitHub search, project directories and
-              published case studies. We read the contract source of six and the public pages of nine more. The work was
-              done in the last days of December 2026 and on January 1, 2027.
+              published case studies. We read the contract source of twelve payment projects and the public pages of
+              nine more. The work was done in the last days of December 2026 and on January 1, 2027.
             </p>
             <p>
-              In the six code bases we searched every Rust file for the calls a Soroban contract uses to check a
+              In the twelve code bases we searched every Rust file for the calls a Soroban contract uses to check a
               signature itself (<code>ed25519_verify</code>, <code>secp256k1_recover</code> and{' '}
               <code>secp256r1_verify</code>), then read how each contract authorises a payment. For the Philippines we
               used news reports of audits and one published experiment.
             </p>
             <p>
               This is a convenience sample, not a survey. A GitHub search for “stellar escrow” returned 1,006
-              repositories created since March 1, 2026.
+              repositories created since March 1, 2026. A search for “stellar scholarship” returned 28, and we read six
+              of those that hold money.
             </p>
           </Section>
 
@@ -162,8 +166,8 @@ export function Research() {
           <Section id="who-releases" title="Who releases the money">
             <p>
               Each contract asks a Stellar account to authorise the payment. We found no signature-checking call in any
-              of the six. A registrar who wants to confirm enrolment would need a wallet, or would have to ask someone
-              who has one.
+              of the twelve. In InterIskolar a university can release the money itself, if it holds a registered wallet.
+              Elsewhere, a registrar would have to ask whoever holds the approving wallet.
             </p>
             <Figure caption="Table 1. Projects whose contract code we read. Each link opens the exact version.">
               <div className="wb-table-wrap" tabIndex={0} role="region" aria-label="Projects whose code we read">
@@ -196,6 +200,28 @@ export function Research() {
                 </table>
               </div>
             </Figure>
+            <p>
+              Checking a signature inside a Stellar contract is not new. In{' '}
+              <a
+                href="https://github.com/lorenzo-romano/CampusChain/blob/f139dcc/contracts/certificate/src/lib.rs"
+                target="_blank"
+                rel="noreferrer"
+                className={LINK}
+              >
+                CampusChain
+              </a>
+              , an institution can revoke a certificate with a signature from its own key. OpenZeppelin’s{' '}
+              <a
+                href="https://github.com/OpenZeppelin/stellar-contracts/tree/main/packages/tokens/src/rwa/identity_verification/claim_issuer"
+                target="_blank"
+                rel="noreferrer"
+                className={LINK}
+              >
+                claim issuer module
+              </a>{' '}
+              checks signed identity claims for regulated tokens. In that module a claim is checked again each time, and
+              is not used up. A payment needs the opposite: a claim that works once.
+            </p>
             <Figure caption="Table 2. Other projects, described from their public pages only.">
               <dl className="m-0 grid gap-x-10 gap-y-4 border-y border-[var(--border)] py-6 sm:grid-cols-2">
                 {READ_PAGES.map((p) => (

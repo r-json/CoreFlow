@@ -50,11 +50,11 @@ test('every page renders without console errors or sideways scrolling', async ({
 test('set money aside, confirm people, see them paid once and check a proof', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('./#/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Money that waits for proof.' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Let your contract trust the real world.' })).toBeVisible();
   await page.getByRole('button', { name: 'Confirm 2 and pay 300 USDC' }).click();
   await expect(page.getByText('300 USDC waiting, 300 USDC paid')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Open CoreFlow' }).click();
+  await page.getByRole('link', { name: 'Open the example app' }).click();
   await page.getByRole('button', { name: 'Try an example' }).click();
   await page.getByRole('link', { name: 'See what San Isidro College sees' }).click();
   await page.getByRole('checkbox', { name: /Aileen Cruz/ }).check();

@@ -74,6 +74,48 @@ export const READ_CODE: { name: string; repo: string; commit: string; purpose: s
     purpose: 'Payroll',
     release: 'Employer, approver and employee wallets',
   },
+  {
+    name: 'IskoChain',
+    repo: 'lncekent/iskochain',
+    commit: '7458385',
+    purpose: 'Scholarships in Quezon City',
+    release: 'The admin’s wallet, after the student submits a proof',
+  },
+  {
+    name: 'InterIskolar',
+    repo: 'goingmeri/InterIskolar-End-to-End-Digital-Disbursement-for-Government-Scholarships',
+    commit: 'c574bc8',
+    purpose: 'Government scholarships',
+    release: 'A registered university’s wallet',
+  },
+  {
+    name: 'ScholarEscrow',
+    repo: 'dev-Paradox-ai/scholar-escrow',
+    commit: '3e3ec07',
+    purpose: 'Scholarships from NGOs to Filipino students',
+    release: 'The NGO’s wallet approves each milestone',
+  },
+  {
+    name: 'ScholarPass',
+    repo: 'sam28mago/scholarpass',
+    commit: 'fe1d50c',
+    purpose: 'Scholarships from universities and NGOs',
+    release: 'The admin’s wallet verifies, then the student claims',
+  },
+  {
+    name: 'Diaspora Scholar Rail',
+    repo: 'iwanqnalangtalagabatakonagcode/diaspora-scholar-rail',
+    commit: '4271dbf',
+    purpose: 'Scholarships paid in stages',
+    release: 'The admin’s wallet',
+  },
+  {
+    name: 'DeenBridge',
+    repo: 'Deen-Bridge/dnb-contracts',
+    commit: 'b2d21ae',
+    purpose: 'Scholarships and community events',
+    release: 'The platform’s wallet',
+  },
 ];
 
 /** Projects we know only from their public pages. */

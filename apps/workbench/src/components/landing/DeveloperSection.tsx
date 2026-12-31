@@ -27,7 +27,7 @@ const Pill = ({ children }: { children: ReactNode }) => <code className="oled-pi
 
 const TRAVEL: ReactNode[] = [
   <>
-    The school’s server signs 256 bytes with <Pill>signClaim</Pill>. It pays no network fee.
+    Your server signs 256 bytes with <Pill>signClaim</Pill>. It pays no network fee.
   </>,
   <>
     Your contract calls <Pill>verify_claim</Pill>, which checks who signed, for which contract, and whether it has
@@ -44,11 +44,10 @@ export function DeveloperSection() {
     <section className="bg-black text-white">
       <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
         <h2 className="max-w-3xl text-balance text-3xl font-bold tracking-[-0.03em] sm:text-5xl sm:leading-[1.08]">
-          Built on an open-source kit you can use yourself.
+          From an empty folder to a tested contract.
         </h2>
         <p className="mt-4 max-w-2xl text-lg text-[#a6a6ad]">
-          Sign a fact on your server and check it inside a Soroban contract. One command gives you a working project
-          with tests.
+          One command writes the contract, its tests and the signing script. The kit is free and open source.
         </p>
         <button
           type="button"
@@ -76,7 +75,7 @@ export function DeveloperSection() {
         </div>
 
         <div className="mt-16 grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-16">
-          <h3 className="text-2xl font-bold tracking-[-0.025em]">How one confirmation travels</h3>
+          <h3 className="text-2xl font-bold tracking-[-0.025em]">How one signed fact travels</h3>
           <ol className="m-0 list-none p-0">
             {TRAVEL.map((t, i) => (
               <li

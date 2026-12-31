@@ -510,11 +510,6 @@
       opacity: 1;
     }
   }
-  @keyframes mark-fade {
-    0% {
-      opacity: 0;
-    }
-  }
   .mark-ring {
     transform-box: fill-box;
     transform-origin: center;
@@ -533,9 +528,6 @@
   .mark-draw .mark-brace-right {
     --from: -90px;
     animation: mark-open 640ms var(--ease-out-expo) 1000ms both;
-  }
-  .mark-draw .mark-tint {
-    animation: mark-fade 260ms ease 1420ms both;
   }
 
   /* Mark and name. The letters fold away one by one and leave the mark. */

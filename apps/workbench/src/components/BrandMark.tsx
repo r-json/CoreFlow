@@ -15,21 +15,6 @@ import {
 /** The CoreFlow mark. With `draw`, the loops trace themselves and the braces close around the ring. */
 export function CoreFlowMark({ className = 'h-6', draw = false }: { className?: string; draw?: boolean }) {
   const id = useId();
-  const loops = (tint: boolean) => (
-    <g fill="none" strokeWidth={STROKE_WIDTH} strokeLinecap="round">
-      {STROKES.map((s, i) => (
-        <path
-          key={s.id}
-          d={s.d}
-          pathLength={1}
-          clipPath={`url(#${id}${s.id.startsWith('t') ? 'upper' : 'lower'})`}
-          className="mark-loop"
-          style={{ '--i': i } as CSSProperties}
-          stroke={`url(#${id}${s.id}${tint ? 't' : ''})`}
-        />
-      ))}
-    </g>
-  );
   return (
     <svg
       viewBox={MARK_VIEWBOX}
@@ -43,12 +28,6 @@ export function CoreFlowMark({ className = 'h-6', draw = false }: { className?: 
             <stop offset="1" stopColor={s.to} />
           </linearGradient>
         ))}
-        {STROKES.map((s) => (
-          <linearGradient key={s.id} id={`${id}${s.id}t`} gradientUnits="userSpaceOnUse" {...s.line}>
-            <stop stopColor={s.tintFrom} />
-            <stop offset="1" stopColor={s.tintTo} />
-          </linearGradient>
-        ))}
         <linearGradient id={`${id}ring`} gradientUnits="userSpaceOnUse" {...RING_GRADIENT.line}>
           <stop stopColor={RING_GRADIENT.from} />
           <stop offset="1" stopColor={RING_GRADIENT.to} />
@@ -59,15 +38,21 @@ export function CoreFlowMark({ className = 'h-6', draw = false }: { className?: 
         <clipPath id={`${id}lower`}>
           <path d={LOWER_HALF} />
         </clipPath>
-        <clipPath id={`${id}braces`}>
-          <path d={LEFT_BRACE + RIGHT_BRACE} />
-        </clipPath>
       </defs>
-      {loops(false)}
       <path d={LEFT_BRACE} fill={BRACE_COLOR} className="mark-brace-left" />
       <path d={RIGHT_BRACE} fill={BRACE_COLOR} className="mark-brace-right" />
-      <g clipPath={`url(#${id}braces)`} className="mark-tint">
-        {loops(true)}
+      <g fill="none" strokeWidth={STROKE_WIDTH} strokeLinecap="round">
+        {STROKES.map((s, i) => (
+          <path
+            key={s.id}
+            d={s.d}
+            pathLength={1}
+            clipPath={`url(#${id}${s.id.startsWith('t') ? 'upper' : 'lower'})`}
+            className="mark-loop"
+            style={{ '--i': i } as CSSProperties}
+            stroke={`url(#${id}${s.id})`}
+          />
+        ))}
       </g>
       <circle
         cx={RING.cx}

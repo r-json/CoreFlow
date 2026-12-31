@@ -1,6 +1,8 @@
 // The CoreFlow mark as exact curves, fitted to the original 698 x 344 px artwork.
 // All four strokes are one curve, mirrored about the centre of the ring, and so are the
-// braces. Upper strokes stop at the centre line, so each pair joins edge to edge at its tip. `tint` colours show where a brace covers a stroke.
+// braces. Upper strokes stop at the centre line, so each pair joins edge to edge at its tip.
+// The braces end at the inner edge of the loops: drawn first, the loops cover the rest. The files in
+// public/brand hold the same picture as cut shapes that share edges and never overlap.
 
 export const MARK_VIEWBOX = '0 0 699 345';
 export const STROKE_WIDTH = 33.2;
@@ -18,8 +20,6 @@ export const STROKES = [
     d: 'M20 172.5C72.3 241.8 131.3 324.3 213.8 324.3C269 324.3 305 261.2 328.8 228.9',
     from: '#0e4f96',
     to: '#0c6696',
-    tintFrom: '#e8eef5',
-    tintTo: '#e8f1f5',
     line: { x1: 107.4, y1: 105.8, x2: 244.6, y2: 391.2 },
   },
   {
@@ -27,8 +27,6 @@ export const STROKES = [
     d: 'M679 172.5C626.7 241.8 567.7 324.3 485.2 324.3C430 324.3 394 261.2 370.2 228.9',
     from: '#009aff',
     to: '#01c9fe',
-    tintFrom: '#e7f5ff',
-    tintTo: '#e7faff',
     line: { x1: 456.8, y1: 106.3, x2: 589.2, y2: 390.7 },
   },
   {
@@ -36,8 +34,6 @@ export const STROKES = [
     d: 'M20 172.5C72.3 103.2 131.3 20.7 213.8 20.7C269 20.7 305 83.8 328.8 116.1',
     from: '#006eff',
     to: '#009efe',
-    tintFrom: '#e7f1ff',
-    tintTo: '#e7f6ff',
     line: { x1: 110.4, y1: -45.6, x2: 241.6, y2: 238.6 },
   },
   {
@@ -45,8 +41,6 @@ export const STROKES = [
     d: 'M679 172.5C626.7 103.2 567.7 20.7 485.2 20.7C430 20.7 394 83.8 370.2 116.1',
     from: '#0d4f96',
     to: '#0d6796',
-    tintFrom: '#e8eef5',
-    tintTo: '#e8f1f5',
     line: { x1: 459, y1: -45.2, x2: 587, y2: 238.2 },
   },
 ] as const;

@@ -18,13 +18,13 @@ export function SiteNav() {
   }, []);
 
   const links = [
-    { href: hrefFor('programs'), label: 'Programs', here: false },
-    { href: hrefFor('research'), label: 'Research', here: route === 'research' },
     { href: hrefFor('developers'), label: 'Developers', here: false },
+    { href: hrefFor('programs'), label: 'Example app', here: false },
+    { href: hrefFor('research'), label: 'Research', here: route === 'research' },
   ];
   return (
     <>
-      <p className="bg-black px-4 py-2 text-center text-sm text-white">Practice mode. No real money moves.</p>
+      <p className="bg-black px-4 py-2 text-center text-sm text-white">For Stellar’s test network. Not audited yet.</p>
       <header className="pointer-events-none sticky top-0 z-40 px-3 pt-3">
         <div className="pointer-events-auto mx-auto flex h-14 w-full max-w-3xl items-center gap-5 rounded-full border border-[var(--border)] bg-[var(--bg)]/80 pl-5 pr-2 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.18)] backdrop-blur-xl">
           <a href={hrefFor('overview')} className="inline-flex min-h-10 items-center text-[var(--text)] no-underline">
@@ -48,7 +48,7 @@ export function SiteNav() {
                 Sign in
               </Button>
             )}
-            <LinkButton href={hrefFor('programs')}>Open CoreFlow</LinkButton>
+            <LinkButton href={hrefFor('developers')}>Start building</LinkButton>
           </div>
         </div>
       </header>

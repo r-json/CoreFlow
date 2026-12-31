@@ -21,7 +21,7 @@ async function openAt(route: string) {
 /** Wait until the page whose title is `title` is shown. */
 const page = (title: string | RegExp) => screen.findByRole('heading', { level: 1, name: title });
 
-const LANDING_TITLE = 'Money that waits for proof.';
+const LANDING_TITLE = 'Let your contract trust the real world.';
 
 describe('navigation', () => {
   it('marks the current place, and keeps Developers marked inside its tools', async () => {
@@ -49,6 +49,16 @@ describe('navigation', () => {
 });
 
 describe('Home page', () => {
+  it('presents the developer toolkit first, and the payout app as an example of it', async () => {
+    await openAt('#/');
+    await page(LANDING_TITLE);
+    expect(screen.getByText(/open-source toolkit for Stellar developers/)).toBeInTheDocument();
+    for (const a of screen.getAllByRole('link', { name: 'Start building' }))
+      expect(a).toHaveAttribute('href', '#/developers');
+    expect(screen.getByRole('heading', { name: /One example/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See when not to use CoreFlow' })).toBeInTheDocument();
+  });
+
   it('pays the people a visitor confirms, once, and says no real money moves', async () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);

@@ -186,7 +186,7 @@ npx @coreflow/cli doctor --json
   </a>
 </p>
 
-- **Programs, Confirm and Report** show what the kit is for: hold scholarships, medical aid or stipends until the school, clinic or trainer confirms, then pay each person once. This is practice mode. No money moves, but every confirmation is a real signed claim, checked by `@coreflow/sdk`.
+- **Programs, Confirm and Report** are an example app built on the kit: hold scholarships, medical aid or stipends until the school, clinic or trainer confirms, then pay each person once. This is practice mode. No money moves, but every confirmation is a real signed claim, checked by `@coreflow/sdk`.
 - **Developers** holds the claim tools. **Compose** builds, signs and tries to break a claim. **Verify** shows which check fails and why. **Inspect** reads or compares the 256 signed bytes. The rest are error codes (`1101–1109`), the 16 shared test vectors and recorded Testnet runs.
 
 Run locally with Node.js 20+:
