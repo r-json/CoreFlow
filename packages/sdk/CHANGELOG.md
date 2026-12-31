@@ -4,6 +4,14 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package follows
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `@coreflow/sdk/rpc`: read-only Testnet inspection with `readIssuerStatus`, `readNextNonce`, `isClaimUsed` and `simulateAct`, the ledger-key helpers behind them, and `RpcError`. Mainnet is refused.
+- 10,000-claim property tests with `fast-check`, byte equality with `coreflow-attest` on a shared corpus, and `npm run fault`, which proves that the suite catches seeded encoder bugs.
+- The mutation check covers the Mainnet refusals, the archived state and `restorePreamble` (13 checks).
+
 ## [0.1.1] - 2026-12-23
 
 ### Added

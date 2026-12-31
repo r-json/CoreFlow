@@ -5,6 +5,17 @@ based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the
 project follows [Semantic Versioning](https://semver.org/) (the 0.x series may
 change the API between minor versions).
 
+## [Unreleased]
+
+### Fixed
+- A new issuer, nonce or used-claim entry is now extended to 90 days when it is first written. Before, the crate only
+  extended entries with less than 1 day of rent left. Testnet starts new entries with 7 days, so the first write was never
+  extended and the entry was archived after a week. Archived entries keep their value, so no claim could be replayed.
+
+### Added
+- 10,000-claim property tests with `proptest`, byte equality with `@coreflow/sdk` on a shared corpus, pinned storage keys,
+  and `scripts/encoder-fault-check.sh`, which proves that the suite catches seeded encoder bugs.
+
 ## [0.1.1] - 2026-12-23
 
 ### Changed

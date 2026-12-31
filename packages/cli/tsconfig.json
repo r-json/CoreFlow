@@ -14,7 +14,8 @@
     "resolveJsonModule": true,
     "types": ["node"],
     "paths": {
-      "@coreflow/sdk": ["../sdk/dist/index.d.ts"]
+      "@coreflow/sdk": ["../sdk/dist/index.d.ts"],
+      "@coreflow/sdk/rpc": ["../sdk/dist/rpc.d.ts"]
     }
   },
   "include": ["src", "test"]

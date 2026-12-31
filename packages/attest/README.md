@@ -209,8 +209,10 @@ the signature off-chain first with `@coreflow/sdk`.
 ## Storage and rent
 
 Registry and replay entries are written to **persistent** storage with their
-rent extended to about 90 days on every write. Entries whose rent lapses are
-archived, not deleted, and must be restored before use, so replay state cannot
+rent extended to 90 days when fewer than 30 days remain, which includes the
+first write. (Where a network starts entries with more than 30 days, they keep
+that.) Entries whose rent lapses are archived, not deleted: they keep their
+value and are restored when a transaction uses them, so replay state cannot
 silently reset. The registry entry is only extended when it is written: a host
 that expects long gaps between registry changes should extend the TTL of its
 issuer entries itself.

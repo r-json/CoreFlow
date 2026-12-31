@@ -338,10 +338,10 @@ CoreFlow is built by [Arjay Rosel](https://github.com/r-json), a computer scienc
   - `@coreflow/sdk` (encode, sign, pre-verify, inspect, diff, error mapping)
   - `@coreflow/cli` (`sign`, `verify`, `inspect`, `diff`, `explain`, `doctor`, `create` scaffold with exact-auth tests, mutation suite, and SEP-55 workflow)
   - Browser Workbench (`coreflow.asia`) with 5-check pipeline, Break It on Purpose simulator, and 256-byte X-Ray
+  - `@coreflow/sdk/rpc`, `coreflow state` and `coreflow simulate`: read a Testnet contract's issuers, nonces, used claims and storage rent, and dry-run a claim
+  - Property tests with 10,000 generated claims per language on every CI run (`proptest` and `fast-check`), byte-equal on a shared corpus
   - Testnet onboarding with Google and Varial sign-in, sponsored accounts, and a guided workspace
 - **In Progress (`v0.2.0-alpha` — see [roadmap](docs/kit/roadmap.md)):**
-  - `@coreflow/sdk/rpc` + `coreflow state` and `coreflow simulate` read-only Testnet RPC inspection (`CfaIssuer`, `CfaSeq`, `CfaUsed`, TTLs)
-  - Cross-language property-based encoding suites (`proptest` / `fast-check`, 10,000+ generated claims per run; not built yet)
   - Full 4-package `v0.2.0-alpha` trusted publishing release (`coreflow-attest`, `@coreflow/sdk`, `@coreflow/test-vectors`, `@coreflow/cli`) with SEP-55 Testnet deployment evidence
 - **Later (Post-`0.2`):**
   - Threshold claims (`k`-of-`n` issuers), XDR payload helpers, registry timelock & marker pruning, and an external security audit prior to any `1.0` / Mainnet guidance

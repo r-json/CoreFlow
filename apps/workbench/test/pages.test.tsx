@@ -124,7 +124,7 @@ describe('Developers', () => {
   it('shows real commands and says the CLI is not on npm yet', async () => {
     const user = await openAt('#/developers');
     await page('Developers');
-    expect(screen.getByText(/The CLI has 7 commands/)).toBeInTheDocument();
+    expect(screen.getByText(/The CLI has 9 commands/)).toBeInTheDocument();
     expect(screen.getByText('npx @coreflow/cli create my-app --replay unique-id')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'run it from the repository' })).toHaveAttribute(
       'href',

@@ -6,8 +6,8 @@ import { CLI_NPX, SCAFFOLD_CMD } from './cli';
  * packages/cli and compares. Update both together.
  */
 
-/** Commands `coreflow --help` lists today. `state` and `simulate` are planned, not built. */
-export const CLI_COMMANDS = ['sign', 'verify', 'inspect', 'diff', 'explain', 'doctor', 'create'];
+/** Commands `coreflow --help` lists, in its order. */
+export const CLI_COMMANDS = ['sign', 'verify', 'inspect', 'diff', 'explain', 'doctor', 'create', 'state', 'simulate'];
 
 /** Where the sample project was created. `create` prints the absolute path. */
 export const SAMPLE_CWD = '/home/you';

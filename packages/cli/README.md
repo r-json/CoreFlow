@@ -37,13 +37,24 @@ Always use the scoped name. The unscoped `coreflow` package on npm is an unrelat
 | `coreflow explain` | Map contract error codes (`1101–1109`), `Error(Contract, #XXXX)`, `Error(Crypto, InvalidInput)`, and SDK errors to causes and next steps. |
 | `coreflow doctor` | Validate local Node.js (`>=22`), Rust toolchain pinned in `rust-toolchain.toml`, `wasm32v1-none` target on that pinned toolchain, and Stellar CLI `30.0+`. |
 | `coreflow create` | Scaffold a complete claim-gated Soroban Cargo workspace + TypeScript package (`--replay sequence` or `--replay unique-id`), exact-auth tests (no `mock_all_auths`), mutation check, typed bindings script, Testnet runner, and SEP-55 attested WASM workflow. |
+| `coreflow state` | Read a Testnet contract: is this issuer registered, what nonce comes next, was this claim used, and until which ledger each entry stays live. |
+| `coreflow simulate` | Dry-run `act(claim, signature)` on Testnet and see the outcome and its fee before you submit. Signs and submits nothing. |
+
+`state` and `simulate` only read, and only from Testnet. They refuse Mainnet passphrases and endpoints, and any server that reports another network:
+
+```bash
+node dist/bin.js state --claim claim.json --contract C...
+node dist/bin.js simulate --claim claim.json --contract C... --json
+```
+
+`claim.json` can be the file that `coreflow sign --json` or the Workbench writes, which already holds the signature. For a contract whose entry point has another name, add `--function <name>`. Use `--rpc-url` for another Testnet provider.
 
 Every command supports `--json` and emits valid JSON on `stdout` across all exit codes:
 
 - `0` — Success (`verify` passed all off-chain checks, `diff` identical, `doctor` all checks pass, `sign`/`inspect`/`explain`/`create` succeeded)
-- `1` — Verification, diff, or toolchain check failure (`1102`/`1103`/`1104`/`InvalidSignature`/`IssuerMismatch`/preimage differences/`doctor` failure)
-- `2` — Usage, flag, or malformed input error (including rejected raw secret CLI arguments or non-empty target directory without `--force`)
-- `3` — Missing/unreadable file or unset secret environment variable
+- `1` — Verification, diff, or toolchain check failure (`1102`/`1103`/`1104`/`InvalidSignature`/`IssuerMismatch`/preimage differences/`doctor` failure, or a simulation that would not succeed)
+- `2` — Usage, flag, or malformed input error (including Mainnet, rejected raw secret CLI arguments or non-empty target directory without `--force`)
+- `3` — Missing/unreadable file, unset secret environment variable, or an RPC server that cannot be used
 
 ## License
 

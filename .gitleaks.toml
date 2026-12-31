@@ -19,3 +19,11 @@ regexes = [
   '''^3b9d395a725ba0be4c476a0504540fb8dd70a278fac140a20e0d74cd7f41ae44$''',
   '''^f42a48839e48d58e6628f5d096ee859e635b056be580bdcc68d620e2a2badae0$''',
 ]
+
+[[allowlists]]
+description = "Public Testnet ledger keys recorded in packages/sdk/test/fixtures/rpc-recorded.json (contract instance and contract code entries)"
+regexTarget = "secret"
+regexes = [
+  '''^AAAABgAAAAEiuabwBT7rEiq/njBb8MOcV0GnE3\+te\+No/iss4ShRpQAAABQAAAAB$''',
+  '''^AAAAB0LxjTgYh4jlSCoEoH05QWs7mP2NUR9n64v7WrDUeRzU$''',
+]

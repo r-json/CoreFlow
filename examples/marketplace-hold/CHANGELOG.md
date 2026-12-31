@@ -3,6 +3,11 @@
 All notable changes to this example are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- Holds and contract state are extended when first written. Before, Testnet archived them after its initial 7 days.
+
 ## [0.1.0-alpha] - 2026-10-18
 
 ### Added

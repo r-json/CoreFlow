@@ -1,7 +1,6 @@
 import { parseArgs } from 'node:util';
 import {
   ClaimError,
-  claimFromJSON,
   encodeClaim,
   toHex,
   verifyClaim,
@@ -17,8 +16,9 @@ import {
   EXIT_VERIFICATION_FAILED,
   type ExitCode,
 } from '../exitCodes.js';
-import { nowSeconds, parseHexStrict, parseU64Strict, resolveNetworkPassphrase } from '../format.js';
-import { emitJson, readTextInput, type CliIO } from '../io.js';
+import { nowSeconds, parseU64Strict, resolveNetworkPassphrase } from '../format.js';
+import { readClaimInput, requireSignature } from '../claimInput.js';
+import { emitJson, type CliIO } from '../io.js';
 
 export type StepStatus = 'pass' | 'fail' | 'not-reached' | 'contract-only';
 
@@ -158,59 +158,13 @@ export async function runVerify(argv: string[], io: CliIO, jsonMode: boolean): P
     throw new CliFailure(EXIT_USAGE_OR_INPUT, 'InvalidInput', 'Missing --claim <file|->.');
   }
 
-  const rawText = await readTextInput(v.claim, io, 'claim file');
-  let parsedJson: unknown;
-  try {
-    parsedJson = JSON.parse(rawText);
-  } catch {
-    throw new CliFailure(EXIT_USAGE_OR_INPUT, 'InvalidInput', 'Claim input is not valid JSON.');
-  }
+  const input = await readClaimInput(v.claim, io);
+  const { claim } = input;
 
-  let rawClaim: unknown = parsedJson;
-  let bundlePassphrase: string | undefined;
-  let bundleContractId: string | undefined;
-  let bundleSignatureHex: string | undefined;
+  const signature = requireSignature(v.signature, input);
 
-  if (
-    typeof parsedJson === 'object' &&
-    parsedJson !== null &&
-    !Array.isArray(parsedJson) &&
-    'claim' in parsedJson &&
-    typeof (parsedJson as Record<string, unknown>).claim === 'object'
-  ) {
-    const bundle = parsedJson as Record<string, unknown>;
-    rawClaim = bundle.claim;
-    if (typeof bundle.signatureHex === 'string') bundleSignatureHex = bundle.signatureHex;
-    else if (typeof bundle.signature === 'string') bundleSignatureHex = bundle.signature;
-    else if (typeof bundle.signature_hex === 'string') bundleSignatureHex = bundle.signature_hex;
-
-    if (typeof bundle.context === 'object' && bundle.context !== null) {
-      const c = bundle.context as Record<string, unknown>;
-      if (typeof c.networkPassphrase === 'string') bundlePassphrase = c.networkPassphrase;
-      else if (typeof c.network_passphrase === 'string') bundlePassphrase = c.network_passphrase;
-      if (typeof c.contractId === 'string') bundleContractId = c.contractId;
-      else if (typeof c.contract_id === 'string') bundleContractId = c.contract_id;
-    }
-  }
-
-  let claim: Claim;
-  try {
-    claim = claimFromJSON(rawClaim);
-  } catch (e) {
-    if (e instanceof ClaimError) {
-      throw new CliFailure(EXIT_USAGE_OR_INPUT, e.code, e.message, e.nextStep);
-    }
-    throw e;
-  }
-
-  const sigHex = v.signature ?? bundleSignatureHex;
-  if (!sigHex) {
-    throw new CliFailure(EXIT_USAGE_OR_INPUT, 'InvalidInput', 'Missing --signature <64-byte-hex> (or bundle signatureHex).');
-  }
-  const signature = parseHexStrict(sigHex, 'signature', 64);
-
-  const networkPassphrase = resolveNetworkPassphrase(v.network, v['network-passphrase']) ?? bundlePassphrase;
-  const contractId = v.contract ?? bundleContractId;
+  const networkPassphrase = resolveNetworkPassphrase(v.network, v['network-passphrase']) ?? input.networkPassphrase;
+  const contractId = v.contract ?? input.contractId;
   if (!networkPassphrase) {
     throw new CliFailure(EXIT_USAGE_OR_INPUT, 'InvalidInput', 'Missing --network or --network-passphrase.');
   }

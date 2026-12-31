@@ -12,7 +12,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REQUIRED = ['window', 'expiry', 'replay-fields', 'signature', 'network-binding', 'contract-binding', 'issuer-match', 'preimage-signature'];
+const REQUIRED = ['window', 'expiry', 'replay-fields', 'signature', 'network-binding', 'contract-binding', 'issuer-match', 'preimage-signature',
+  'mainnet-passphrase', 'mainnet-endpoint', 'server-network', 'archived', 'restore-preamble'];
+// Every mutant reruns the suite, so the property tests use fewer claims here. The full 10,000 run in `npm test`.
+process.env.COREFLOW_PROPERTY_RUNS ??= '200';
 const pkgRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const vectorsDir = resolve(pkgRoot, '..', 'test-vectors', 'vectors');
 const srcDir = join(pkgRoot, 'src');

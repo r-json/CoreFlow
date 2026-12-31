@@ -135,6 +135,33 @@ verifyPreimage(fromSigner, signature); // throws InvalidSignature unless these b
 and the issuer inside them. It does not check the network, contract, window,
 expiry or replay fields; `verifyClaim` does.
 
+## Read a deployed contract
+
+`@coreflow/sdk/rpc` answers the questions a claim check cannot answer off-chain:
+does the contract trust this issuer, which nonce comes next, was this claim used?
+
+```ts
+import { isClaimUsed, readIssuerStatus, readNextNonce, simulateAct } from '@coreflow/sdk/rpc';
+
+const { registered } = await readIssuerStatus(contractId, claim.issuer);
+const { nextNonce } = await readNextNonce(contractId, claim); // sequence claims
+const { used, entry } = await isClaimUsed(contractId, { issuer: claim.issuer, claimId }); // unique-id claims
+
+const result = await simulateAct(contractId, claim, signature);
+if (result.status === 'coreflow-error') console.log(result.error.code, result.error.nextStep);
+```
+
+- **Read-only.** It calls `getNetwork`, `getLedgerEntries` and `simulateTransaction`. It never signs or submits.
+- **Testnet-only.** Mainnet passphrases and endpoints are refused before any request, and a server that reports another
+  network is refused before anything is read. Pass `rpcUrl` to use another Testnet provider.
+- **`entry.status`** is `live`, `archived` or `absent`. An archived entry has run out of rent but keeps its value, so an
+  archived claim is still used. `entry.liveUntilLedgerSeq` is 0 once an entry is archived.
+- **`simulateAct`** calls `act(claim, signature)`. Use `functionName` and `leadingArgs` for a contract with another entry
+  point, such as `release(hold_id, claim, signature)`. Its `status` is `success`, `restore-required`, `coreflow-error`
+  (1101-1109), `contract-error` or `host-trap`. On success, `restoredEntries` counts the archived entries that the call
+  restores by itself.
+- **Errors.** An unusable server throws `RpcError` with a `code` and a `nextStep`; bad arguments throw `ClaimError`.
+
 ## API
 
 | Export | Purpose |

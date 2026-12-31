@@ -15,5 +15,7 @@ All notable changes to `@coreflow/cli` are documented here. The format follows
   - `diff`: compares two 256-byte preimages byte-for-byte and identifies the first differing field and byte offset.
   - `explain`: resolves `1101–1109`, `Error(Contract, #XXXX)`, `Error(Crypto, InvalidInput)`, and `@coreflow/sdk` error codes.
   - `doctor`: validates Node.js (`>=22`), Rust toolchain pinned in `rust-toolchain.toml` (`rustc +<pinned>`), `wasm32v1-none` on that pinned toolchain, and Stellar CLI `30.0+`.
+  - `state`: reads a Testnet contract's issuer, next-nonce and used-claim entries with their storage status and `liveUntilLedgerSeq`. Read-only; refuses Mainnet.
+  - `simulate`: dry-runs `act(claim, signature)` on Testnet and reports success, a CoreFlow error, the contract's own error, a host trap or a required restore. Signs and submits nothing; refuses Mainnet.
   - `create`: scaffolds a claim-gated Soroban Cargo workspace + TypeScript package (`--replay sequence` and `--replay unique-id`) with `__constructor(admin)`, admin-gated `add_issuer`/`remove_issuer`/`rotate_issuer`/`set_subject`, exact-auth tests (zero `mock_all_auths`), 6-mutant mutation check, offline `@stellar/stellar-sdk generate` bindings script, Testnet-only runner refusing Mainnet passphrases & RPC endpoints, and a SEP-55 Sigstore attested WASM release workflow.
 - Golden-file Workbench parity test suite (`test/golden-parity.test.ts` + `test/fixtures/golden-vectors.json`) covering all 16 canonical vectors (`verify`, `inspect`) and 14 `explain` queries.

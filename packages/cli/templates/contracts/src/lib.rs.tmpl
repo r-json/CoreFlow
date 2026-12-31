@@ -13,9 +13,11 @@ use soroban_sdk::{
 const CLAIM_TYPE_LABEL: &[u8] = b"{{CLAIM_TYPE}}";
 const REQUIRED_REPLAY_MODE: ReplayMode = {{REPLAY_MODE_RUST}};
 
-const INSTANCE_TTL_THRESHOLD: u32 = 17_280;
+// `extend_ttl` does nothing at or above the threshold, so each threshold exceeds
+// the 7 days of rent that Testnet gives a new entry.
+const INSTANCE_TTL_THRESHOLD: u32 = 17_280 * 15;
 const INSTANCE_TTL_EXTEND: u32 = 17_280 * 30;
-const PERSISTENT_TTL_THRESHOLD: u32 = 17_280;
+const PERSISTENT_TTL_THRESHOLD: u32 = 17_280 * 30;
 const PERSISTENT_TTL_EXTEND: u32 = 17_280 * 90;
 
 /// Contract error codes. Codes 1-4 are host-specific; codes 1101-1109 mirror

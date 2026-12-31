@@ -6,6 +6,8 @@ export interface CliIO {
   stderr: (chunk: string) => void;
   env: Record<string, string | undefined>;
   readStdin: () => Promise<string>;
+  /** Network access for `state` and `simulate`. Default: the global `fetch`. */
+  fetch?: typeof fetch;
 }
 
 export async function readTextInput(source: string, io: CliIO, label: string): Promise<string> {
