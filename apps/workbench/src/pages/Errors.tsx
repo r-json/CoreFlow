@@ -1,6 +1,8 @@
 import { ExternalLink } from 'lucide-react';
 import { useState } from 'react';
+import { CliNpmNote } from '../components/CliNpmNote';
 import { Badge, Callout, CopyButton, Field, PageHeader } from '../components/ui';
+import { CLI_NPX } from '../lib/cli';
 import { repoLink } from '../lib/data';
 import { EXAMPLE_ERRORS, HOST_ERRORS, KIT_ERRORS, SDK_ERRORS, lookupError, type ErrorEntry } from '../lib/errorCatalog';
 
@@ -114,15 +116,16 @@ export function Errors() {
                 {result.entries[0] ? (
                   <div className="flex items-center gap-2">
                     <code className="rounded bg-black px-2 py-1 font-mono text-xs text-neutral-200">
-                      npx coreflow explain {result.entries[0].code ?? result.entries[0].name}
+                      {CLI_NPX} explain {result.entries[0].code ?? result.entries[0].name}
                     </code>
                     <CopyButton
-                      text={`npx coreflow explain ${result.entries[0].code ?? result.entries[0].name}`}
+                      text={`${CLI_NPX} explain ${result.entries[0].code ?? result.entries[0].name}`}
                       label="Copy CLI"
                     />
                   </div>
                 ) : null}
               </div>
+              {result.entries[0] ? <CliNpmNote className="text-[var(--text-muted)]" /> : null}
               {result.caveat ? <Callout tone="warn">{result.caveat}</Callout> : null}
               {result.entries.map((e) => (
                 <Callout

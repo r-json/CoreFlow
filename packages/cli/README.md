@@ -4,6 +4,28 @@
 
 Command-line toolkit for [CoreFlow](https://github.com/r-json/CoreFlow): sign, verify, inspect, diff, explain, validate toolchains, and scaffold claim-gated Soroban workspaces (`docs/kit/claim-format.md`, wire version 1).
 
+## Run from the repository
+
+`@coreflow/cli` is not on npm yet; its first release is planned with `v0.2.0-alpha`. Until then, build it from a clone (Node.js 22+):
+
+```bash
+git clone https://github.com/r-json/CoreFlow.git
+cd CoreFlow/packages/cli
+npm run setup && npm run build   # builds packages/sdk, then the CLI (Node.js 22+)
+node dist/bin.js create ../../../my-app --replay unique-id --sdk-path ../sdk
+node dist/bin.js explain 1106 --json
+```
+
+`--sdk-path` points the new project at the SDK you just built, because the matching `@coreflow/sdk` version is not on npm yet either. Keep the clone while you use the project.
+
+## Run from npm (after `v0.2.0-alpha`)
+
+```bash
+npx @coreflow/cli <command>
+```
+
+Always use the scoped name. The unscoped `coreflow` package on npm is an unrelated project with its own `coreflow` binary.
+
 ## Commands
 
 | Command | Purpose |

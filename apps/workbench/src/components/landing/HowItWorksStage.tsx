@@ -1,8 +1,10 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, FileCode2, KeyRound, SearchCode, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
+import { CLI_NPX, SCAFFOLD_CMD } from '../../lib/cli';
 import { DURATION, EASE, SPRING, VIEWPORT_ONCE } from '../../lib/motion';
 import { hrefFor } from '../../lib/router';
+import { CliNpmNote } from '../CliNpmNote';
 
 interface StepSpec {
   id: string;
@@ -14,6 +16,7 @@ interface StepSpec {
   filename: string;
   code: string;
   icon: typeof FileCode2;
+  usesCli?: boolean;
 }
 
 const STEPS: StepSpec[] = [
@@ -23,15 +26,16 @@ const STEPS: StepSpec[] = [
     title: 'Scaffold',
     headline: 'Generate a hardened Soroban workspace in one command',
     description:
-      'npx @coreflow/cli create my-app generates your contract (__constructor, add_issuer, act), exact-auth unit tests, mutation checks, TypeScript bindings, and a SEP-55 release workflow.',
+      'coreflow create generates your contract (__constructor, add_issuer, act), exact-auth unit tests, mutation checks, TypeScript bindings, and a SEP-55 release workflow.',
     highlights: [
       'Exact-auth tests (env.mock_auths — zero mock_all_auths)',
       'Mutation suite verifies every guard fails when deleted',
       'Pinned Rust 1.97.1 + wasm32v1-none + soroban-sdk 29',
     ],
+    usesCli: true,
     filename: 'terminal · scaffold',
     icon: FileCode2,
-    code: `$ npx @coreflow/cli create my-app --replay unique-id
+    code: `$ ${SCAFFOLD_CMD}
 
   + contracts/my-app/src/lib.rs      (__constructor, add_issuer, act)
   + contracts/my-app/tests/contract.rs (exact-auth + negative tests)
@@ -39,7 +43,7 @@ const STEPS: StepSpec[] = [
   + src/sign-claim.ts                (@coreflow/sdk issuer signer)
   + .github/workflows/release-wasm.yml (SEP-55 attested build)
 
-Ready. Run: cd my-app && cargo test && npm test`,
+Ready. Run: cd my-app && cargo test && npm install && npm test`,
   },
   {
     id: 'sign',
@@ -122,9 +126,10 @@ const { claim, signature } = signClaim({
       'coreflow explain 1106 maps Soroban codes to remediation steps',
       'coreflow state & simulate inspect CfaIssuer/CfaUsed read-only',
     ],
+    usesCli: true,
     filename: 'terminal · inspect & debug',
     icon: SearchCode,
-    code: `$ npx coreflow explain 1106 --json
+    code: `$ ${CLI_NPX} explain 1106 --json
 {
   "ok": true,
   "matched": "1106",
@@ -135,7 +140,7 @@ const { claim, signature } = signClaim({
   "nextStep": "Sign a fresh claim with a new 32-byte claim_id."
 }
 
-$ npx coreflow diff --a signer.hex --b contract.hex
+$ ${CLI_NPX} diff --file-a signer.hex --file-b contract.hex
   1 field differs: subject (bytes 134..165)`,
   },
 ];
@@ -236,6 +241,7 @@ export function HowItWorksStage() {
                     </li>
                   ))}
                 </ul>
+                {current.usesCli ? <CliNpmNote className="text-[var(--text-muted)]" /> : null}
                 <div className="pt-1">
                   <a
                     href={hrefFor('compose')}

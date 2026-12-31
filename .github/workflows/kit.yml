@@ -181,9 +181,9 @@ jobs:
             cd "$SMOKE"
             npm init -y >/dev/null
             npm install --no-audit --no-fund "$SDK_TGZ" "$CLI_TGZ"
-            npx coreflow --version
-            npx coreflow explain 1106 --json | grep '"matched": "1106"'
-            npx coreflow verify \
+            npx --no-install @coreflow/cli --version
+            npx --no-install @coreflow/cli explain 1106 --json | grep '"matched": "1106"'
+            npx --no-install @coreflow/cli verify \
               --claim <(node -e '
                 const v = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).valid[0];
                 console.log(JSON.stringify({
@@ -265,8 +265,8 @@ jobs:
             cd /tmp/coreflow-runner
             npm init -y >/dev/null
             npm install --no-audit --no-fund "$SDK_TGZ" "$CLI_TGZ"
-            npx coreflow doctor --toolchain-file "$GITHUB_WORKSPACE/packages/attest/rust-toolchain.toml" --json
-            npx coreflow create /tmp/scaffold-demo \
+            npx --no-install @coreflow/cli doctor --toolchain-file "$GITHUB_WORKSPACE/packages/attest/rust-toolchain.toml" --json
+            npx --no-install @coreflow/cli create /tmp/scaffold-demo \
               --replay "${{ matrix.replay }}" \
               --attest-path "$GITHUB_WORKSPACE/packages/attest" \
               --sdk-path "$SDK_TGZ" \

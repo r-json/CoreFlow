@@ -35,11 +35,13 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../auth';
+import { CliNpmNote } from '../components/CliNpmNote';
 import { HelpTip } from '../components/HelpTip';
 import { ByteMap, VerificationPipeline5, type PipelineCheckItem } from '../components/preimage';
 import { useToast } from '../components/Toast';
 import { Badge, Callout, CodeBlock, CopyButton, Field, PageHeader, Status } from '../components/ui';
 import { NETWORK_OPTIONS, REFERENCE_CONTRACT_ID, passphraseFor, prettyJSON, type NetworkChoice } from '../lib/claims';
+import { CLI_NPX } from '../lib/cli';
 import { buildCliCommands, buildCliJsonOutput, type AttackSimulation } from '../lib/cliEquivalent';
 import { VECTORS, repoLink } from '../lib/data';
 import { issuerSnippet, releaseCommand } from '../lib/exports';
@@ -870,10 +872,10 @@ export function Compose() {
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <code className="rounded bg-black px-2 py-0.5 font-mono text-xs text-neutral-100">
-                npx coreflow explain {form.replayMode === 'sequence' ? '1105' : '1106'}
+                {CLI_NPX} explain {form.replayMode === 'sequence' ? '1105' : '1106'}
               </code>
               <CopyButton
-                text={`npx coreflow explain ${form.replayMode === 'sequence' ? '1105' : '1106'}`}
+                text={`${CLI_NPX} explain ${form.replayMode === 'sequence' ? '1105' : '1106'}`}
                 label="Copy explain command"
               />
             </div>
@@ -926,9 +928,9 @@ export function Compose() {
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <code className="rounded bg-black px-2 py-0.5 font-mono text-xs text-neutral-100">
-                npx coreflow explain 1103
+                {CLI_NPX} explain 1103
               </code>
-              <CopyButton text="npx coreflow explain 1103" label="Copy explain command" />
+              <CopyButton text={`${CLI_NPX} explain 1103`} label="Copy explain command" />
             </div>
           </Callout>
         ) : null}
@@ -1551,6 +1553,7 @@ export function Compose() {
 
                 {inspectorTab === 'cli' ? (
                   <>
+                    <CliNpmNote className="text-neutral-300" />
                     <CodeBlock dark title="@coreflow/cli · verify" code={cliData.verifyCmd} copyLabel="Copy verify" />
                     <CodeBlock
                       dark
