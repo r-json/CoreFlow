@@ -39,3 +39,4 @@
    - Every `[profile.release]` for Soroban contracts MUST set `overflow-checks = true`.
 5. **Publishing Provenance:** npm packages (`@coreflow/sdk`, `@coreflow/test-vectors`, `@coreflow/cli`) publish ONLY from `.github/workflows/release.yml` via GitHub OIDC trusted publishing (`id-token: write`, npm CLI `11.5.1+`, Node `22.14+`, `publishConfig.access = "public"`). `coreflow-attest` publishes to crates.io via `rust-lang/crates-io-auth-action`.
 6. **Workflow & MCP Discipline:** Query `stellar-docs` MCP before writing unfamiliar `soroban-sdk`, `stellar-cli`, SEP-55, or Stellar RPC (`getLedgerEntries` / `simulateTransaction`) APIs. Follow **Explore → Plan → Write Failing Tests → Implement → Verify → Commit** on branch `kit/v0.2.0-alpha` (≥ 4 attributable PRs into `main`).
+7. **Commit Authorship:** Commits, pull requests and squash-merge messages name only the human author. NEVER add a `Co-Authored-By` line for Claude or any other AI tool, or a "Generated with" line.
