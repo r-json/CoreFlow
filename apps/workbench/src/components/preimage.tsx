@@ -70,14 +70,12 @@ export function ByteMap({
   tamperedByteOffset,
   activeField,
   onHoverField,
-  dark = false,
 }: {
   diff?: ReadonlySet<PreimageFieldName>;
   preimageHex?: string;
   tamperedByteOffset?: number;
   activeField?: PreimageFieldName | null;
   onHoverField?: (field: PreimageFieldName | null) => void;
-  dark?: boolean;
 }) {
   const [internalField, setInternalField] = useState<PreimageFieldName | null>(null);
   const [changedFields, setChangedFields] = useState<ReadonlySet<PreimageFieldName>>(() => new Set());
@@ -136,16 +134,12 @@ export function ByteMap({
               onMouseLeave={() => setHovered(null)}
               onFocus={() => setHovered(f.name)}
               onBlur={() => setHovered(null)}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-[11px] transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-xs transition cursor-pointer ${
                 isDiff
                   ? 'border-rose-500/60 bg-rose-500/15 text-rose-400'
                   : isSelected
-                    ? dark
-                      ? 'border-white/30 bg-white/15 text-white'
-                      : 'border-[#0070F3] bg-[#EFF6FF] text-[#0A0A0A]'
-                    : dark
-                      ? 'border-white/10 bg-white/[0.03] text-neutral-300 hover:border-white/25'
-                      : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
+                    : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
               }`}
             >
               <i className={`swatch-dot g-${GROUP_OF[f.name]}`} aria-hidden="true" />
@@ -183,32 +177,26 @@ export function ByteMap({
       {/* Live readout strip */}
       {spec ? (
         <div
-          className={`grid gap-1 rounded-xl border p-2.5 text-xs ${
-            dark
-              ? 'border-white/10 bg-[#111114] text-neutral-300'
-              : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)]'
-          }`}
+          className={`grid gap-1 rounded-xl border p-2.5 text-xs ${'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)]'}`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <i className={`swatch-dot g-${GROUP_OF[spec.name]}`} aria-hidden="true" />
-              <code className={`font-semibold ${dark ? 'text-white' : 'text-[var(--text)]'}`}>{spec.name}</code>
-              <span className="font-mono text-[11px] opacity-80">
+              <code className={`font-semibold ${'text-[var(--text)]'}`}>{spec.name}</code>
+              <span className="font-mono text-xs opacity-80">
                 bytes {spec.offset}..{spec.offset + spec.size - 1} ({spec.size} {spec.size === 1 ? 'byte' : 'bytes'})
               </span>
             </div>
             {tamperedByteOffset !== undefined && FIELD_FOR_BYTE[tamperedByteOffset] === spec.name ? (
-              <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-rose-400">
+              <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-xs font-semibold text-rose-400">
                 Tampered at byte {tamperedByteOffset}
               </span>
             ) : null}
           </div>
-          <p className="text-[11.5px] leading-relaxed">{FIELD_HELP[spec.name]}</p>
+          <p className="text-xs leading-relaxed">{FIELD_HELP[spec.name]}</p>
           {sliceHex ? (
             <code
-              className={`mt-0.5 block break-all rounded-md px-2 py-1 text-[11px] ${
-                dark ? 'bg-black/60 text-neutral-300' : 'bg-[var(--surface)] text-[var(--text)]'
-              }`}
+              className={`mt-0.5 block break-all rounded-md px-2 py-1 text-xs ${'bg-[var(--surface)] text-[var(--text)]'}`}
             >
               {groupHex(sliceHex, 8)}
             </code>
@@ -217,11 +205,7 @@ export function ByteMap({
       ) : null}
 
       {/* Legend */}
-      <figcaption
-        className={`flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[11px] ${
-          dark ? 'text-neutral-400' : 'text-[var(--text-muted)]'
-        }`}
-      >
+      <figcaption className={`flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs ${'text-[var(--text-muted)]'}`}>
         <span className="visually-hidden">Byte layout of the 256-byte preimage, coloured by field group:</span>
         {(Object.keys(GROUP_LABEL) as Group[]).map((g) => (
           <span key={g} className="inline-flex items-center gap-1.5">
@@ -327,7 +311,7 @@ export function StepList({ steps }: { steps: VerificationStep[] }) {
             : s.status === 'pass'
               ? 'border-emerald-500/35 bg-[var(--surface)]'
               : s.status === 'contract-only'
-                ? 'border-dashed border-[var(--border-strong)] bg-[var(--surface-2)]/60'
+                ? 'border-[var(--border-strong)] bg-[var(--surface-2)]/60'
                 : 'border-[var(--border)] bg-[var(--surface)] opacity-75';
 
         return (
@@ -341,7 +325,7 @@ export function StepList({ steps }: { steps: VerificationStep[] }) {
                 s.status === 'fail'
                   ? 'border-rose-500 bg-rose-500 text-white'
                   : s.status === 'pass'
-                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700'
+                    ? 'border-emerald-500/50 bg-emerald-500/15 text-[var(--ok)]'
                     : 'border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--text-muted)]'
               }`}
               aria-hidden="true"
@@ -397,7 +381,7 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
             : item.state === 'pass'
               ? 'border-emerald-500/40 bg-[var(--ok-soft)]'
               : item.state === 'onchain'
-                ? 'border-dashed border-amber-500/45 bg-[var(--warn-soft)]/70'
+                ? 'border-amber-500/45 bg-[var(--warn-soft)]/70'
                 : 'border-[var(--border)] bg-[var(--surface-2)]';
 
         const badgeColor =
@@ -424,7 +408,7 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
             className={`grid content-between gap-2 rounded-xl border p-3 transition-colors duration-150 ${tone}`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--text-muted)]">
                 <span>0{item.step}</span>
                 <IconComp className="h-3.5 w-3.5" aria-hidden="true" />
               </span>
@@ -435,7 +419,7 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
                   transition={{ ...SPRING.snappy, delay: idx * 0.035 }}
                   className="inline-flex"
                 >
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 text-[var(--ok)]" aria-hidden="true" />
                 </motion.span>
               ) : item.state === 'fail' ? (
                 <motion.span
@@ -444,7 +428,7 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
                   transition={SPRING.snappy}
                   className="inline-flex"
                 >
-                  <XCircle className="h-4 w-4 text-rose-600" aria-hidden="true" />
+                  <XCircle className="h-4 w-4 text-[var(--bad)]" aria-hidden="true" />
                 </motion.span>
               ) : (
                 <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
@@ -452,16 +436,16 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
             </div>
             <div>
               <p className="text-xs font-semibold leading-snug text-[var(--text)]">{item.label}</p>
-              <p className={`mt-0.5 text-[11px] leading-snug ${badgeColor}`}>{item.detail}</p>
+              <p className={`mt-0.5 text-xs leading-snug ${badgeColor}`}>{item.detail}</p>
             </div>
             {item.code ? (
               <span
-                className={`w-fit rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold ${
+                className={`w-fit rounded px-1.5 py-0.5 font-mono text-xs font-semibold ${
                   item.state === 'fail'
-                    ? 'bg-rose-500/15 text-rose-700'
+                    ? 'bg-rose-500/15 text-[var(--bad)]'
                     : item.state === 'onchain'
-                      ? 'bg-amber-500/15 text-amber-800'
-                      : 'bg-emerald-500/15 text-emerald-800'
+                      ? 'bg-amber-500/15 text-[var(--warn)]'
+                      : 'bg-emerald-500/15 text-[var(--ok)]'
                 }`}
               >
                 {item.code}

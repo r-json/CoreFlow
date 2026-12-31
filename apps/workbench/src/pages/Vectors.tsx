@@ -148,13 +148,12 @@ export function Vectors() {
   return (
     <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
-        eyebrow="Mode 4 · 16 Canonical Vectors"
         title="Test vectors"
         lede="All 16 shared cross-language vectors (6 valid, 10 invalid) come from an independent reference encoder sharing zero code with coreflow-attest or @coreflow/sdk. Run live in this tab."
       >
         <Badge kind="local" />
         <a
-          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#0070F3] no-underline hover:underline"
+          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--accent-text)] no-underline hover:underline"
           href={repoLink('packages/test-vectors/vectors/claim-v1.json')}
           target="_blank"
           rel="noreferrer"
@@ -171,7 +170,7 @@ export function Vectors() {
               <h2 id="run-title" className="text-lg font-bold tracking-[-0.02em] text-[var(--text)]">
                 {passed} of {results.length} vectors pass
               </h2>
-              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700">
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--ok)]">
                 {validCount} valid · {invalidCount} invalid
               </span>
             </div>
@@ -235,8 +234,8 @@ export function Vectors() {
                     <div className="flex items-center gap-2">
                       <code className="text-xs font-semibold text-[var(--text)]">{r.vector.name}</code>
                       <span
-                        className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${
-                          r.kind === 'valid' ? 'bg-emerald-500/12 text-emerald-700' : 'bg-rose-500/12 text-rose-700'
+                        className={`rounded px-1.5 py-0.5 font-mono text-xs font-semibold uppercase ${
+                          r.kind === 'valid' ? 'bg-emerald-500/12 text-[var(--ok)]' : 'bg-rose-500/12 text-[var(--bad)]'
                         }`}
                       >
                         {r.kind}
@@ -264,7 +263,7 @@ export function Vectors() {
                       <button
                         type="button"
                         aria-label={`Verify ${r.vector.name}`}
-                        className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
+                        className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)] cursor-pointer"
                         onClick={() =>
                           openInVerify({
                             claimJSON: prettyJSON(vectorClaimJSON(r.vector.claim)),
@@ -282,7 +281,7 @@ export function Vectors() {
                         <button
                           type="button"
                           aria-label={`Inspect ${r.vector.name}`}
-                          className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
+                          className="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)] cursor-pointer"
                           onClick={() =>
                             openInInspect({
                               preimageHex: r.preimageHex!,

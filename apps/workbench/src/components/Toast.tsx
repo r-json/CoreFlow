@@ -122,7 +122,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           {items.map((item) => {
             const Icon = item.tone === 'bad' ? AlertCircle : item.tone === 'info' ? Info : CheckCircle2;
             const iconColor =
-              item.tone === 'bad' ? 'text-[var(--bad)]' : item.tone === 'info' ? 'text-[#0070F3]' : 'text-emerald-600';
+              item.tone === 'bad'
+                ? 'text-[var(--bad)]'
+                : item.tone === 'info'
+                  ? 'text-[var(--accent-text)]'
+                  : 'text-[var(--ok)]';
             return (
               <motion.div
                 key={item.id}
@@ -140,9 +144,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <div className="min-w-0 flex-1">
                   <p className="m-0 font-semibold text-[var(--text)]">{item.title}</p>
                   {item.description ? (
-                    <p className="mt-0.5 m-0 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                      {item.description}
-                    </p>
+                    <p className="mt-0.5 m-0 text-xs leading-relaxed text-[var(--text-muted)]">{item.description}</p>
                   ) : null}
                 </div>
                 <button

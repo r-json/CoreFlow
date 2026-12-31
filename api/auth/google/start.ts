@@ -17,7 +17,7 @@ import {
 export async function GET(request: Request): Promise<Response> {
   const config = getPlatformConfig();
   const url = new URL(request.url);
-  const returnTo = url.searchParams.get('returnTo') ?? '/#/workspace';
+  const returnTo = url.searchParams.get('returnTo') ?? '/#/payments';
   const mode = url.searchParams.get('mode');
 
   try {
@@ -38,7 +38,7 @@ export async function GET(request: Request): Promise<Response> {
       );
       const { cookieHeader } = await createUserSession(user.id, request, config);
       logApiEvent('dev_auth_login', { userId: user.id, isNewUser });
-      const target = isNewUser ? '/#/workspace?welcome=1' : returnTo.startsWith('/#/') ? returnTo : '/#/workspace';
+      const target = isNewUser ? '/#/payments?welcome=1' : returnTo.startsWith('/#/') ? returnTo : '/#/payments';
       return redirectResponse(`${config.appBaseUrl}${target}`, [cookieHeader]);
     }
 

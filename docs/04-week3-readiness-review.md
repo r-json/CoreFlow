@@ -4,7 +4,7 @@
 deliverables checked against the approved statement of work (*CoreFlow Instawards SOW - Nov 2026*).
 
 **Result:** every open item that could be fixed in the repository is fixed in
-[PR #28](https://github.com/r-json/CoreFlow/pull/28), which is awaiting merge. Milestone M1 is still
+[PR #28](https://github.com/r-json/CoreFlow/pull/28), merged and deployed on 31 December 2026. Milestone M1 is still
 open because npm `0.1.1` is not published. That and the other items in section 2 need the project
 owner. Week 3 code has not been started, and nothing found here blocks it.
 
@@ -29,11 +29,11 @@ Defects are logged as `DEF-S2-027` to `DEF-S2-033` in the
 
 | # | Action | Closes |
 |---|---|---|
-| 1 | Merge PR #28. Merging to `main` deploys coreflow.asia. | `DEF-S2-027` to `DEF-S2-033` |
+| 1 | Done: PR #28 is merged and live. | `DEF-S2-027` to `DEF-S2-033` |
 | 2 | On npmjs.com, add the Trusted Publisher (`r-json/CoreFlow`, `release.yml`) to `@coreflow/sdk` and `@coreflow/test-vectors`. Within 2 days, run `gh run rerun 51154985113 --failed`. | `US-02`, Sprint 1 DoD-01 and DoD-02, `TC-REL-003`, `TC-REL-005`, `ACT-04`, `ACT-S3-01`, Milestone M1 |
 | 3 | Complete one live Google sign-in and one live Varial sign-in on coreflow.asia. | Sprint 2 sign-off condition |
 | 4 | Confirm in Google Cloud Console that the consent screen is "In production". | `ACT-S3-00` (part) |
-| 5 | Check in Vercel whether `WALLET_ENCRYPTION_KEY` is set. After PR #28 is deployed it is safe to add. | Sprint 2 known limitation |
+| 5 | Check in Vercel whether `WALLET_ENCRYPTION_KEY` is set. It is safe to add now that PR #28 is live. | Sprint 2 known limitation |
 | 6 | Sign the Sprint 1 and Sprint 2 sign-off documents, and have the chapter lead review them. | Both sign-off documents |
 
 Onboarding outside builders (the rest of `ACT-S3-00`) is not an SOW deliverable. The SOW puts

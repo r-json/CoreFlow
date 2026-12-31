@@ -1,0 +1,202 @@
+import { ArrowLeftRight, CircleCheck, Clock, Code2, Search, Settings, type LucideIcon } from 'lucide-react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useAuth } from '../auth';
+import { pendingApprovals } from '../lib/payments';
+import { hrefFor, navigate, type Route } from '../lib/router';
+import { usePayments } from '../paymentsStore';
+import { useHandoff } from '../state';
+import { CoreFlowMark } from './BrandMark';
+import { dispatchOpenCommandPalette } from './CommandPalette';
+import { Button } from './kit';
+
+const PLACES: { route: Route; label: string; icon: LucideIcon }[] = [
+  { route: 'payments', label: 'Payments', icon: ArrowLeftRight },
+  { route: 'approvals', label: 'Approvals', icon: CircleCheck },
+  { route: 'activity', label: 'Activity', icon: Clock },
+  { route: 'developers', label: 'Developers', icon: Code2 },
+  { route: 'account', label: 'Settings', icon: Settings },
+];
+
+export const TOOLS: { route: Route; label: string; focus?: 'xray' | 'diff' }[] = [
+  { route: 'developers', label: 'Overview' },
+  { route: 'compose', label: 'Compose' },
+  { route: 'verify', label: 'Verify' },
+  { route: 'inspect', label: 'Inspect', focus: 'xray' },
+  { route: 'inspect', label: 'Compare', focus: 'diff' },
+  { route: 'vectors', label: 'Test vectors' },
+  { route: 'errors', label: 'Error codes' },
+  { route: 'evidence', label: 'Testnet evidence' },
+  { route: 'workspace', label: 'Workspace' },
+];
+
+const isTool = (route: Route) => TOOLS.some((t) => t.route === route);
+const placeOf = (route: Route): Route => (isTool(route) ? 'developers' : route);
+
+function DeveloperBar({ route }: { route: Route }) {
+  const { inspectFocus, setInspectFocus } = useHandoff();
+  const { openTutorial } = useAuth();
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const active = bar.current?.querySelector<HTMLElement>('[aria-current]');
+    if (bar.current && active) bar.current.scrollLeft = active.offsetLeft - 16;
+  }, [route, inspectFocus]);
+  return (
+    <div className="border-b border-[var(--border)] bg-[var(--surface)]">
+      <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 sm:px-8">
+        <nav
+          ref={bar}
+          aria-label="Developer tools"
+          className="relative -mx-1 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1 py-2"
+        >
+          {TOOLS.map((t) => {
+            const active = route === t.route && (!t.focus || t.focus === inspectFocus);
+            return (
+              <a
+                key={t.label}
+                href={hrefFor(t.route)}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => t.focus && setInspectFocus(t.focus)}
+                className={`shrink-0 rounded-full px-3 py-1.5 text-sm no-underline transition-colors ${
+                  active
+                    ? 'bg-[var(--fill)] font-medium text-[var(--text)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                {t.label}
+              </a>
+            );
+          })}
+        </nav>
+        <Button look="plain" className="max-sm:hidden" onClick={() => openTutorial(0)}>
+          Tutorial
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Sidebar on wide screens, tab bar on phones. The same five places in both. */
+export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
+  const { payments } = usePayments();
+  const { authenticated, user, openSignInModal } = useAuth();
+  const waiting = pendingApprovals(payments).length;
+  const place = placeOf(route);
+
+  const link = (p: (typeof PLACES)[number], tab: boolean) => {
+    const active = place === p.route;
+    const badge = p.route === 'approvals' && waiting > 0 ? waiting : null;
+    const Icon = p.icon;
+    return (
+      <a
+        key={p.route}
+        href={hrefFor(p.route)}
+        aria-current={active ? 'page' : undefined}
+        className={
+          tab
+            ? `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs no-underline ${
+                active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
+              }`
+            : `flex min-h-10 items-center gap-3 rounded-lg px-3 text-[0.9375rem] no-underline transition-colors ${
+                active ? 'bg-[var(--accent)] font-medium text-white' : 'text-[var(--text)] hover:bg-[var(--fill)]'
+              }`
+        }
+      >
+        <Icon className={tab ? 'h-5.5 w-5.5' : 'h-[1.125rem] w-[1.125rem]'} aria-hidden="true" />
+        <span className={tab ? '' : 'flex-1'}>{p.label}</span>
+        {badge ? (
+          <span
+            className={
+              tab
+                ? 'absolute left-1/2 top-1 ml-2 min-w-4.5 rounded-full bg-[#d70015] px-1 text-center text-xs font-medium leading-4.5 text-white'
+                : `text-sm tabular-nums ${active ? 'text-white' : 'text-[var(--text-muted)]'}`
+            }
+          >
+            {badge}
+            <span className="visually-hidden"> waiting</span>
+          </span>
+        ) : null}
+      </a>
+    );
+  };
+
+  return (
+    <div className="flex min-h-screen flex-1 bg-[var(--bg-subtle)]">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-subtle)] p-3 lg:flex">
+        <a
+          href={hrefFor('overview')}
+          className="mb-4 flex items-center gap-2.5 rounded-lg px-2 py-2 text-[var(--text)] no-underline"
+        >
+          <CoreFlowMark className="h-4.5" />
+          <span className="font-semibold tracking-[-0.015em]">CoreFlow</span>
+        </a>
+        <nav aria-label="Main" className="grid gap-0.5">
+          {PLACES.map((p) => link(p, false))}
+        </nav>
+        <div className="mt-auto grid gap-1">
+          <button
+            type="button"
+            onClick={dispatchOpenCommandPalette}
+            aria-label="Open command palette"
+            className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-[0.9375rem] text-[var(--text-muted)] hover:bg-[var(--fill)]"
+          >
+            <Search className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+            Search
+            <kbd className="ml-auto font-sans text-xs">⌘K</kbd>
+          </button>
+          {authenticated && user ? (
+            <button
+              type="button"
+              onClick={() => navigate('account')}
+              className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[0.9375rem] hover:bg-[var(--fill)]"
+            >
+              <span
+                className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-medium text-white"
+                aria-hidden="true"
+              >
+                {user.displayName.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="truncate">{user.displayName}</span>
+            </button>
+          ) : (
+            <Button look="secondary" onClick={openSignInModal}>
+              Sign in
+            </Button>
+          )}
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2 lg:hidden">
+          <a href={hrefFor('overview')} className="flex items-center gap-2 text-[var(--text)] no-underline">
+            <CoreFlowMark className="h-4" />
+            <span className="font-semibold">CoreFlow</span>
+          </a>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={dispatchOpenCommandPalette}
+              aria-label="Search"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center text-[var(--accent-text)]"
+            >
+              <Search className="h-5 w-5" aria-hidden="true" />
+            </button>
+            {authenticated ? null : (
+              <Button look="plain" onClick={openSignInModal}>
+                Sign in
+              </Button>
+            )}
+          </div>
+        </header>
+        {isTool(route) ? <DeveloperBar route={route} /> : null}
+        {children}
+      </div>
+
+      <nav
+        aria-label="Main tabs"
+        className="fixed inset-x-0 bottom-0 z-40 flex border-t border-[var(--border)] bg-[var(--surface)]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      >
+        {PLACES.map((p) => link(p, true))}
+      </nav>
+    </div>
+  );
+}

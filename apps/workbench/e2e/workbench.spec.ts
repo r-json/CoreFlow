@@ -18,7 +18,22 @@ async function noHorizontalScroll(page: Page) {
   expect(scroll, 'page must not scroll sideways').toBeLessThanOrEqual(client);
 }
 
-const ROUTES = ['', 'workspace', 'compose', 'verify', 'inspect', 'vectors', 'errors', 'evidence', 'account'];
+const ROUTES = [
+  '',
+  'payments',
+  'payments/new',
+  'approvals',
+  'activity',
+  'developers',
+  'workspace',
+  'compose',
+  'verify',
+  'inspect',
+  'vectors',
+  'errors',
+  'evidence',
+  'account',
+];
 
 test('every page renders without console errors or sideways scrolling', async ({ page }) => {
   const errors = watchErrors(page);
@@ -30,20 +45,35 @@ test('every page renders without console errors or sideways scrolling', async ({
   expect(errors).toEqual([]);
 });
 
-test('landing hero preset hands off to Workbench and attack simulator catches tamper & replay', async ({ page }) => {
+test('set money aside, approve each stage and see it paid', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('./#/');
-  await expect(
-    page.getByRole('heading', { level: 1, name: /Let your Soroban contract trust off-chain facts/ }),
-  ).toBeVisible();
-  await expect(page.getByText('npx @coreflow/cli create my-app --replay unique-id', { exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'run it from the repository' }).first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /Pay when the work is approved/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Approve and pay 400 USDC' }).click();
+  await expect(page.getByText('Jomar Cruz has been paid 400 USDC so far.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Webhook Settlement' }).click();
-  await page.getByRole('button', { name: /Inspect & Verify/ }).click();
+  await page.getByRole('link', { name: 'Open CoreFlow' }).click();
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await page.getByRole('link', { name: 'See what Ana Reyes sees' }).click();
+  await page.getByRole('button', { name: 'Approve and pay 600 USDC' }).click();
+  await expect(page.getByText('Jomar Cruz was paid 600 USDC.')).toBeVisible();
+  await noHorizontalScroll(page);
 
+  await page.getByText('Proof', { exact: true }).click();
+  await page.getByRole('button', { name: 'Check this proof yourself' }).click();
+  await expect(page.getByText('Passes every check that can run off-chain')).toBeVisible();
+
+  await page.goto('./#/activity');
+  await expect(page.getByText(/approved by Ana Reyes, Jomar Cruz paid/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/approved by Ana Reyes, Jomar Cruz paid/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('compose catches tampering and replay', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./#/compose');
   await expect(page.getByRole('heading', { level: 1, name: 'Compose & sign' })).toBeVisible();
-  await expect(page.getByText('OFFLINE MODE · ZERO NETWORK CALLS')).toBeVisible();
 
   await page.getByRole('button', { name: 'Tamper 1 Byte' }).click();
   await expect(page.getByText(/Byte 150 Tampered/)).toBeVisible();
@@ -115,17 +145,20 @@ test('dual Google/Varial sign-in dialog, 5-step walkthrough, and live ML-DSA-65 
 }) => {
   const errors = watchErrors(page);
   await page.goto('./#/');
-  await page.getByRole('button', { name: 'Connect Varial Wallet' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Sign in to CoreFlow')).toBeVisible();
   await expect(page.getByText(/single-use SEP-53 message challenge/)).toBeVisible();
   await page.getByRole('button', { name: 'Close sign in dialog' }).click();
 
-  await page.getByRole('button', { name: 'Walkthrough', exact: true }).click();
+  await page.goto('./#/compose');
+  await page.keyboard.press('Control+k');
+  await page.getByRole('textbox', { name: 'Search commands' }).fill('walkthrough');
+  await page.keyboard.press('Enter');
   await expect(page.getByText('Account & Stellar Registration')).toBeVisible();
   await page.getByRole('button', { name: 'Dismiss' }).click();
 
   await page.goto('./#/account');
-  await expect(page.getByRole('heading', { level: 1, name: /Account & Post-Quantum Security/ })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
   await page.getByRole('tab', { name: /Post-Quantum \(Protocol 30\)/ }).click();
   await page.getByRole('button', { name: /Generate ML-DSA-65 Keypair & Run Live Verification/ }).click();
   await expect(page.getByText(/PASSED \(3309 bytes/)).toBeVisible();
@@ -139,7 +172,7 @@ test('desktop 1280px and 1440px viewports have zero horizontal scroll', async ({
   const errors = watchErrors(page);
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const r of ['', 'workspace', 'compose', 'inspect', 'account']) {
+    for (const r of ['', 'payments', 'developers', 'workspace', 'compose', 'inspect', 'account']) {
       await page.goto(`./#/${r}`);
       await expect(page.locator('h1')).toBeVisible();
       await noHorizontalScroll(page);

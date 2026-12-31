@@ -76,7 +76,7 @@
 
 ---
 
-### Part F — Carry-Over Cleanup Before Week 3 (PR #28, awaiting merge)
+### Part F — Carry-Over Cleanup Before Week 3 (PR #28)
 
 14. **Open items from Sprints 1 and 2 ([PR #28](https://github.com/r-json/CoreFlow/pull/28)):**
     - "Copy inspect" copies a command that runs, and the site lists only the 7 commands the CLI has. `state` and `simulate` are marked as planned.

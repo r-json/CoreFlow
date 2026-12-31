@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { App } from '../src/App';
@@ -18,14 +18,11 @@ async function openAt(route: string) {
 describe('CoreFlow user onboarding, dual Google/Varial auth, guided UX & Protocol 30 Post-Quantum lab', () => {
   it('renders clean dual Google + Varial auth funnel, sign-in modal, and interactive 5-step walkthrough', async () => {
     const user = await openAt('#/');
-    expect(await screen.findByRole('button', { name: /^Continue with Google$/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Connect Varial Wallet$/i })).toBeInTheDocument();
-    expect(screen.getByText(/Start with Google or bring your Varial wallet\./)).toBeInTheDocument();
-    expect(screen.getByText(/Stellar Protocol 30 Post-Quantum Readiness \(CAP-87\)/)).toBeInTheDocument();
+    await screen.findByRole('heading', { level: 1 });
     expect(document.body.textContent).not.toMatch(/Instant free Stellar address|Free Stellar Address|PAGASA/i);
 
-    // Dual-auth SignInModal exposes both Google OAuth and Varial SEP-53 paths cleanly
-    await user.click(screen.getByRole('button', { name: /^Connect Varial Wallet$/i }));
+    // One sign-in button opens a dialog with both the Google and the Varial paths
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     const signInDialog = screen.getByRole('dialog');
     expect(signInDialog).toBeInTheDocument();
     expect(screen.getByText(/Sign in to CoreFlow/)).toBeInTheDocument();
@@ -33,8 +30,11 @@ describe('CoreFlow user onboarding, dual Google/Varial auth, guided UX & Protoco
     await user.click(screen.getByRole('button', { name: /Close sign in dialog/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    // 5-step interactive walkthrough
-    await user.click(screen.getByRole('button', { name: /^Walkthrough$/i }));
+    // The 5-step walkthrough lives with the developer tools
+    await user.click(
+      within(screen.getByRole('navigation', { name: 'Site' })).getByRole('link', { name: 'Developers' }),
+    );
+    await user.click(await screen.findByRole('button', { name: 'Tutorial' }));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText(/Account & Stellar Registration/)).toBeInTheDocument();
 
@@ -75,7 +75,7 @@ describe('CoreFlow user onboarding, dual Google/Varial auth, guided UX & Protoco
     expect(screen.getByText(/Setup Checklist/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Open Interactive ML-DSA-65 Lab/i }));
-    await screen.findByRole('heading', { level: 1, name: /Account & Post-Quantum Security/ });
+    await screen.findByRole('heading', { level: 1, name: 'Settings' });
 
     await user.click(screen.getByRole('tab', { name: /Post-Quantum \(Protocol 30\)/i }));
     await user.click(screen.getByRole('button', { name: /Generate ML-DSA-65 Keypair & Run Live Verification/i }));

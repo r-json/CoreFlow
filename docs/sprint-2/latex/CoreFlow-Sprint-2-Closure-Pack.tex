@@ -22,7 +22,7 @@
   \cfmetric{Velocity}{34 / 34 SP}{100\% attainment} &
   \cfmetric{Test Pass Rate}{100.00\%}{26 of 26 executed} &
   \cfmetric{Effort}{56.0 h}{of 56.0 h planned (0.00\% var.)} &
-  \cfmetric{Status}{coreflow.asia Live}{PRs \#18\textendash{}\#27 merged \textperiodcentered{} \#28 open} \\
+  \cfmetric{Status}{coreflow.asia Live}{PRs \#18\textendash{}\#28 merged} \\
 \end{tblr}
 \vspace{22pt}
 
@@ -172,7 +172,7 @@
 
 \cfdivider
 
-\subsubsection*{Part F \textemdash{} Carry-Over Cleanup Before Week 3 (PR \#28, awaiting merge)}
+\subsubsection*{Part F \textemdash{} Carry-Over Cleanup Before Week 3 (PR \#28)}
 
 \begin{enumerate}
   \item \textbf{Open items from Sprints 1 and 2 (\href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28}):}
@@ -442,13 +442,13 @@ The Test Pass Rate is calculated as:
   \textbf{DEF-S2-024} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}024} & \cfstatusfail{High} & The site and README showed \cfcode{npx coreflow}. That npm name belongs to an unrelated package, so visitors could download and run someone else's code. & \cfcode{8173666} (PR \#27) & \textbf{Fixed, deployed} \\
   \textbf{DEF-S2-025} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}024} & Medium & \cfcode{npx @\allowbreak{}coreflow/\allowbreak{}cli} was advertised although the package is not on npm yet, so it failed with a 404. Pages now say so and link to steps that work from the repository. & \cfcode{8173666} (PR \#27) & \textbf{Fixed, deployed} \\
   \textbf{DEF-S2-026} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}024} & Medium & Some displayed commands used wrong flags: \cfcode{create} lacked the required \cfcode{--replay}, and \cfcode{diff} used \cfcode{--a} and \cfcode{--b} instead of \cfcode{--file-\allowbreak{}a} and \cfcode{--file-\allowbreak{}b}. & \cfcode{8173666} (PR \#27) & \textbf{Fixed, deployed} \\
-  \textbf{DEF-S2-027} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Medium & "Copy inspect" copied a shortened preimage and options \cfcode{inspect} does not have, so the command could not run. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed, awaiting merge} \\
-  \textbf{DEF-S2-028} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Medium & The site listed \cfcode{state} and \cfcode{simulate}, which the CLI does not have yet. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed, awaiting merge} \\
-  \textbf{DEF-S2-029} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Low & The \cfcode{create}, \cfcode{explain} and \cfcode{diff} samples differed from real output. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed, awaiting merge} \\
-  \textbf{DEF-S2-030} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Medium & The \cfcode{verify --json} samples were invented. One showed \cfcode{verify} reporting 1106, which only the contract can detect. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed, awaiting merge} \\
-  \textbf{DEF-S2-031} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Low & The landing page claimed 10,000+ generated claims per CI run, but no property suite exists yet. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed, awaiting merge} \\
-  \textbf{DEF-S2-032} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}026} & Medium & The daily sponsor ceiling counted wallet rows, so deleting accounts reset it. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed, awaiting merge} \\
-  \textbf{DEF-S2-033} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}026} & Medium & Setting \cfcode{WALLET\_\allowbreak{}ENCRYPTION\_\allowbreak{}KEY} after launch would have made every existing Testnet wallet undecryptable. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed, awaiting merge} \\
+  \textbf{DEF-S2-027} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Medium & "Copy inspect" copied a shortened preimage and options \cfcode{inspect} does not have, so the command could not run. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed \& Deployed} \\
+  \textbf{DEF-S2-028} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Medium & The site listed \cfcode{state} and \cfcode{simulate}, which the CLI does not have yet. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed \& Deployed} \\
+  \textbf{DEF-S2-029} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Low & The \cfcode{create}, \cfcode{explain} and \cfcode{diff} samples differed from real output. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed \& Deployed} \\
+  \textbf{DEF-S2-030} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Medium & The \cfcode{verify --json} samples were invented. One showed \cfcode{verify} reporting 1106, which only the contract can detect. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed \& Deployed} \\
+  \textbf{DEF-S2-031} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}025} & Low & The landing page claimed 10,000+ generated claims per CI run, but no property suite exists yet. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed \& Deployed} \\
+  \textbf{DEF-S2-032} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}026} & Medium & The daily sponsor ceiling counted wallet rows, so deleting accounts reset it. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed \& Deployed} \\
+  \textbf{DEF-S2-033} & \cfcode{TC-\allowbreak{}S2-\allowbreak{}026} & Medium & Setting \cfcode{WALLET\_\allowbreak{}ENCRYPTION\_\allowbreak{}KEY} after launch would have made every existing Testnet wallet undecryptable. & \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} & \textbf{Fixed \& Deployed} \\
 \end{longtblr}
 }
 \begin{landscape}
@@ -515,7 +515,7 @@ The Test Pass Rate is calculated as:
 \begin{itemize}
   \item \textbf{Sprint:} Sprint 2 / Week 2 (\cfcode{kit/\allowbreak{}v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} Milestones M1\textendash{}M2 + Live \cfcode{coreflow.\allowbreak{}asia} User Onboarding, Protocol 30 Post-Quantum Lab \& Enterprise UX / Motion Craft Expansion)
   \item \textbf{Deliverables Under Review:} \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} CI tarball (\href{https://github.com/r-json/CoreFlow/pull/18}{PR \#18}) + Live \cfcode{https:\allowbreak{}/\allowbreak{}/\allowbreak{}coreflow.\allowbreak{}asia} User Onboarding Platform (\href{https://github.com/r-json/CoreFlow/pull/22}{PR \#22}, \href{https://github.com/r-json/CoreFlow/pull/23}{PR \#23}, \cfcode{f1729f7}) + Enterprise UX \& Unified Motion System (\href{https://github.com/r-json/CoreFlow/pull/24}{PR \#24}, \cfcode{b4937de}) + 3 Confirmed Live Stellar Testnet Signup Proofs (Ledgers \cfcode{6406543}, \cfcode{6406544} \& Live Prod \cfcode{coreflow.\allowbreak{}asia} Ledger \cfcode{6407292})
-  \item \textbf{Verification Summary:} \textbf{26/26 Sprint 2 Test Cases PASS (\cfcode{100.\allowbreak{}00\%}) \textperiodcentered{} 11 post-closure defects fixed and deployed in \href{https://github.com/r-json/CoreFlow/pull/26}{PR \#26}; 3 CLI command defects fixed and deployed in \href{https://github.com/r-json/CoreFlow/pull/27}{PR \#27}; 7 carry-over defects fixed in \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28}, awaiting merge \textperiodcentered{} Zero Frozen-Scope Modifications \textperiodcentered{} Live in Production (\cfcode{https:\allowbreak{}/\allowbreak{}/\allowbreak{}coreflow.\allowbreak{}asia})}
+  \item \textbf{Verification Summary:} \textbf{26/26 Sprint 2 Test Cases PASS (\cfcode{100.\allowbreak{}00\%}) \textperiodcentered{} 11 post-closure defects fixed and deployed in \href{https://github.com/r-json/CoreFlow/pull/26}{PR \#26}; 3 CLI command defects fixed and deployed in \href{https://github.com/r-json/CoreFlow/pull/27}{PR \#27}; 7 carry-over defects fixed and deployed in \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} \textperiodcentered{} Zero Frozen-Scope Modifications \textperiodcentered{} Live in Production (\cfcode{https:\allowbreak{}/\allowbreak{}/\allowbreak{}coreflow.\allowbreak{}asia})}
 \end{itemize}
 
 \cfdivider
@@ -556,7 +556,7 @@ The Test Pass Rate is calculated as:
 
 \subsubsection*{Post-Closure Audit (31 December 2026)}
 
-An audit of the live onboarding flow found 11 defects after this pack was first closed: 5 High, 4 Medium and 2 Low (\cfcode{DEF-\allowbreak{}S2-\allowbreak{}013} to \cfcode{DEF-\allowbreak{}S2-\allowbreak{}023}). All are fixed with regression tests in \href{https://github.com/r-json/CoreFlow/pull/26}{PR \#26}. DoD-06 and DoD-07 describe the original go-live checks, which did not cover these failure paths. PR \#26 was merged and deployed on 31 December 2026 (\cfcode{04e38bb}), with CI green on \cfcode{main}. The live sign-in dialog and API responses were checked after the deploy. A follow-up check of the CLI commands shown to visitors found 3 more defects (\cfcode{DEF-\allowbreak{}S2-\allowbreak{}024} to \cfcode{DEF-\allowbreak{}S2-\allowbreak{}026}), fixed and deployed in \href{https://github.com/r-json/CoreFlow/pull/27}{PR \#27} (\cfcode{2599474}). A final review before Week 3 found 7 more (\cfcode{DEF-\allowbreak{}S2-\allowbreak{}027} to \cfcode{DEF-\allowbreak{}S2-\allowbreak{}033}), fixed in \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} and awaiting merge. Sign-off should wait until PR \#28 is merged and one live Google sign-in and one live Varial sign-in have been completed.
+An audit of the live onboarding flow found 11 defects after this pack was first closed: 5 High, 4 Medium and 2 Low (\cfcode{DEF-\allowbreak{}S2-\allowbreak{}013} to \cfcode{DEF-\allowbreak{}S2-\allowbreak{}023}). All are fixed with regression tests in \href{https://github.com/r-json/CoreFlow/pull/26}{PR \#26}. DoD-06 and DoD-07 describe the original go-live checks, which did not cover these failure paths. PR \#26 was merged and deployed on 31 December 2026 (\cfcode{04e38bb}), with CI green on \cfcode{main}. The live sign-in dialog and API responses were checked after the deploy. A follow-up check of the CLI commands shown to visitors found 3 more defects (\cfcode{DEF-\allowbreak{}S2-\allowbreak{}024} to \cfcode{DEF-\allowbreak{}S2-\allowbreak{}026}), fixed and deployed in \href{https://github.com/r-json/CoreFlow/pull/27}{PR \#27} (\cfcode{2599474}). A final review before Week 3 found 7 more (\cfcode{DEF-\allowbreak{}S2-\allowbreak{}027} to \cfcode{DEF-\allowbreak{}S2-\allowbreak{}033}), fixed and deployed in \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} (\cfcode{042efb7}). Sign-off should wait until one live Google sign-in and one live Varial sign-in have been completed.
 
 \cfdivider
 

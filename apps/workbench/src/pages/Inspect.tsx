@@ -138,7 +138,6 @@ export function Inspect() {
   return (
     <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
-        eyebrow={inspectFocus === 'diff' ? 'Mode 3 · Byte-by-Byte Diff' : 'Mode 2 · 256-Byte X-Ray'}
         title="Inspect & diff"
         lede="X-ray every offset of a 256-byte claim preimage, check an Ed25519 signature against those exact bytes, and diff two claims to pinpoint the first differing field."
       >
@@ -150,10 +149,10 @@ export function Inspect() {
         <section className="wb-card grid gap-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
-              <Binary className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+              <Binary className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
               Claim Preimage &amp; Signature
             </h2>
-            <span className="font-mono text-[11px] text-[var(--text-muted)]">256 bytes = 512 hex chars</span>
+            <span className="font-mono text-xs text-[var(--text-muted)]">256 bytes = 512 hex chars</span>
           </div>
           <Field
             label="Preimage (hex)"
@@ -191,7 +190,7 @@ export function Inspect() {
               />
             )}
           </Field>
-          <div className="flex flex-wrap items-center gap-2.5 border-t border-dashed border-[var(--border)] pt-3">
+          <div className="flex flex-wrap items-center gap-2.5 border-t border-[var(--border)] pt-3">
             <button
               type="button"
               onClick={tamper}
@@ -210,18 +209,18 @@ export function Inspect() {
         <div className="grid gap-5">
           <section
             ref={diffSectionRef}
-            className={`wb-card grid gap-3 ${inspectFocus === 'diff' ? 'ring-2 ring-[#0070F3]/35' : ''}`}
+            className={`wb-card grid gap-3 ${inspectFocus === 'diff' ? 'ring-2 ring-[var(--accent)]/35' : ''}`}
           >
             <div className="flex items-center justify-between gap-2">
               <h2 className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
-                <GitCompareArrows className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+                <GitCompareArrows className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
                 Byte-by-Byte Diff
               </h2>
               {firstDiff ? (
                 <button
                   type="button"
                   onClick={jumpToFirstDiff}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0052CC] cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--accent-text)] cursor-pointer"
                 >
                   Jump to {firstDiff.name} (byte {firstDiff.offset})
                   <ArrowDownRight className="h-3 w-3" aria-hidden="true" />
@@ -372,28 +371,23 @@ export function Inspect() {
             </div>
 
             {/* Pure-Black OLED 256-Byte X-Ray Panel */}
-            <section className="oled-card p-5 text-white" aria-labelledby="xray-title">
+            <section className="wb-card" aria-labelledby="xray-title">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 id="xray-title" className="text-sm font-bold tracking-tight text-white">
+                  <h2 id="xray-title" className="text-base font-semibold">
                     256-Byte X-Ray
                   </h2>
-                  <p className="text-xs text-neutral-400">
+                  <p className="text-xs text-[var(--text-muted)]">
                     Hover or focus any field pill or byte cell to inspect its exact offset and highlight its row below.
                   </p>
                 </div>
                 {result.inspection.decoded ? (
-                  <Status kind="pass" dark>
-                    Wire version 1
-                  </Status>
+                  <Status kind="pass">Wire version 1</Status>
                 ) : (
-                  <Status kind="fail" dark>
-                    Not a v1 preimage
-                  </Status>
+                  <Status kind="fail">Not a v1 preimage</Status>
                 )}
               </div>
               <ByteMap
-                dark
                 diff={diffSet}
                 preimageHex={result.preimageHex}
                 activeField={activeField}
@@ -445,7 +439,7 @@ export function Inspect() {
                         <tr key={d.name} className="row-diff">
                           <th scope="row">
                             <code className="text-xs font-semibold">{d.name}</code>
-                            <div className="font-mono text-[11px] font-normal text-[var(--text-muted)]">
+                            <div className="font-mono text-xs font-normal text-[var(--text-muted)]">
                               bytes {d.offset}..{d.offset + d.size - 1}
                             </div>
                           </th>

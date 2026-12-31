@@ -108,7 +108,7 @@ export async function verifyGoogleIdToken(
   };
 }
 
-export function createGoogleOAuthStart(config: PlatformConfig, returnTo = '/#/workspace'): {
+export function createGoogleOAuthStart(config: PlatformConfig, returnTo = '/#/payments'): {
   authUrl: string;
   signedStateCookie: string;
 } {
@@ -120,7 +120,7 @@ export function createGoogleOAuthStart(config: PlatformConfig, returnTo = '/#/wo
   const codeVerifier = generateOpaqueToken(32);
   const codeChallenge = pkceCodeChallenge(codeVerifier);
 
-  const safeReturnTo = returnTo.startsWith('/#/') ? returnTo : '/#/workspace';
+  const safeReturnTo = returnTo.startsWith('/#/') ? returnTo : '/#/payments';
   const payload: OAuthStateCookie = {
     state,
     codeVerifier,

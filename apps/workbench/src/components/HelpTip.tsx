@@ -32,7 +32,7 @@ export function HelpTip({ term, plainEnglish, detail }: { term: string; plainEng
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={`Explain ${term}`}
-        className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--text-muted)] transition hover:bg-[var(--surface-2)] hover:text-[#0070F3] cursor-pointer"
+        className="ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full text-[var(--text-muted)] transition hover:bg-[var(--surface-2)] hover:text-[var(--accent-text)] cursor-pointer"
       >
         <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -61,7 +61,7 @@ export function HelpTip({ term, plainEnglish, detail }: { term: string; plainEng
             </span>
             <span className="mt-1 block leading-relaxed text-[var(--text-muted)]">{plainEnglish}</span>
             {detail ? (
-              <span className="mt-1.5 block rounded-lg bg-[var(--surface-2)] px-2 py-1 font-mono text-[10.5px] text-[var(--text-muted)]">
+              <span className="mt-1.5 block rounded-lg bg-[var(--surface-2)] px-2 py-1 font-mono text-xs text-[var(--text-muted)]">
                 {detail}
               </span>
             ) : null}

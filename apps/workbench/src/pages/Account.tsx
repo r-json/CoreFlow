@@ -192,9 +192,8 @@ export function Account() {
   return (
     <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
-        eyebrow="Account, Data Authority & Security"
-        title="Account & Post-Quantum Security"
-        lede="You own your CoreFlow identity and data. Edit your profile, inspect your verifiable Stellar signup transaction, export keys or JSON archives, explore Stellar Protocol 30 ML-DSA-65, or permanently delete your account anytime."
+        title="Settings"
+        lede="Your profile, Testnet wallet, keys and data. You can export everything or delete your account at any time."
       >
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -202,7 +201,7 @@ export function Account() {
             onClick={() => openTutorial(0)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer"
           >
-            <Compass className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
+            <Compass className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
             Replay Tutorial
           </button>
           {authenticated ? (
@@ -218,7 +217,7 @@ export function Account() {
             <button
               type="button"
               onClick={openSignInModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#0058CC] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
             >
               <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Sign in
@@ -233,7 +232,7 @@ export function Account() {
           <button
             type="button"
             onClick={() => navigate('overview')}
-            className="mt-2 inline-flex items-center rounded-lg bg-[#0A0A0A] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+            className="mt-2 inline-flex items-center rounded-full bg-[var(--fill)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] cursor-pointer"
           >
             Return to Home
           </button>
@@ -274,7 +273,10 @@ export function Account() {
                   className="absolute inset-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xs"
                 />
               ) : null}
-              <Icon className={`relative z-10 h-3.5 w-3.5 ${active ? 'text-[#0070F3]' : ''}`} aria-hidden="true" />
+              <Icon
+                className={`relative z-10 h-3.5 w-3.5 ${active ? 'text-[var(--accent-text)]' : ''}`}
+                aria-hidden="true"
+              />
               <span className="relative z-10">{item.label}</span>
             </button>
           );
@@ -313,7 +315,7 @@ export function Account() {
                       <button
                         type="button"
                         onClick={openSignInModal}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
                       >
                         Sign in with Google or Varial
                       </button>
@@ -416,7 +418,7 @@ export function Account() {
                     <div>
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0058CC] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] cursor-pointer"
                       >
                         Save Profile Changes
                       </button>
@@ -441,7 +443,7 @@ export function Account() {
                     <button
                       type="button"
                       onClick={openSignInModal}
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
                     >
                       Sign in with Google or Varial
                     </button>
@@ -459,7 +461,7 @@ export function Account() {
                             plainEnglish="Every new CoreFlow account logs a Stellar transaction with a salted SHA-256 commitment in Memo.hash (never raw email PII). Google signups use CAP-33 sponsored reserves; Varial signups authenticate via SEP-53 and record a registration transaction from the sponsor."
                           />
                         </h2>
-                        <span className="rounded-full border border-emerald-500/30 bg-[var(--ok-soft)] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--ok)]">
+                        <span className="rounded-full border border-emerald-500/30 bg-[var(--ok-soft)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--ok)]">
                           {primaryWallet.provisioningStatus} · {primaryWallet.network}
                         </span>
                       </div>
@@ -490,7 +492,7 @@ export function Account() {
                                   target="_blank"
                                   rel="noreferrer"
                                   onClick={() => markChecklist('viewedReceipt')}
-                                  className="inline-flex items-center gap-1 font-semibold text-[#0070F3] no-underline hover:underline"
+                                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent-text)] no-underline hover:underline"
                                 >
                                   Open Transaction on Stellar Expert
                                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -512,7 +514,7 @@ export function Account() {
                             <button
                               type="button"
                               onClick={() => void retrySponsor()}
-                              className="rounded-lg bg-[#0A0A0A] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                              className="rounded-full bg-[var(--fill)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] cursor-pointer"
                             >
                               Retry On-Chain Sponsorship
                             </button>
@@ -546,7 +548,7 @@ export function Account() {
                               type="button"
                               disabled={!confirmExportChecked}
                               onClick={() => void handleExportSecret()}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A0A0A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#27272A] cursor-pointer disabled:opacity-40"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fill)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--fill-hover)] cursor-pointer disabled:opacity-40"
                             >
                               <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
                               Reveal My Secret Key
@@ -599,7 +601,7 @@ export function Account() {
                         </div>
                         <button
                           type="submit"
-                          className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 text-xs font-semibold text-white hover:bg-[#0058CC] cursor-pointer"
+                          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
                         >
                           <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
                           Link Address
@@ -619,7 +621,7 @@ export function Account() {
                             >
                               <div>
                                 <span className="font-mono font-semibold text-[var(--text)]">{w.publicKey}</span>
-                                <span className="ml-2 rounded bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+                                <span className="ml-2 rounded bg-[var(--surface)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
                                   {w.accountType}
                                 </span>
                               </div>
@@ -646,7 +648,7 @@ export function Account() {
                 <div className="wb-card grid gap-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#A800D0]">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--purple)]">
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
                         Official Stellar Post-Quantum Skill (Protocol 30 / CAP-87)
                       </span>
@@ -658,7 +660,7 @@ export function Account() {
                       href="https://github.com/stellar/stellar-dev-skill/tree/main/skills/stellar-post-quantum"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0070F3] no-underline hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] no-underline hover:underline"
                     >
                       stellar-post-quantum docs
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -675,10 +677,10 @@ export function Account() {
                   </p>
 
                   {/* Honest Stage 1 vs Stage 2 table */}
-                  <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
+                  <div className="relative overflow-x-auto rounded-xl border border-[var(--border)]">
                     <table className="w-full border-collapse text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[var(--border)] bg-[var(--surface-2)] text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <tr className="border-b border-[var(--border)] bg-[var(--surface-2)] text-xs uppercase tracking-wider text-[var(--text-muted)]">
                           <th className="px-3 py-2">Stellar Account Type</th>
                           <th className="px-3 py-2">Post-Quantum Today?</th>
                           <th className="px-3 py-2">Protocol 30 Security Notes</th>
@@ -687,7 +689,7 @@ export function Account() {
                       <tbody className="divide-y divide-[var(--border)]">
                         <tr>
                           <td className="px-3 py-2 font-mono font-semibold">Soroban Smart Account (`C...`)</td>
-                          <td className="px-3 py-2 font-semibold text-emerald-600">Yes (Stage 1 Live)</td>
+                          <td className="px-3 py-2 font-semibold text-[var(--ok)]">Yes (Stage 1 Live)</td>
                           <td className="px-3 py-2 text-[var(--text-muted)]">
                             Uses CAP-87 <code className="font-mono">ml_dsa_65_verify</code> in{' '}
                             <code className="font-mono">__check_auth</code>. Store 32-byte{' '}
@@ -699,7 +701,7 @@ export function Account() {
                           <td className="px-3 py-2 font-mono font-semibold">
                             Classic Account (`G...`, Varial, Embedded)
                           </td>
-                          <td className="px-3 py-2 font-semibold text-amber-600">Stage 2 Planned (Q1 2027)</td>
+                          <td className="px-3 py-2 font-semibold text-[var(--warn)]">Stage 2 Planned (Q1 2027)</td>
                           <td className="px-3 py-2 text-[var(--text-muted)]">
                             In-place ML-DSA signers via <code className="font-mono">set_options</code> planned next;
                             same <code className="font-mono">G...</code> address. Fee-payer envelopes remain Ed25519
@@ -744,7 +746,7 @@ export function Account() {
                       <button
                         type="button"
                         onClick={handleGeneratePqKey}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#A800D0] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--purple)] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90 cursor-pointer"
                       >
                         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                         Generate ML-DSA-65 Keypair &amp; Run Live Verification
@@ -779,7 +781,7 @@ export function Account() {
                               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                               Valid ML-DSA-65 Sig
                             </span>
-                            <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)] [font-variant-numeric:tabular-nums]">
+                            <p className="mt-0.5 font-mono text-xs text-[var(--text-muted)] [font-variant-numeric:tabular-nums]">
                               {pqDemo.validSignaturePassed ? 'PASSED' : 'FAILED'} ({pqDemo.signatureBytes} bytes ·{' '}
                               {pqDemo.elapsedMs}ms)
                             </p>
@@ -794,7 +796,7 @@ export function Account() {
                               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                               1-Bit Tamper Blocked
                             </span>
-                            <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                               {pqDemo.tamperedBitRejected ? 'REJECTED (PASS)' : 'UNEXPECTED'}
                             </p>
                           </motion.div>
@@ -808,13 +810,13 @@ export function Account() {
                               <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                               Wrong Context Blocked
                             </span>
-                            <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
                               {pqDemo.contextMismatchRejected ? 'REJECTED (PASS)' : 'UNEXPECTED'}
                             </p>
                           </motion.div>
                         </div>
 
-                        <div className="grid gap-1.5 font-mono text-[11px]">
+                        <div className="grid gap-1.5 font-mono text-xs">
                           <p>
                             <span className="text-[var(--text-muted)]">
                               Public Key ({pqKeypair.publicKeyBytes} B):{' '}
@@ -834,12 +836,12 @@ export function Account() {
                             <button
                               type="button"
                               onClick={() => void handleRegisterPqToAccount()}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#0058CC] cursor-pointer"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
                             >
                               Register `key_data` Hash to My CoreFlow Account (Add-First Safe Step)
                             </button>
                             {pqSaveMsg ? (
-                              <span className="text-xs font-medium text-emerald-700">{pqSaveMsg}</span>
+                              <span className="text-xs font-medium text-[var(--ok)]">{pqSaveMsg}</span>
                             ) : null}
                           </div>
                         ) : null}
@@ -848,7 +850,7 @@ export function Account() {
 
                     {pqWallet ? (
                       <Callout tone="ok" title={`Saved Post-Quantum Readiness Record (${pqWallet.pqLifecycleState})`}>
-                        <p className="font-mono text-[11px]">
+                        <p className="font-mono text-xs">
                           Scheme: {pqWallet.keyScheme} · Context: {pqWallet.mlDsaContext ?? '(empty)'} · SHA-256:{' '}
                           {pqWallet.publicKeyHash}
                         </p>
@@ -875,7 +877,7 @@ export function Account() {
                     <button
                       type="button"
                       onClick={openSignInModal}
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
                     >
                       Sign in with Google or Varial
                     </button>
@@ -895,7 +897,7 @@ export function Account() {
                           download
                           className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--text)] no-underline transition hover:bg-[var(--surface-2)]"
                         >
-                          <Download className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
+                          <Download className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
                           Download Account Data (JSON)
                         </a>
                       </div>
@@ -922,7 +924,7 @@ export function Account() {
                           </button>
                         ) : null}
                       </div>
-                      {sessionMsg ? <p className="text-xs font-medium text-emerald-700">{sessionMsg}</p> : null}
+                      {sessionMsg ? <p className="text-xs font-medium text-[var(--ok)]">{sessionMsg}</p> : null}
                       <ul className="m-0 grid list-none gap-2 p-0">
                         {sessions.map((s) => (
                           <li
@@ -933,9 +935,9 @@ export function Account() {
                               <span className="font-semibold text-[var(--text)]">
                                 {s.isCurrent ? 'Current session' : 'Other session'}
                               </span>
-                              <span className="ml-2 font-mono text-[11px] text-[var(--text-muted)]">{s.ipPrefix}</span>
+                              <span className="ml-2 font-mono text-xs text-[var(--text-muted)]">{s.ipPrefix}</span>
                             </div>
-                            <span className="text-[11px] text-[var(--text-muted)]">
+                            <span className="text-xs text-[var(--text-muted)]">
                               Last active {new Date(s.lastSeenAt).toLocaleString()}
                             </span>
                           </li>
@@ -962,7 +964,7 @@ export function Account() {
                           </strong>
                         ) : null}
                       </p>
-                      <p className="text-[11px] text-[var(--text-muted)]">
+                      <p className="text-xs text-[var(--text-muted)]">
                         Blockchain transparency note: because Stellar is an immutable public ledger, the historical
                         sponsored creation transaction remains on-chain, but deleting your account salt renders it
                         completely anonymous and unlinkable to your identity.

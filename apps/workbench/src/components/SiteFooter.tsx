@@ -1,161 +1,48 @@
-import { ArrowUpRight } from 'lucide-react';
 import { REPO_URL, repoLink } from '../lib/data';
-import { hrefFor, type Route } from '../lib/router';
-import { CoreFlowMark } from './BrandMark';
 
 export type Theme = 'system' | 'light' | 'dark';
 
-const FOOTER_ROUTES: { route: Route; label: string }[] = [
-  { route: 'overview', label: 'Overview' },
-  { route: 'workspace', label: 'Workspace' },
-  { route: 'compose', label: 'Compose & sign' },
-  { route: 'verify', label: 'Verify' },
-  { route: 'inspect', label: 'Inspect & diff' },
-  { route: 'vectors', label: 'Test vectors' },
-  { route: 'errors', label: 'Error codes' },
-  { route: 'evidence', label: 'Testnet evidence' },
-  { route: 'account', label: 'Account & PQ' },
+const LINKS = [
+  { href: REPO_URL, label: 'GitHub' },
+  { href: repoLink('docs/kit/security-model.md'), label: 'Security' },
+  { href: repoLink('docs/kit/claim-format.md'), label: 'Claim format' },
 ];
 
-export function SiteFooter({
-  route,
-  theme,
-  onThemeChange,
-  showWorkbenchNav = false,
-  darkSurface = false,
-}: {
-  route: Route;
-  theme: Theme;
-  onThemeChange: (t: Theme) => void;
-  showWorkbenchNav?: boolean;
-  darkSurface?: boolean;
-}) {
+export function SiteFooter({ theme, onThemeChange }: { theme: Theme; onThemeChange: (t: Theme) => void }) {
   return (
-    <footer
-      className={
-        darkSurface
-          ? 'border-t border-white/10 bg-black text-neutral-400'
-          : 'border-t border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
-      }
-    >
-      <div className="mx-auto max-w-[1360px] px-4 py-10 sm:px-6">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="grid gap-2">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <CoreFlowMark className={darkSurface ? 'h-6' : 'h-4.5'} onDark={darkSurface} />
-              <span
-                className={`text-sm font-bold tracking-[-0.02em] ${darkSurface ? 'text-white' : 'text-[var(--text)]'}`}
-              >
-                CoreFlow
-              </span>
-              <span
-                className={`rounded-full border px-2 py-0.5 font-mono text-[10.5px] font-medium ${
-                  darkSurface
-                    ? 'border-white/15 bg-white/5 text-neutral-300'
-                    : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)]'
+    <footer className="border-t border-[var(--border)] text-sm text-[var(--text-muted)]">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-8 gap-y-4 px-4 py-6 sm:px-6">
+        <p className="max-w-md">
+          CoreFlow is unaudited and runs on Stellar Testnet only. Do not use it with real money.
+        </p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          {LINKS.map((l) => (
+            <a
+              key={l.label}
+              href={l.href}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[var(--text-muted)] no-underline hover:text-[var(--text)]"
+            >
+              {l.label}
+            </a>
+          ))}
+          <div className="inline-flex rounded-lg bg-[var(--fill)] p-0.5" role="group" aria-label="Colour theme">
+            {(['system', 'light', 'dark'] as Theme[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={theme === t}
+                onClick={() => onThemeChange(t)}
+                className={`cursor-pointer rounded-md px-2.5 py-1 text-xs ${
+                  theme === t ? 'bg-[var(--surface)] font-medium text-[var(--text)] shadow-sm' : ''
                 }`}
               >
-                Apache-2.0 · Unaudited 0.x Alpha · Stellar Testnet Only
-              </span>
-            </div>
-            <p className="max-w-2xl text-xs leading-relaxed">
-              Offline Browser Workbench · Zero network calls · Never asks for a real secret key. Do not use CoreFlow 0.x
-              alpha to protect real Mainnet value.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noreferrer"
-              className={`inline-flex items-center gap-1 font-mono text-xs font-medium no-underline transition ${
-                darkSurface ? 'text-neutral-300 hover:text-white' : 'text-[var(--text)] hover:text-[#0070F3]'
-              }`}
-            >
-              github.com/r-json/CoreFlow
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            <span className="opacity-30">·</span>
-            <a
-              href={repoLink('docs/kit/claim-format.md')}
-              target="_blank"
-              rel="noreferrer"
-              className={`text-xs font-medium no-underline transition ${
-                darkSurface ? 'text-neutral-300 hover:text-white' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-            >
-              Claim Format Spec
-            </a>
-            <span className="opacity-30">·</span>
-            <a
-              href={repoLink('docs/kit/security-model.md')}
-              target="_blank"
-              rel="noreferrer"
-              className={`text-xs font-medium no-underline transition ${
-                darkSurface ? 'text-neutral-300 hover:text-white' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-            >
-              Security Model
-            </a>
-            <div
-              className={`ml-1 inline-flex items-center gap-0.5 rounded-lg border p-0.5 ${
-                darkSurface ? 'border-white/15 bg-white/5' : 'border-[var(--border)] bg-[var(--surface-2)]'
-              }`}
-              role="group"
-              aria-label="Colour theme"
-            >
-              {(['system', 'light', 'dark'] as Theme[]).map((t) => {
-                const active = theme === t;
-                return (
-                  <button
-                    key={t}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => onThemeChange(t)}
-                    className={`rounded-md px-2 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                      active
-                        ? 'bg-[#0070F3] text-white'
-                        : darkSurface
-                          ? 'text-neutral-400 hover:text-white'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-                    }`}
-                  >
-                    {t[0]!.toUpperCase() + t.slice(1)}
-                  </button>
-                );
-              })}
-            </div>
+                {t[0]!.toUpperCase() + t.slice(1)}
+              </button>
+            ))}
           </div>
         </div>
-
-        {showWorkbenchNav ? (
-          <nav
-            id="primary-nav"
-            aria-label="Workbench"
-            className={`mt-6 flex flex-wrap items-center gap-2 border-t pt-5 text-xs ${
-              darkSurface ? 'border-white/10' : 'border-dashed border-[var(--border)]'
-            }`}
-          >
-            <span className="mr-1 font-mono text-[10.5px] uppercase tracking-wider opacity-60">Workbench routes:</span>
-            {FOOTER_ROUTES.map((item) => (
-              <a
-                key={item.route}
-                href={hrefFor(item.route)}
-                aria-current={route === item.route ? 'page' : undefined}
-                className={`rounded-md px-2.5 py-1 font-medium no-underline transition ${
-                  route === item.route
-                    ? 'bg-[#0070F3]/15 font-semibold text-[#0070F3]'
-                    : darkSurface
-                      ? 'text-neutral-400 hover:bg-white/5 hover:text-white'
-                      : 'text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]'
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        ) : null}
       </div>
     </footer>
   );

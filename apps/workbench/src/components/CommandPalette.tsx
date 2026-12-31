@@ -20,6 +20,10 @@ import {
   Sun,
   Terminal,
   User,
+  ArrowLeftRight,
+  CircleCheck,
+  Clock,
+  Code2,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../auth';
@@ -110,11 +114,47 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'nav-overview',
         group: 'Navigate',
-        label: 'Overview',
+        label: 'Home page',
         hint: '#/',
         keywords: 'home landing overview start',
         icon: Home,
         run: () => navigate('overview'),
+      },
+      {
+        id: 'nav-payments',
+        group: 'Navigate',
+        label: 'Payments',
+        hint: '#/payments',
+        keywords: 'payments pay hold escrow release',
+        icon: ArrowLeftRight,
+        run: () => navigate('payments'),
+      },
+      {
+        id: 'nav-approvals',
+        group: 'Navigate',
+        label: 'Approvals',
+        hint: '#/approvals',
+        keywords: 'approve release sign off',
+        icon: CircleCheck,
+        run: () => navigate('approvals'),
+      },
+      {
+        id: 'nav-activity',
+        group: 'Navigate',
+        label: 'Activity',
+        hint: '#/activity',
+        keywords: 'history log export csv',
+        icon: Clock,
+        run: () => navigate('activity'),
+      },
+      {
+        id: 'nav-developers',
+        group: 'Navigate',
+        label: 'Developers',
+        hint: '#/developers',
+        keywords: 'developer sdk cli api code',
+        icon: Code2,
+        run: () => navigate('developers'),
       },
       {
         id: 'nav-workspace',
@@ -182,7 +222,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'nav-account',
         group: 'Navigate',
-        label: 'Account & Post-Quantum Lab (ML-DSA-65)',
+        label: 'Settings',
         hint: '#/account',
         keywords: 'account profile keys export delete post quantum ml-dsa protocol 30',
         icon: User,
@@ -398,9 +438,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
               ) : (
                 grouped.map(({ group, entries }) => (
                   <div key={group} className="mb-2 last:mb-0">
-                    <p className="m-0 px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                      {group}
-                    </p>
+                    <p className="m-0 px-2.5 py-1.5 text-xs font-semibold text-[var(--text-muted)]">{group}</p>
                     <div className="grid gap-0.5">
                       {entries.map(({ item, flatIndex }) => {
                         const Icon = item.icon;
@@ -424,13 +462,13 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
                             ) : null}
                             <span className="relative z-10 flex min-w-0 items-center gap-2.5">
                               <Icon
-                                className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[#0070F3]' : 'text-[var(--text-muted)]'}`}
+                                className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'}`}
                                 aria-hidden="true"
                               />
                               <span className="truncate font-medium text-[var(--text)]">{item.label}</span>
                             </span>
                             {item.hint ? (
-                              <span className="relative z-10 shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
+                              <span className="relative z-10 shrink-0 font-mono text-xs text-[var(--text-muted)]">
                                 {item.hint}
                               </span>
                             ) : null}
@@ -444,7 +482,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
             </div>
 
             {/* Footer Hints */}
-            <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--surface-2)]/60 px-4 py-2 text-[11px] text-[var(--text-muted)]">
+            <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--surface-2)]/60 px-4 py-2 text-xs text-[var(--text-muted)]">
               <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-1">
                   <kbd className="wb-kbd">↑</kbd>
@@ -456,7 +494,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
                   <span>Select</span>
                 </span>
               </div>
-              <span className="inline-flex items-center gap-1 font-mono text-[10.5px]">
+              <span className="inline-flex items-center gap-1 font-mono text-xs">
                 <Copy className="h-3 w-3 opacity-60" aria-hidden="true" />
                 CoreFlow Command
               </span>
