@@ -26,7 +26,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
 
   return (
     <section className="wb-card grid gap-4" aria-labelledby={`run-${run.runId}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[var(--border)] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
         <h2 id={`run-${run.runId}`} className="font-mono text-base font-bold text-[var(--text)]">
           Run {run.runId}
         </h2>
@@ -51,7 +51,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
               href={`${EXPLORER}/contract/${contractId}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-[#0070F3] no-underline hover:underline"
+              className="inline-flex items-center gap-1 font-mono text-[var(--accent-text)] no-underline hover:underline"
             >
               <span>{contractId}</span>
               <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -94,7 +94,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
                     href={`${EXPLORER}/tx/${s.txHash}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="mono text-xs text-[#0070F3] no-underline hover:underline"
+                    className="mono text-xs text-[var(--accent-text)] no-underline hover:underline"
                   >
                     {middleTruncate(String(s.txHash), 8)}
                     <span className="visually-hidden"> (opens Stellar Expert)</span>
@@ -125,9 +125,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
       </div>
 
       <div className="grid gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)]/70 p-4">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-          Re-verified here, offline
-        </h3>
+        <h3 className="text-xs font-semibold text-[var(--text-muted)]">Re-verified here, offline</h3>
         <ul className="m-0 grid list-none gap-1.5 p-0">
           <li>
             {check.preimageMatches ? (
@@ -156,7 +154,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)] cursor-pointer"
               onClick={() =>
                 openInVerify({
                   claimJSON: prettyJSON(check.claimJSON),
@@ -174,7 +172,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
             {sign?.preimageHex ? (
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)] cursor-pointer"
                 onClick={() =>
                   openInInspect({
                     preimageHex: sign.preimageHex!,
@@ -200,7 +198,6 @@ export function Evidence() {
   return (
     <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
-        eyebrow="Recorded Stellar Testnet Runs · Offline Re-Verification"
         title="Testnet evidence"
         lede="Each run below deployed marketplace-hold, released a hold with a signed delivery claim, and had the same claim refused with 1106 ClaimAlreadyUsed on a second hold."
       >
@@ -249,7 +246,7 @@ export function Evidence() {
           href={repoLink('examples/marketplace-hold')}
           target="_blank"
           rel="noreferrer"
-          className="font-semibold text-[#0070F3] underline"
+          className="font-semibold text-[var(--accent-text)] underline"
         >
           examples/marketplace-hold
         </a>{' '}

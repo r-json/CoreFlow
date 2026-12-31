@@ -1,8 +1,8 @@
 # CoreFlow Workbench
 
-The flagship landing page and offline browser Workbench for **CoreFlow** (`https://coreflow.asia`). Build, sign, X-ray, diff, and verify the 256-byte Ed25519 claims that [`coreflow-attest`](../../packages/attest) checks inside Soroban contracts — without installing Rust, deploying anything, or sending a single network request.
+The site at [coreflow.asia](https://coreflow.asia): the home page, a practice version of approval-based payments, and the claim tools for developers who use [`coreflow-attest`](../../packages/attest) and `@coreflow/sdk`.
 
-> **Status: 0.x Alpha · Unaudited · Stellar Testnet Only.** Everything runs locally in this browser tab. The Workbench makes zero network requests and never asks for a real secret key.
+> **Status: 0.x Alpha · Unaudited · Stellar Testnet Only.** Payments are practice only: no money moves and entries stay in the browser. The site never asks for a real secret key.
 
 ## Run locally
 
@@ -23,23 +23,27 @@ npm run build
 npm run preview   # http://localhost:4173
 ```
 
-The static bundle in `dist/` uses relative paths and locally bundled fonts (`Inter` + `JetBrains Mono`), so it runs cleanly from any static file host with zero external CDN requests.
+The static bundle in `dist/` uses relative paths and locally bundled fonts (`Inter` + `JetBrains Mono`, after the system font on Apple devices), so it runs cleanly from any static file host with zero external CDN requests.
 
-## Guided Workbench Modes
+## Pages
 
-| Mode / Route                                           | What you can do                                                                                                                                                                                                                                                                                                                             | Runs                               |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| Overview (`#/`)                                        | Plain-English Soroban storytelling, 3 clickable real-world presets (`Order #42 Delivery`, `PAGASA Signal #3 Relief`, `Milestone Approval`), `npx @coreflow/cli create my-app --replay unique-id` copy pill, 4-step spring stage, and pure-black DX showcase.                                                                                | Locally                            |
-| 1. Sign & Verify (`#/compose`)                         | Edit a real-world fact, sign off-chain with a throwaway or public test key, watch the live 5-check pipeline, trigger **Break It on Purpose** attacks (`Simulate Replay (1106)`, `Tamper 1 Byte`, `Wrong Contract Binding`, `Expire Window`), and copy the matching `@coreflow/cli` command or `--json` output from the OLED Live Inspector. | Locally                            |
-| 2. 256-Byte X-Ray & 3. Byte-by-Byte Diff (`#/inspect`) | Hover any byte or field pill to inspect exact offsets (`0..255`) synchronized with the 14-field table, verify an Ed25519 signature against those exact bytes, and jump straight to the first differing field between two preimages.                                                                                                         | Locally                            |
-| 4. 16 Canonical Vectors (`#/vectors`)                  | Run all 16 shared cross-language vectors (6 valid, 10 invalid) live through `@coreflow/sdk`, and test another implementation's preimage and signature byte-for-byte.                                                                                                                                                                        | Locally                            |
-| Verify (`#/verify`)                                    | Paste any Claim JSON + 64-byte signature and run the full 7-step contract verification order (`1101–1109`) at a chosen Unix timestamp.                                                                                                                                                                                                      | Locally                            |
-| Error codes (`#/errors`)                               | Paste `stellar-cli` or RPC output to map `1101–1109`, Soroban host signature aborts (`Error(Crypto, InvalidInput)`), or `marketplace-hold` errors (`1–7`) with a copyable `coreflow explain` command.                                                                                                                                       | Locally                            |
-| Testnet evidence (`#/evidence`)                        | Re-verify the committed `examples/marketplace-hold` Testnet runs (including `1106 ClaimAlreadyUsed` replay refusal) offline.                                                                                                                                                                                                                | Recorded data, re-verified locally |
+| Page                                                 | What it is for                                                                                |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Home (`#/`)                                          | What CoreFlow does, with a working approval example and what does not work yet                |
+| Payments (`#/payments`)                              | Set money aside in stages for one person, with an approver and a return date                  |
+| Approvals (`#/approvals`)                            | What the approver sees. Each approval is a real claim signed and checked with `@coreflow/sdk` |
+| Activity (`#/activity`)                              | Every payment, approval and return, with a CSV download                                       |
+| Developers (`#/developers`)                          | Code samples, CLI commands and links to the tools below                                       |
+| Compose, Verify, Inspect (`#/compose` and so on)     | Sign a claim and try to break it; see which check fails; read or compare the 256 signed bytes |
+| Test vectors, Error codes, Testnet evidence          | Run the 16 shared vectors, look up an error, and re-verify recorded Testnet runs              |
+| Workspace (`#/workspace`) and Settings (`#/account`) | Saved claim drafts, profile, Testnet wallet, data export and account deletion                 |
+
+`src/lib/payments.ts` holds the payment rules, `src/components/AppShell.tsx` the navigation, and `src/styles.css` the colours and type scale for both themes.
 
 ## What it does not do
 
-- **Zero network requests.** It does not contact Stellar RPC or Horizon, so on-chain registry (`1101`) and replay storage (`1105`, `1106`) checks are explicitly marked contract-only (with offline simulation available in the **Break It on Purpose** lab).
+- **It moves no money.** Practice payments do not touch Stellar. The Testnet contract that does hold tokens is [`examples/marketplace-hold`](../../examples/marketplace-hold).
+- **The claim tools make no network requests**, so the registry (`1101`) and replay (`1105`, `1106`) checks are marked contract-only. Sign-in and saved drafts use the CoreFlow API.
 - **No wallet signing or transaction submission.** Generated `stellar contract invoke` and `@coreflow/cli` commands are for you to run locally.
 - **No real secret keys.** Throwaway keys live only in browser memory and disappear when the tab closes. To verify a backend-signed claim, enter only the issuer's public key and paste the signature.
 
@@ -55,8 +59,8 @@ The Workbench reads committed repository sources directly at build time so it ca
 ```bash
 npm run typecheck
 npm run format:check
-npm test          # 55 tests: 36 logic tests in Node + 19 page tests in happy-dom
-npm run e2e       # 14 Playwright browser tests (desktop 1280/1366/1440 + mobile 390)
+npm test          # 89 unit and page tests
+npm run e2e       # 19 Playwright browser tests (desktop 1280/1366/1440 + mobile 390)
 ```
 
 `npm run e2e` uses an installed Google Chrome by default. Without Chrome, run `npx playwright install chromium` and set `PW_CHANNEL=chromium`.

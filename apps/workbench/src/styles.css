@@ -1,47 +1,72 @@
 @import 'tailwindcss';
 
-/* CoreFlow — Unified Visual System harmonized with the CoreFlow Cobalt + Violet Brand Mark */
+/* Dark styles follow the resolved theme on <html>, not the OS directly, so the footer switch always wins. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* A platform-style text scale: nothing smaller than 12px, one heading weight. */
+@theme {
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.5;
+  --font-weight-bold: 600;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+  --breakpoint-wide: 72rem;
+}
+
 :root {
   color-scheme: light;
-  --accent: #0070f3;
-  --accent-hover: #0058cc;
-  --accent-soft: #eff6ff;
-  --accent-contrast: #ffffff;
-  --accent-violet: #a800d0;
+  --accent: #0071e3;
+  --accent-hover: #0064c8;
+  --accent-text: #0066cc;
+  --accent-soft: #e8f2fd;
+  --purple: #8944ab;
 
   --bg: #ffffff;
-  --bg-subtle: #fafafa;
+  --bg-subtle: #f5f5f7;
   --surface: #ffffff;
-  --surface-2: #f7f7f8;
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --text: #0a0a0a;
-  --text-muted: #52525b;
+  --surface-2: #f5f5f7;
+  --fill: #ececf0;
+  --fill-hover: #e2e2e7;
+  --border: #e3e3e8;
+  --border-strong: #cfcfd6;
+  --text: #1d1d1f;
+  --text-muted: #63636a;
 
-  --ok: #059669;
-  --ok-bright: #10b981;
-  --ok-soft: #ecfdf5;
-  --warn: #b45309;
-  --warn-bright: #f59e0b;
-  --warn-soft: #fffbeb;
-  --bad: #e11d48;
-  --bad-bright: #f43f5e;
-  --bad-soft: #fff1f2;
-  --focus: #0070f3;
+  --ok: #19732f;
+  --ok-bright: #30b350;
+  --ok-soft: #e7f6ea;
+  --warn: #8f4a00;
+  --warn-bright: #ff9500;
+  --warn-soft: #fff4e2;
+  --bad: #c5001a;
+  --bad-bright: #ff3b30;
+  --bad-soft: #ffeceb;
+  --focus: #0071e3;
 
-  /* Byte-map field group colors — distinct on both light & OLED dark surfaces */
-  --g-header: #71717a;
-  --g-binding: #3b82f6;
-  --g-identity: #10b981;
-  --g-flags: #f59e0b;
-  --g-replay: #a855f7;
-  --g-time: #06b6d4;
-  --g-diff: #f43f5e;
+  --code-keyword: #9b2393;
+  --code-string: #b5180e;
+  --code-type: #0b5a80;
+  --code-number: #1c00cf;
+  --code-comment: #5d6c79;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  /* Byte-map field groups */
+  --g-header: #8e8e93;
+  --g-binding: #007aff;
+  --g-identity: #34c759;
+  --g-flags: #ff9500;
+  --g-replay: #af52de;
+  --g-time: #30b0c7;
+  --g-diff: #ff3b30;
 
-  /* Enterprise motion tokens */
+  --font-sans: -apple-system, 'Inter Variable', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+
   --dur-micro: 120ms;
   --dur-fast: 180ms;
   --dur-base: 240ms;
@@ -52,22 +77,34 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #050506;
-  --bg-subtle: #0a0a0c;
-  --surface: #0e0e11;
-  --surface-2: #16161a;
-  --border: #26262b;
-  --border-strong: #3a3a42;
-  --text: #fafafa;
-  --text-muted: #a1a1aa;
-  --accent-soft: rgba(0, 112, 243, 0.16);
+  --accent: #0071e3;
+  --accent-hover: #1a85f0;
+  --accent-text: #4da3ff;
+  --accent-soft: #10263d;
+  --purple: #c67ee8;
+  --bg: #000000;
+  --bg-subtle: #0b0b0c;
+  --surface: #1c1c1e;
+  --surface-2: #2a2a2d;
+  --fill: #2f2f33;
+  --fill-hover: #3b3b40;
+  --border: #323236;
+  --border-strong: #4a4a50;
+  --text: #f5f5f7;
+  --text-muted: #a6a6ad;
 
-  --ok: #34d399;
-  --ok-soft: rgba(16, 185, 129, 0.14);
-  --warn: #fbbf24;
-  --warn-soft: rgba(245, 158, 11, 0.14);
-  --bad: #fb7185;
-  --bad-soft: rgba(244, 63, 94, 0.14);
+  --ok: #4cd964;
+  --ok-soft: #12301a;
+  --warn: #ffb340;
+  --warn-soft: #362408;
+  --bad: #ff7a72;
+  --bad-soft: #3b1513;
+
+  --code-keyword: #fc5fa3;
+  --code-string: #fc6a5d;
+  --code-type: #5dd8ff;
+  --code-number: #d0bf69;
+  --code-comment: #8a98a5;
 }
 
 @layer base {
@@ -87,8 +124,10 @@
     background: var(--bg);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.55;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
@@ -124,11 +163,10 @@
   .skip-link {
     position: fixed;
     left: 14px;
-    top: -56px;
+    top: -80px;
     z-index: 100;
-    background: #0a0a0a;
+    background: var(--accent);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.18);
     padding: 8px 14px;
     border-radius: 999px;
     text-decoration: none;
@@ -141,98 +179,11 @@
     top: 14px;
   }
 
-  /* Firecrawl Blueprint Grid */
-  .blueprint-grid {
-    background-image:
-      linear-gradient(to right, rgba(0, 0, 0, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.055) 1px, transparent 1px),
-      radial-gradient(circle, rgba(0, 0, 0, 0.14) 1px, transparent 1px);
-    background-size:
-      48px 48px,
-      48px 48px,
-      48px 48px;
-    background-position:
-      0 0,
-      0 0,
-      24px 24px;
-  }
-
-  :root[data-theme='dark'] .blueprint-grid {
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-      radial-gradient(circle, rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  }
-
-  .blueprint-dot-flank {
-    background-image: radial-gradient(circle, rgba(0, 0, 0, 0.16) 1px, transparent 1px);
-    background-size: 10px 10px;
-  }
-
-  :root[data-theme='dark'] .blueprint-dot-flank {
-    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-  }
-
-  /* Resend Pure-Black Spotlight Card */
-  .oled-card {
-    position: relative;
-    background: #080808;
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 16px;
-  }
-
-  .oled-card::before {
-    content: '';
-    position: absolute;
-    inset: -1px 12% auto 12%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-    pointer-events: none;
-  }
-
-  .oled-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: #141414;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    border-radius: 6px;
-    padding: 2px 8px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: #e5e5e5;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Subtle sparkle pulse */
-  @keyframes sparkle-pulse {
-    0%,
-    100% {
-      opacity: 0.65;
-      transform: scale(0.95);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.1);
-    }
-  }
-
-  .sparkle-pulse {
-    animation: sparkle-pulse 3.6s ease-in-out infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sparkle-pulse {
-      animation: none;
-    }
-  }
-
   /* Workbench surface cards & inputs */
   .wb-card {
     background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 20px;
+    border-radius: 20px;
+    padding: 22px;
     min-width: 0;
   }
 
@@ -242,13 +193,13 @@
     width: 100%;
     min-width: 0;
     font-family: inherit;
-    font-size: 0.875rem;
+    font-size: 1rem;
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border-strong);
-    border-radius: 10px;
-    padding: 9px 12px;
-    min-height: 40px;
+    border-radius: 12px;
+    padding: 10px 13px;
+    min-height: 44px;
     transition:
       border-color 120ms ease,
       box-shadow 120ms ease;
@@ -259,7 +210,7 @@
   .wb-textarea:focus {
     outline: none;
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.16);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
   .wb-textarea {
@@ -276,13 +227,20 @@
     box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.12);
   }
 
+  /* Grouped list: rows separated by inset hairlines */
+  .group-row + .group-row {
+    background-image: linear-gradient(var(--border), var(--border));
+    background-size: calc(100% - 1rem) 1px;
+    background-position: 1rem 0;
+    background-repeat: no-repeat;
+  }
+
   /* Segmented radio group */
   .wb-segmented {
     display: inline-flex;
     flex-wrap: wrap;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    background: var(--fill);
+    border-radius: 11px;
     padding: 3px;
     gap: 2px;
     max-width: 100%;
@@ -356,6 +314,7 @@
 
   /* Tables */
   .wb-table-wrap {
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--border);
     border-radius: 12px;
@@ -365,7 +324,7 @@
   .wb-table {
     border-collapse: collapse;
     width: 100%;
-    font-size: 0.85rem;
+    font-size: 0.9375rem;
   }
 
   .wb-table th,
@@ -378,10 +337,8 @@
 
   .wb-table thead th {
     background: var(--surface-2);
-    font-size: 0.72rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.8125rem;
+    font-weight: 500;
     color: var(--text-muted);
     white-space: nowrap;
   }
@@ -454,14 +411,18 @@
 
   .byte-cell.is-highlighted {
     transform: scale(1.18);
-    box-shadow: 0 0 0 1.5px #ffffff;
+    box-shadow:
+      0 0 0 1.5px var(--surface),
+      0 0 0 3px var(--text);
     z-index: 2;
   }
 
   .byte-cell.is-diff,
   .byte-cell.is-tampered {
     background: var(--bad-bright) !important;
-    box-shadow: 0 0 0 1.5px #ffffff;
+    box-shadow:
+      0 0 0 1.5px var(--surface),
+      0 0 0 3px var(--text);
     opacity: 1 !important;
     z-index: 3;
   }
@@ -493,6 +454,24 @@
     background: var(--g-time);
   }
 
+  /* Code colours, matched to the light and dark editor themes */
+  .tok-k {
+    color: var(--code-keyword);
+    font-weight: 500;
+  }
+  .tok-s {
+    color: var(--code-string);
+  }
+  .tok-t {
+    color: var(--code-type);
+  }
+  .tok-n {
+    color: var(--code-number);
+  }
+  .tok-c {
+    color: var(--code-comment);
+  }
+
   .main-focus:focus {
     outline: none;
   }
@@ -509,7 +488,7 @@
     border: 1px solid var(--border-strong);
     background: var(--surface-2);
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
     line-height: 1;
     color: var(--text-muted);

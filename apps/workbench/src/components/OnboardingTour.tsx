@@ -90,7 +90,7 @@ export function OnboardingTour() {
             {/* GPU-composited scaleX progress bar */}
             <div className="h-1.5 w-full overflow-hidden bg-[var(--surface-2)]">
               <motion.div
-                className="h-full w-full origin-left bg-gradient-to-r from-[#0070F3] via-[#5B3DF5] to-[#A800D0]"
+                className="h-full w-full origin-left bg-[var(--accent)]"
                 initial={false}
                 animate={{ scaleX: (step + 1) / totalSteps }}
                 transition={{ duration: DURATION.slow, ease: EASE.outExpo }}
@@ -100,11 +100,11 @@ export function OnboardingTour() {
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[var(--border)] px-6 py-4">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0070F3]">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#0070F3]">
+                  <p className="text-xs font-semibold text-[var(--accent-text)]">
                     CoreFlow Walkthrough · Step {step + 1} of {totalSteps}
                   </p>
                   <h2 id="onboarding-tour-title" className="text-base font-bold tracking-tight text-[var(--text)]">
@@ -157,7 +157,7 @@ export function OnboardingTour() {
                               {user?.authProvider === 'varial' ? 'Varial SEP-53' : 'Google Managed'} ·{' '}
                               {primaryWallet.network})
                             </span>
-                            <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--text-muted)]">
+                            <span className="rounded-full bg-[var(--surface)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--text-muted)]">
                               {primaryWallet.provisioningStatus}
                             </span>
                           </div>
@@ -173,7 +173,7 @@ export function OnboardingTour() {
                               target="_blank"
                               rel="noreferrer"
                               onClick={() => markChecklist('viewedReceipt')}
-                              className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#0070F3] no-underline hover:underline"
+                              className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] no-underline hover:underline"
                             >
                               Inspect registration transaction on Stellar Expert
                               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -192,7 +192,7 @@ export function OnboardingTour() {
                               closeTutorial();
                               openSignInModal();
                             }}
-                            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0058CC] cursor-pointer"
+                            className="mt-3 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] cursor-pointer"
                           >
                             Sign in with Google or Varial
                           </button>
@@ -220,17 +220,15 @@ export function OnboardingTour() {
                               onClick={() => setChosenPreset(preset.id)}
                               className={`grid gap-2 rounded-2xl border p-3.5 text-left transition cursor-pointer ${
                                 active
-                                  ? 'border-[#0070F3] bg-[#EFF6FF]/60 shadow-xs'
+                                  ? 'border-[var(--accent)] bg-[var(--accent-soft)]/60 shadow-xs'
                                   : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]'
                               }`}
                             >
-                              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[#0070F3]">
+                              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--surface-2)] text-[var(--accent-text)]">
                                 <Icon className="h-4 w-4" aria-hidden="true" />
                               </span>
                               <span className="text-xs font-bold text-[var(--text)]">{preset.label}</span>
-                              <span className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-                                {preset.story}
-                              </span>
+                              <span className="text-xs leading-relaxed text-[var(--text-muted)]">{preset.story}</span>
                             </button>
                           );
                         })}
@@ -249,7 +247,7 @@ export function OnboardingTour() {
                       </p>
                       <div className="grid gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-4 text-xs text-[var(--text-muted)]">
                         <div className="flex items-center gap-2 font-semibold text-[var(--text)]">
-                          <ShieldCheck className="h-4 w-4 text-emerald-600" aria-hidden="true" />5 Verification Checks
+                          <ShieldCheck className="h-4 w-4 text-[var(--ok)]" aria-hidden="true" />5 Verification Checks
                           Enforced in Exact Contract Order:
                         </div>
                         <ol className="m-0 grid gap-1 pl-5">
@@ -269,7 +267,7 @@ export function OnboardingTour() {
                             openInCompose(chosenPreset);
                             setTutorialStep(3);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0058CC] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] cursor-pointer"
                         >
                           Open Pattern in Compose
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -319,7 +317,7 @@ export function OnboardingTour() {
                       <div className="grid gap-2.5 sm:grid-cols-2">
                         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-2)] p-3.5">
                           <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text)]">
-                            <Lock className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+                            <Lock className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
                             Data &amp; Key Authority
                           </div>
                           <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
@@ -329,7 +327,7 @@ export function OnboardingTour() {
                         </div>
                         <div className="rounded-2xl border border-violet-500/30 bg-violet-500/5 p-3.5">
                           <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text)]">
-                            <Sparkles className="h-4 w-4 text-[#A800D0]" aria-hidden="true" />
+                            <Sparkles className="h-4 w-4 text-[var(--purple)]" aria-hidden="true" />
                             Protocol 30 Post-Quantum Lab
                           </div>
                           <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
@@ -345,7 +343,7 @@ export function OnboardingTour() {
                             completeTutorial();
                             openInCompose(chosenPreset);
                           }}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0058CC] cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] cursor-pointer"
                         >
                           Open Compose
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -392,7 +390,7 @@ export function OnboardingTour() {
                   <button
                     type="button"
                     onClick={() => setTutorialStep(step + 1)}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#0A0A0A] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#27272A] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full bg-[var(--fill)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--fill-hover)] cursor-pointer"
                   >
                     Next
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

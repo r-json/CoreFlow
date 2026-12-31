@@ -266,7 +266,7 @@ function Segmented<T extends string>({
 }) {
   return (
     <div className="grid gap-1.5">
-      <span className="text-[0.83rem] font-semibold text-[var(--text)]" id={`${name}-legend`}>
+      <span className="text-sm font-semibold text-[var(--text)]" id={`${name}-legend`}>
         {legend}
       </span>
       <div className="wb-segmented" role="radiogroup" aria-labelledby={`${name}-legend`}>
@@ -603,7 +603,6 @@ export function Compose() {
   return (
     <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
-        eyebrow="Mode 1 · Sign & Verify"
         title="Compose & sign"
         lede="Edit a real-world fact below, sign it off-chain with Ed25519, and run the exact same verification order as coreflow-attest on Soroban."
       >
@@ -629,7 +628,7 @@ export function Compose() {
                   className={`relative rounded-lg px-2.5 py-1 font-semibold transition-colors cursor-pointer ${
                     active
                       ? m.id === 'guided'
-                        ? 'text-[#0070F3]'
+                        ? 'text-[var(--accent-text)]'
                         : 'text-[var(--text)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                   }`}
@@ -638,7 +637,7 @@ export function Compose() {
                     <motion.span
                       layoutId="compose-mode-pill"
                       transition={SPRING.snappy}
-                      className="absolute inset-0 rounded-lg bg-[var(--surface)] shadow-xs"
+                      className="absolute inset-0 rounded-lg bg-[var(--surface)] "
                     />
                   ) : null}
                   <span className="relative z-10">{m.label}</span>
@@ -649,9 +648,9 @@ export function Compose() {
           <button
             type="button"
             onClick={() => setSaveOpen((o) => !o)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[#0070F3]/40 hover:text-[#0070F3] active:scale-[0.985] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]/40 hover:text-[var(--accent-text)] active:scale-[0.985] cursor-pointer"
           >
-            <BookmarkPlus className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
+            <BookmarkPlus className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
             Save Draft
           </button>
           <Badge kind="local" />
@@ -666,10 +665,10 @@ export function Compose() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0070F3]/25 bg-[#EFF6FF]/60 px-4 py-3 text-xs text-[var(--text)]"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--accent)]/25 bg-[var(--accent-soft)]/60 px-4 py-3 text-xs text-[var(--text)]"
           >
             <div className="flex items-start gap-2.5">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#0070F3]" aria-hidden="true" />
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
               <p className="m-0 leading-relaxed">
                 <strong>Guided Mode:</strong> Pre-populated with a realistic Soroban attestation pattern using a local
                 ephemeral key. Edit the <strong>Subject</strong> or trigger <strong>Tamper 1 Byte</strong> below to
@@ -679,7 +678,7 @@ export function Compose() {
             <button
               type="button"
               onClick={() => openTutorial(2)}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[#0070F3] cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-text)] cursor-pointer"
             >
               <Compass className="h-3.5 w-3.5" aria-hidden="true" />
               Step-by-step help
@@ -696,7 +695,7 @@ export function Compose() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: DURATION.fast, ease: EASE.outExpo }}
-            className="wb-card flex flex-wrap items-end gap-3 border-[#0070F3]/35 bg-[#EFF6FF]/30"
+            className="wb-card flex flex-wrap items-end gap-3 border-[var(--accent)]/35 bg-[var(--accent-soft)]/30"
           >
             <div className="min-w-[240px] flex-1">
               <Field
@@ -722,7 +721,7 @@ export function Compose() {
             <button
               type="button"
               onClick={() => void handleSaveDraft()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 text-xs font-semibold text-white hover:bg-[#0058CC] cursor-pointer"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
             >
               {authenticated ? 'Save to Workspace' : 'Sign in to Save'}
             </button>
@@ -749,12 +748,12 @@ export function Compose() {
             </p>
           </div>
           {attack !== 'none' ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-[var(--bad-soft)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--bad)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-[var(--bad-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--bad)]">
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               Attack Simulation Active
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-[var(--ok-soft)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--ok)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-[var(--ok-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--ok)]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Clean Claim Ready
             </span>
@@ -764,9 +763,9 @@ export function Compose() {
         <VerificationPipeline5 items={pipelineItems} />
 
         {/* "Break It on Purpose" 1-Click Attack Simulator Bar */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-[var(--border)] pt-4">
-          <span className="mr-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            <Zap className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4">
+          <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)]">
+            <Zap className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
             Break It on Purpose:
           </span>
 
@@ -775,7 +774,7 @@ export function Compose() {
             onClick={() => triggerAttack('none')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
               attack === 'none'
-                ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                ? 'border-emerald-600 bg-emerald-600 text-white '
                 : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]'
             }`}
           >
@@ -789,7 +788,7 @@ export function Compose() {
             onClick={() => triggerAttack('replay')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'replay'
-                ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                ? 'border-rose-600 bg-rose-600 text-white '
                 : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
             }`}
           >
@@ -803,7 +802,7 @@ export function Compose() {
             onClick={() => triggerAttack('tamper')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'tamper'
-                ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                ? 'border-rose-600 bg-rose-600 text-white '
                 : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
             }`}
           >
@@ -817,7 +816,7 @@ export function Compose() {
             onClick={() => triggerAttack('wrong-contract')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'wrong-contract'
-                ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                ? 'border-rose-600 bg-rose-600 text-white '
                 : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
             }`}
           >
@@ -831,7 +830,7 @@ export function Compose() {
             onClick={() => triggerAttack('expired')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'expired'
-                ? 'border-rose-600 bg-rose-600 text-white shadow-xs'
+                ? 'border-rose-600 bg-rose-600 text-white '
                 : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
             }`}
           >
@@ -856,7 +855,7 @@ export function Compose() {
               rejected immediately before funds move.
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <code className="rounded bg-black px-2 py-0.5 font-mono text-xs text-neutral-100">
+              <code className="rounded bg-[var(--fill)] px-2 py-0.5 font-mono text-xs">
                 {CLI_NPX} explain {form.replayMode === 'sequence' ? '1105' : '1106'}
               </code>
               <CopyButton
@@ -888,7 +887,7 @@ export function Compose() {
                     source: 'Tamper 1 Byte simulation',
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0A0A0A] px-3 py-1 text-xs font-semibold text-white cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fill)] px-3 py-1 text-xs font-semibold text-[var(--text)] cursor-pointer"
               >
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
                 View Exact Byte Diff
@@ -912,9 +911,7 @@ export function Compose() {
               the signed timestamp—never accidentally from Soroban storage TTL.
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <code className="rounded bg-black px-2 py-0.5 font-mono text-xs text-neutral-100">
-                {CLI_NPX} explain 1103
-              </code>
+              <code className="rounded bg-[var(--fill)] px-2 py-0.5 font-mono text-xs">{CLI_NPX} explain 1103</code>
               <CopyButton text={`${CLI_NPX} explain 1103`} label="Copy explain command" />
             </div>
           </Callout>
@@ -1230,9 +1227,9 @@ export function Compose() {
                             key={opt.seconds}
                             type="button"
                             onClick={() => set('lifetime', opt.seconds)}
-                            className={`rounded-md border px-2 py-0.5 text-[11px] font-medium transition cursor-pointer ${
+                            className={`rounded-md border px-2 py-0.5 text-xs font-medium transition cursor-pointer ${
                               form.lifetime === opt.seconds
-                                ? 'border-[#0070F3]/40 bg-[#EFF6FF] text-[#0052CC]'
+                                ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent-text)]'
                                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]'
                             }`}
                           >
@@ -1251,7 +1248,7 @@ export function Compose() {
           <section className="wb-card">
             <fieldset className="m-0 grid min-w-0 gap-3 border-0 p-0">
               <legend className="mb-1 flex items-center gap-2 text-sm font-bold tracking-[-0.015em] text-[var(--text)]">
-                <KeyRound className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+                <KeyRound className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
                 4. Off-chain issuer key (local memory only)
               </legend>
               <div className="grid gap-2">
@@ -1407,42 +1404,34 @@ export function Compose() {
               </ul>
             </Callout>
           ) : (
-            <div className="oled-card overflow-hidden p-4 text-white sm:p-5">
+            <div className="overflow-hidden rounded-[20px] bg-[var(--surface)] p-4 sm:p-5">
               {/* Top Inspector Status Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3.5">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold tracking-tight text-white">LIVE INSPECTOR</span>
-                  <span className="oled-pill">256 B</span>
+                  <span className="text-base font-semibold">Result</span>
+                  <span className="text-sm text-[var(--text-muted)]">256 B</span>
                 </div>
                 {attack === 'replay' ? (
-                  <Status kind="fail" dark>
-                    Fails 1106 ClaimAlreadyUsed
-                  </Status>
+                  <Status kind="fail">Fails 1106 ClaimAlreadyUsed</Status>
                 ) : activeReport ? (
                   activeReport.ok ? (
-                    <Status kind="pass" dark>
-                      Passes the off-chain checks now
-                    </Status>
+                    <Status kind="pass">Passes the off-chain checks now</Status>
                   ) : (
-                    <Status kind="fail" dark>
-                      Fails {activeReport.failure?.code ?? activeReport.inputError?.code}
-                    </Status>
+                    <Status kind="fail">Fails {activeReport.failure?.code ?? activeReport.inputError?.code}</Status>
                   )
                 ) : (
-                  <Status kind="skip" dark>
-                    Not signed yet
-                  </Status>
+                  <Status kind="skip">Not signed yet</Status>
                 )}
               </div>
 
               {activeReport && !activeReport.ok && attack === 'none' ? (
-                <p className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+                <p className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-[var(--bad)]">
                   {activeReport.failure?.message ?? activeReport.inputError?.message}. {activeReport.failure?.nextStep}
                 </p>
               ) : null}
 
               {!built.signatureHex ? (
-                <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-[var(--warn)]">
                   Ed25519-sign the 256-byte preimage below on your backend (no prefix, no prehash), then paste the
                   64-byte signature on the left.
                 </div>
@@ -1451,12 +1440,11 @@ export function Compose() {
               {/* Interactive Color-Coded 256-Byte Map (Always Visible in Live Inspector) */}
               <div className="mt-4">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                  <span className="text-xs font-semibold text-[var(--text-muted)]">
                     Interactive 256-Byte Map (Hover any field)
                   </span>
                 </div>
                 <ByteMap
-                  dark
                   preimageHex={simulation.displayedPreimageHex}
                   diff={tamperedDiffSet}
                   tamperedByteOffset={simulation.tamperedByteOffset}
@@ -1465,7 +1453,7 @@ export function Compose() {
 
               {/* 3-Tab Switcher inside Pure-Black Inspector */}
               <div
-                className="mt-5 grid grid-cols-3 gap-1 rounded-xl border border-white/10 bg-black p-1"
+                className="mt-5 grid grid-cols-3 gap-1 rounded-xl border border-transparent bg-[var(--fill)] p-1"
                 role="tablist"
                 aria-label="Inspector views"
               >
@@ -1486,18 +1474,18 @@ export function Compose() {
                       aria-selected={active}
                       onClick={() => setInspectorTab(t.id)}
                       className={`relative inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                        active ? 'text-white' : 'text-neutral-400 hover:text-neutral-200'
+                        active ? 'text-[var(--text)]' : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
                       {active ? (
                         <motion.span
                           layoutId="inspector-tab-pill"
                           transition={SPRING.snappy}
-                          className="absolute inset-0 rounded-lg border border-white/15 bg-[#16161a]"
+                          className="absolute inset-0 rounded-lg border border-transparent bg-[var(--surface)] shadow-sm"
                         />
                       ) : null}
                       <IconComp
-                        className={`relative z-10 h-3.5 w-3.5 ${active ? 'text-[#0070F3]' : ''}`}
+                        className={`relative z-10 h-3.5 w-3.5 ${active ? 'text-[var(--accent-text)]' : ''}`}
                         aria-hidden="true"
                       />
                       <span className="relative z-10 truncate">{t.label}</span>
@@ -1511,7 +1499,6 @@ export function Compose() {
                 {inspectorTab === 'bytes' ? (
                   <>
                     <CodeBlock
-                      dark
                       title="Claim JSON"
                       code={prettyJSON(simulation.displayedJSON ?? built.json)}
                       download="claim.json"
@@ -1519,7 +1506,6 @@ export function Compose() {
                     />
                     {built.signatureHex ? (
                       <CodeBlock
-                        dark
                         title="Signature (64 bytes)"
                         code={built.signatureHex}
                         wrap
@@ -1527,7 +1513,6 @@ export function Compose() {
                       />
                     ) : null}
                     <CodeBlock
-                      dark
                       title="Preimage (256 bytes)"
                       code={groupHex(simulation.displayedPreimageHex!, 8)}
                       wrap
@@ -1538,25 +1523,18 @@ export function Compose() {
 
                 {inspectorTab === 'cli' ? (
                   <>
-                    <CliNpmNote className="text-neutral-300" />
-                    <CodeBlock dark title="@coreflow/cli · verify" code={cliData.verifyCmd} copyLabel="Copy verify" />
+                    <CliNpmNote className="text-[var(--text-muted)]" />
+                    <CodeBlock title="@coreflow/cli · verify" code={cliData.verifyCmd} copyLabel="Copy verify" />
                     <CodeBlock
-                      dark
                       title="@coreflow/cli · inspect"
                       code={cliData.inspectCmd}
                       wrap
                       copyLabel="Copy inspect"
                     />
                     {cliData.explainCmd ? (
-                      <CodeBlock
-                        dark
-                        title="@coreflow/cli · explain"
-                        code={cliData.explainCmd}
-                        copyLabel="Copy explain"
-                      />
+                      <CodeBlock title="@coreflow/cli · explain" code={cliData.explainCmd} copyLabel="Copy explain" />
                     ) : null}
                     <CodeBlock
-                      dark
                       title="stellar-cli: submit to marketplace-hold"
                       code={releaseCommand({
                         json: built.json!,
@@ -1568,19 +1546,18 @@ export function Compose() {
                     />
                     {snippet ? (
                       <CodeBlock
-                        dark
                         title="TypeScript issuer backend (@coreflow/sdk)"
                         code={snippet}
                         copyLabel="Copy TypeScript"
                       />
                     ) : null}
-                    <p className="text-[11px] leading-relaxed text-neutral-400">
+                    <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                       For the{' '}
                       <a
                         href={repoLink('examples/marketplace-hold')}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[#0070F3] underline"
+                        className="text-[var(--accent-text)] underline"
                       >
                         marketplace-hold example
                       </a>
@@ -1593,28 +1570,25 @@ export function Compose() {
                 {inspectorTab === 'json' ? (
                   <>
                     {attack === 'replay' ? (
-                      <p className="text-xs leading-relaxed text-neutral-300">
+                      <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                         <code className="font-mono">verify</code> runs offline and cannot see that a claim was already
                         used, so it still passes. The contract rejects the second submission with{' '}
                         {form.replayMode === 'sequence' ? '1105 NonceMismatch' : '1106 ClaimAlreadyUsed'}.
                       </p>
                     ) : null}
                     {cliJsonOutput ? (
-                      <CodeBlock
-                        dark
-                        title="coreflow verify --json output"
-                        code={cliJsonOutput}
-                        copyLabel="Copy JSON"
-                      />
+                      <CodeBlock title="coreflow verify --json output" code={cliJsonOutput} copyLabel="Copy JSON" />
                     ) : (
-                      <p className="text-xs leading-relaxed text-neutral-300">Sign the claim to see the output.</p>
+                      <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                        Sign the claim to see the output.
+                      </p>
                     )}
                   </>
                 ) : null}
               </div>
 
               {/* Handoff Buttons to Verify & Inspect */}
-              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4">
                 <button
                   type="button"
                   disabled={!built.signatureHex}
@@ -1627,7 +1601,7 @@ export function Compose() {
                       source: 'Compose & sign',
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0058CC] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-50 cursor-pointer"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Open in Verify
@@ -1645,7 +1619,7 @@ export function Compose() {
                       source: 'Compose & sign',
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--fill)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--fill-hover)] cursor-pointer"
                 >
                   <Search className="h-3.5 w-3.5" aria-hidden="true" />
                   Open in Inspect

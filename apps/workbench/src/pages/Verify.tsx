@@ -138,7 +138,6 @@ export function Verify() {
   return (
     <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
-        eyebrow="Step-by-Step Contract Order"
         title="Verify"
         lede="Run every check that can run off-chain, in the contract's exact order (1101–1109), and see where a claim fails and what to do next."
       >
@@ -315,13 +314,13 @@ export function Verify() {
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0058CC] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] cursor-pointer"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                 Verify
               </button>
               {stale ? (
-                <span className="text-xs font-medium text-amber-700">
+                <span className="text-xs font-medium text-[var(--warn)]">
                   Inputs changed. Verify again to update the result.
                 </span>
               ) : null}
@@ -392,7 +391,7 @@ export function Verify() {
                       })
                     }
                   >
-                    <Search className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
+                    <Search className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
                     Inspect the checked bytes
                   </button>
                 </div>

@@ -77,7 +77,7 @@ export function SignInModal() {
             }
             setLocalError(null);
             setGoogleBusy(true);
-            void completeGoogleGisLogin(resp.credential, '/#/workspace').then((result) => {
+            void completeGoogleGisLogin(resp.credential, '/#/payments').then((result) => {
               setGoogleBusy(false);
               if (!result.ok) {
                 setLocalError(result.error ?? 'Google Sign-In verification failed.');
@@ -172,9 +172,9 @@ export function SignInModal() {
                 <div className="grid gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4">
                   <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
                     {googleBusy ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-[#0070F3]" aria-hidden="true" />
+                      <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-text)]" aria-hidden="true" />
                     ) : (
-                      <UserCheck className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+                      <UserCheck className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
                     )}
                     {googleBusy ? 'Verifying Google account & sponsoring Stellar address…' : 'Google Account'}
                   </div>
@@ -186,7 +186,7 @@ export function SignInModal() {
                     <div ref={gisContainerRef} className={googleBusy ? 'pointer-events-none opacity-60' : ''} />
                     {gisLoading && !gisReady ? (
                       <span className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0070F3]" aria-hidden="true" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent-text)]" aria-hidden="true" />
                         Loading Google Sign-In…
                       </span>
                     ) : null}
@@ -195,11 +195,11 @@ export function SignInModal() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => signInWithGoogle('/#/workspace')}
-                  className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[#0070F3] hover:bg-[#EFF6FF]/40 cursor-pointer"
+                  onClick={() => signInWithGoogle('/#/payments')}
+                  className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/40 cursor-pointer"
                 >
                   <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-                    <UserCheck className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+                    <UserCheck className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
                     Continue with Google
                   </span>
                   <span className="text-xs leading-relaxed text-[var(--text-muted)]">
@@ -214,13 +214,13 @@ export function SignInModal() {
                 type="button"
                 disabled={varialBusy || googleBusy}
                 onClick={() => void handleVarial()}
-                className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[#0070F3] hover:bg-[#EFF6FF]/40 cursor-pointer disabled:opacity-60"
+                className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/40 cursor-pointer disabled:opacity-60"
               >
                 <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
                   {varialBusy ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-[#0070F3]" aria-hidden="true" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-text)]" aria-hidden="true" />
                   ) : (
-                    <KeyRound className="h-4 w-4 text-[#0070F3]" aria-hidden="true" />
+                    <KeyRound className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
                   )}
                   {varialBusy ? 'Waiting for Varial signature…' : 'Connect Varial Wallet'}
                 </span>
@@ -247,7 +247,7 @@ export function SignInModal() {
                         href="https://www.varialwallet.com/"
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[#0070F3] underline"
+                        className="inline-flex items-center gap-1 font-semibold text-[var(--accent-text)] underline"
                       >
                         Install Varial Wallet
                         <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -257,8 +257,8 @@ export function SignInModal() {
                 ) : null}
               </AnimatePresence>
 
-              <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-xs leading-relaxed text-[var(--text-muted)]">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ok)]" aria-hidden="true" />
                 <span>
                   Security note: CoreFlow never writes email addresses on-chain and never asks Varial users to sign
                   balance-moving transactions during authentication.

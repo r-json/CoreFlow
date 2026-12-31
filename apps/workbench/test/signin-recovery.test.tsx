@@ -89,10 +89,11 @@ describe('Google sign-in recovery', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Sign-in nonce expired.');
   });
 
-  it('opens the walkthrough for a new account', async () => {
+  it('lands a new account on Payments, not in the developer walkthrough', async () => {
     await openModal();
     await act(async () => initialized[0]!.callback({ credential: 'token' }));
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('auth:true tour:true'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('auth:true tour:false'));
+    expect(window.location.hash).toBe('#/payments?welcome=1');
   });
 
   it('does not open the walkthrough for a returning account', async () => {

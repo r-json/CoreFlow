@@ -17,9 +17,9 @@ Your backend signs a **256-byte** event — *"SEP-12 KYC approved"*, *"fiat tran
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0A0A0A)](LICENSE)
 [![Network: Stellar Testnet](https://img.shields.io/badge/network-Stellar%20Testnet-10B981)](examples/marketplace-hold)
 [![Status: 0.x Alpha · Unaudited](https://img.shields.io/badge/status-0.x%20Alpha%20%C2%B7%20Unaudited-F59E0B)](docs/kit/security-model.md#audit-status)
-[![Workbench: coreflow.asia](https://img.shields.io/badge/offline%20workbench-coreflow.asia-9333EA)](https://coreflow.asia)
+[![Try it: coreflow.asia](https://img.shields.io/badge/try%20it-coreflow.asia-0071e3)](https://coreflow.asia)
 
-**[Try Offline Workbench](https://coreflow.asia)** · **[Quickstart](#quickstart)** · **[How It Works](#how-it-works-in-4-steps)** · **[Claim Format](docs/kit/claim-format.md)** · **[Security Model](#honest-security-model)** · **[Evidence](docs/kit/evidence.md)** · **[Roadmap](#roadmap)**
+**[Try It](https://coreflow.asia)** · **[Quickstart](#quickstart)** · **[How It Works](#how-it-works-in-4-steps)** · **[Claim Format](docs/kit/claim-format.md)** · **[Security Model](#honest-security-model)** · **[Evidence](docs/kit/evidence.md)** · **[Roadmap](#roadmap)**
 
 </div>
 
@@ -176,22 +176,18 @@ npx @coreflow/cli doctor --json
 
 ---
 
-## Offline Browser Workbench
+## Try It in Your Browser
 
-**Live:** [coreflow.asia](https://coreflow.asia) (also mirrored on [r-json.github.io/CoreFlow](https://r-json.github.io/CoreFlow/)). The claim tools run in your browser tab, need no account, and **never ask for a real secret key.** Sign-in is optional and uses the CoreFlow API.
+**Live:** [coreflow.asia](https://coreflow.asia) (also mirrored on [r-json.github.io/CoreFlow](https://r-json.github.io/CoreFlow/)). It needs no account and **never asks for a real secret key.** Sign-in is optional and uses the CoreFlow API.
 
 <p align="center">
-  <a href="https://coreflow.asia/#/compose">
-    <img src="docs/assets/workbench-sign-verify.png" alt="CoreFlow Offline Browser Workbench showing the 5-check verification pipeline, Break It on Purpose simulator, and pure-black 256-byte Live Inspector" width="100%" />
+  <a href="https://coreflow.asia/#/payments">
+    <img src="docs/assets/coreflow-approvals.png" alt="The Approvals page: the first stage of a website project has been approved and paid, and two more are waiting" width="100%" />
   </a>
 </p>
 
-Four guided modes built for instant understanding:
-
-1. **Sign & Verify** — Load a real-world preset (`Order #42 Delivery`, `PAGASA Signal #3 Relief`, `Milestone Approval`), inspect the live 5-check pipeline, click **Break It on Purpose** (`Simulate Replay (1106)`, `Tamper 1 Byte`, `Wrong Contract Binding`, `Expire Window`), and copy the matching `@coreflow/cli` command or `--json` output from the pure-black Live Inspector.
-2. **256-Byte X-Ray** — Hover any field or byte cell to inspect exact byte offsets (`0..255`), hex slices, and plain-English meanings synchronized with the 14-field table.
-3. **Byte-by-Byte Diff** — Compare two 256-byte preimages and jump straight to the first differing field.
-4. **16 Canonical Vectors** — Run all 6 valid + 10 invalid cross-language vectors live in your browser, plus look up `1101–1109` error codes and re-verify recorded Testnet runs offline.
+- **Payments, Approvals and Activity** show what the kit is for: set money aside, have someone approve the work, and pay on approval. This is practice mode. No money moves, but every approval is a real signed claim, checked by `@coreflow/sdk`.
+- **Developers** holds the claim tools. **Compose** builds, signs and tries to break a claim. **Verify** shows which check fails and why. **Inspect** reads or compares the 256 signed bytes. The rest are error codes (`1101–1109`), the 16 shared test vectors and recorded Testnet runs.
 
 Run locally with Node.js 20+:
 
@@ -223,7 +219,7 @@ Each new account records a registration transaction on Testnet. Failed sign-ups 
 | [`@coreflow/sdk`](packages/sdk) | TypeScript SDK (Node & browser): 256-byte encode/decode, Ed25519 sign, pre-verify, preimage diff, and contract error mapping (`1101–1109`) | [`0.1.0-alpha` on npm](https://www.npmjs.com/package/@coreflow/sdk) (`0.1.1` / `0.2.0-alpha` OIDC pipeline ready) |
 | [`@coreflow/cli`](packages/cli) | Deterministic CLI (`sign`, `verify`, `inspect`, `diff`, `explain`, `doctor`, `create`) with `--json`, strict secret hygiene, Workbench golden-file parity, and SEP-55 scaffold | Shipped on `main` (CI tarball; npm publish with `v0.2.0-alpha`) |
 | [`@coreflow/test-vectors`](packages/test-vectors) | Independent reference encoder and 16 canonical vectors (6 valid, 10 invalid) | [`0.1.0-alpha` on npm](https://www.npmjs.com/package/@coreflow/test-vectors) |
-| [`apps/workbench`](apps/workbench) | React/Vite site and claim tools (`coreflow.asia`) with 76 unit/page tests and 17 Playwright E2E tests | Live & CI-verified |
+| [`apps/workbench`](apps/workbench) | React/Vite site and claim tools (`coreflow.asia`) with 89 unit/page tests and 19 Playwright E2E tests | Live & CI-verified |
 | [`api`](api) | Testnet onboarding API: Google and Varial sign-in, sponsored accounts, saved drafts, and account export and deletion | Live & CI-verified (29 tests) |
 | [`examples/marketplace-hold`](examples/marketplace-hold) | Complete delivery-gated payment hold contract + Testnet E2E harness + archived Horizon evidence | CI-verified (`23` contract tests, `12/12` mutants killed) |
 | [`docs/kit`](docs/kit) | [Claim format spec](docs/kit/claim-format.md) · [Security model](docs/kit/security-model.md) · [Key rotation runbook](docs/kit/key-rotation.md) · [When not to use this](docs/kit/when-not-to-use.md) · [Releasing](docs/kit/releasing.md) | Normative |
@@ -327,7 +323,7 @@ CoreFlow is built by [Arjay Rosel](https://github.com/r-json), a computer scienc
 | **CoreFlow `v0.1.1` OIDC crates.io release** | [`coreflow-attest 0.1.1`](https://crates.io/crates/coreflow-attest/0.1.1) published automatically via GitHub OIDC (`rust-lang/crates-io-auth-action`) |
 | **`@coreflow/cli` + `coreflow create` scaffold + SEP-55 CI (PR #18)** | [PR #18](https://github.com/r-json/CoreFlow/pull/18) — 19/19 GitHub Actions checks green, 16-vector Workbench golden parity, `scaffold-e2e` matrix (`sequence` & `unique-id`, zero `mock_all_auths`) |
 | **CoreFlow `v0.1.0-alpha` core verifier & SDK** | [Tag `v0.1.0-alpha`](https://github.com/r-json/CoreFlow/tree/v0.1.0-alpha) · [Testnet run](examples/marketplace-hold/evidence/testnet-e2e-20261018T020314Z.json) · 36/36 mutants killed (`16` Rust + `8` TS + `12` example) |
-| **Browser Workbench (`coreflow.asia`)** | [`apps/workbench`](apps/workbench) · 76 unit/page tests + 17 Playwright desktop/mobile E2E tests |
+| **Browser Workbench (`coreflow.asia`)** | [`apps/workbench`](apps/workbench) · 89 unit/page tests + 19 Playwright desktop/mobile E2E tests |
 | **Live Testnet onboarding (PRs #22–#24, audited in #26)** | [PR #26](https://github.com/r-json/CoreFlow/pull/26) fixed 11 sign-up and recovery bugs · [Sponsored sign-up transaction](https://stellar.expert/explorer/testnet/tx/34cf674c44a217336031aecbb4facf6e6fc185fe0173e954662d661037923e5f) from development testing |
 | **Sprint 2 closure documents** | [Closure pack (PDF)](docs/sprint-2/CoreFlow-Sprint-2-Closure-Pack.pdf) · [test cases and defect log](docs/sprint-2/test-case-report.md) |
 | **Stellar Monthly Builder Program winner** | Earlier reference application preserved frozen in this repository ([`docs/README.md`](docs/README.md)) |

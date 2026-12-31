@@ -1,8 +1,10 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { App } from '../src/App';
 import { HandoffProvider } from '../src/state';
+
+beforeEach(() => localStorage.clear());
 
 async function openAt(route: string) {
   window.location.hash = route;
@@ -18,55 +20,119 @@ async function openAt(route: string) {
 /** Wait until the page whose title is `title` is shown. */
 const page = (title: string | RegExp) => screen.findByRole('heading', { level: 1, name: title });
 
-const LANDING_TITLE = /Let your Soroban contract trust off-chain facts\./;
+const LANDING_TITLE = /Hold the money\. Pay when the work is approved\./;
 
 describe('navigation', () => {
-  it('marks the current page and moves between pages', async () => {
-    const user = await openAt('#/');
-    await page(LANDING_TITLE);
-    const nav = screen.getByRole('navigation', { name: 'Workbench' });
-    expect(within(nav).getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
-    await user.click(within(nav).getByRole('link', { name: 'Error codes' }));
+  it('marks the current place, and keeps Developers marked inside its tools', async () => {
+    const user = await openAt('#/payments');
+    await page('Payments');
+    const main = screen.getByRole('navigation', { name: 'Main' });
+    expect(within(main).getByRole('link', { name: 'Payments' })).toHaveAttribute('aria-current', 'page');
+    await user.click(within(main).getByRole('link', { name: 'Developers' }));
+    await page('Developers');
+    const tools = screen.getByRole('navigation', { name: 'Developer tools' });
+    await user.click(within(tools).getByRole('link', { name: 'Error codes' }));
     await page('Error codes');
-    const wbNav = screen.getByRole('navigation', { name: 'Workbench' });
-    expect(within(wbNav).getByRole('link', { name: 'Error codes' })).toHaveAttribute('aria-current', 'page');
+    expect(
+      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Developers' }),
+    ).toHaveAttribute('aria-current', 'page');
+    expect(
+      within(screen.getByRole('navigation', { name: 'Developer tools' })).getByRole('link', { name: 'Error codes' }),
+    ).toHaveAttribute('aria-current', 'page');
   });
 
-  it('falls back to the overview for an unknown route', async () => {
+  it('falls back to the home page for an unknown route', async () => {
     await openAt('#/nope');
     await page(LANDING_TITLE);
   });
 });
 
-describe('Landing page', () => {
-  it('shows plain-English positioning, copyable scaffold pill, and hands a real-world preset into the Workbench', async () => {
+describe('Home page', () => {
+  it('lets a visitor approve every stage of the example, and says no money moves', async () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);
-    expect(document.body.textContent).not.toMatch(/CoreFlow Kit/i);
-    expect(screen.getByText('7 cmds')).toBeInTheDocument();
-    expect(document.body.textContent).not.toMatch(/create, state, simulate/);
+    expect(screen.getByText(/no money moves/)).toBeInTheDocument();
+    for (const amount of ['400', '600', '200']) {
+      await user.click(screen.getByRole('button', { name: `Approve and pay ${amount} USDC` }));
+    }
+    expect(screen.getByText('All done. Jomar Cruz was paid 1,200 USDC.')).toBeInTheDocument();
+    expect(screen.getAllByText('Paid')).toHaveLength(3);
+  });
+
+  it('states what does not work yet', async () => {
+    await openAt('#/');
+    await page(LANDING_TITLE);
+    expect(screen.getByText(/independent security audit, which has not been done/)).toBeInTheDocument();
+    expect(screen.getByText(/unaudited and runs on Stellar Testnet only/)).toBeInTheDocument();
+  });
+});
+
+describe('Payments', () => {
+  it('goes from a new payment to an approval, a checked proof and an activity entry', async () => {
+    const user = await openAt('#/payments/new');
+    await page('New payment');
+    await user.click(screen.getByRole('button', { name: 'Set aside' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Fix the marked fields');
+
+    await user.type(screen.getByLabelText('What is it for?'), 'Logo');
+    await user.type(screen.getByLabelText('Who gets paid?'), 'Mia');
+    await user.type(screen.getByLabelText('Who approves the work?'), 'mia');
+    expect(screen.getByText('The person being paid cannot approve their own work.')).toBeInTheDocument();
+    await user.clear(screen.getByLabelText('Who approves the work?'));
+    await user.type(screen.getByLabelText('Who approves the work?'), 'Leo');
+    await user.type(screen.getByLabelText('USDC'), '250.50');
+    await user.click(screen.getByRole('button', { name: 'Set aside' }));
+
+    await page('Logo');
+    expect(screen.getByText('Waiting for approval')).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'See what Leo sees' }));
+
+    await page('Approvals');
+    await user.click(screen.getByRole('button', { name: 'Approve and pay 250.50 USDC' }));
+    expect(screen.getByText('Mia was paid 250.50 USDC.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Approve and pay/ })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Check this proof yourself', hidden: true }));
+    await page('Verify');
+    expect(screen.getByText('Passes every check that can run off-chain')).toBeInTheDocument();
+
+    act(() => {
+      window.location.hash = '#/activity';
+    });
+    await page('Activity');
+    expect(screen.getByText(/approved by Leo, Mia paid/)).toBeInTheDocument();
+  });
+
+  it('keeps payments after a reload', async () => {
+    const user = await openAt('#/payments');
+    await page('Payments');
+    await user.click(screen.getByRole('button', { name: 'Try an example' }));
+    await page('Website redesign');
+    cleanup();
+    await openAt('#/payments');
+    await page('Payments');
+    expect(screen.getByRole('link', { name: /Website redesign/ })).toBeInTheDocument();
+  });
+
+  it('explains a payment that is not in this browser', async () => {
+    await openAt('#/payments/missing');
+    await page('Payment not found');
+  });
+});
+
+describe('Developers', () => {
+  it('shows real commands and says the CLI is not on npm yet', async () => {
+    const user = await openAt('#/developers');
+    await page('Developers');
+    expect(screen.getByText(/The CLI has 7 commands/)).toBeInTheDocument();
     expect(screen.getByText('npx @coreflow/cli create my-app --replay unique-id')).toBeInTheDocument();
-    expect(screen.getAllByText(/is not on npm yet/).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole('link', { name: 'run it from the repository' })[0]).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'run it from the repository' })).toHaveAttribute(
       'href',
       'https://github.com/r-json/CoreFlow/tree/main/packages/cli#run-from-the-repository',
     );
-
-    await user.click(screen.getByRole('button', { name: 'Webhook Settlement' }));
-    expect(screen.getByText('Webhook Settlement · Fiat Transfer Cleared → Release Held USDC')).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Inspect & Verify/i }));
-    await page('Compose & sign');
-    expect((screen.getByLabelText('Claim type name') as HTMLInputElement).value).toBe('payments.settlement.v1');
-    expect((screen.getByLabelText('Subject') as HTMLInputElement).value).toBe('transfer:tx_9042');
-  });
-
-  it('toggles between a valid and an expired claim in the Developer Experience showcase', async () => {
-    const user = await openAt('#/');
-    await page(LANDING_TITLE);
     expect(screen.getByText('Exit 0')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try an expired claim' }));
-    expect(await screen.findByText('Exit 1')).toBeInTheDocument();
+    expect(screen.getByText('Exit 1')).toBeInTheDocument();
     expect(screen.getByText(/ClaimExpired \(#1103\)/)).toBeInTheDocument();
   });
 });
@@ -238,13 +304,13 @@ describe('reference pages', () => {
 });
 
 describe('theme', () => {
-  it('applies and clears an explicit theme', async () => {
+  it('applies an explicit theme, then follows the device again', async () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);
     await user.click(screen.getByRole('button', { name: 'Dark' }));
     expect(document.documentElement.dataset.theme).toBe('dark');
     await user.click(screen.getByRole('button', { name: 'System' }));
     await act(async () => {});
-    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(document.documentElement.dataset.theme).toBe('light');
   });
 });

@@ -32,11 +32,11 @@ function ErrorTable({
         <tbody>
           {entries.map((e) => (
             <tr key={`${e.scope}-${e.name}`}>
-              {showCode ? <td className="mono font-semibold text-[#0070F3]">{e.code ?? 'none'}</td> : null}
+              {showCode ? <td className="mono font-semibold text-[var(--accent-text)]">{e.code ?? 'none'}</td> : null}
               <th scope="row" className="min-w-[160px]">
                 <code className="text-xs font-semibold text-[var(--text)]">{e.name}</code>
                 {e.step ? (
-                  <div className="mt-0.5 font-mono text-[11px] font-normal text-[var(--text-muted)]">Step {e.step}</div>
+                  <div className="mt-0.5 font-mono text-xs font-normal text-[var(--text-muted)]">Step {e.step}</div>
                 ) : null}
               </th>
               <td className="text-xs leading-relaxed text-[var(--text)]">{e.meaning}</td>
@@ -56,13 +56,12 @@ export function Errors() {
   return (
     <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
-        eyebrow="Deterministic Diagnostics · 1101–1109"
         title="Error codes"
         lede="Paste what stellar-cli, an RPC response, or a failing test printed. The Workbench maps it to the exact coreflow-attest error, Soroban host abort, or example code—with the CLI explain equivalent."
       >
         <Badge kind="local" />
         <a
-          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#0070F3] no-underline hover:underline"
+          className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[var(--accent-text)] no-underline hover:underline"
           href={repoLink('docs/kit/claim-format.md#6-error-codes')}
           target="_blank"
           rel="noreferrer"
@@ -99,7 +98,7 @@ export function Errors() {
               key={ex}
               type="button"
               onClick={() => setQuery(ex)}
-              className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-xs font-medium text-[var(--text)] transition hover:border-[#0070F3] hover:text-[#0070F3] cursor-pointer"
+              className="rounded-full border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1 font-mono text-xs font-medium text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent-text)] cursor-pointer"
             >
               {ex}
             </button>
@@ -115,7 +114,7 @@ export function Errors() {
                 </p>
                 {result.entries[0] ? (
                   <div className="flex items-center gap-2">
-                    <code className="rounded bg-black px-2 py-1 font-mono text-xs text-neutral-200">
+                    <code className="rounded bg-[var(--surface-2)] px-2 py-1 font-mono text-xs">
                       {CLI_NPX} explain {result.entries[0].code ?? result.entries[0].name}
                     </code>
                     <CopyButton

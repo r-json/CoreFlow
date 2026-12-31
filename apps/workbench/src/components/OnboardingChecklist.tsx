@@ -63,7 +63,7 @@ export function OnboardingChecklist() {
     <section className="wb-card grid gap-3" aria-label="Onboarding checklist">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#0070F3]">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
             <BookOpen className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
@@ -97,7 +97,7 @@ export function OnboardingChecklist() {
 
       <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
         <motion.div
-          className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#0070F3] to-emerald-500"
+          className="h-full w-full origin-left rounded-full bg-[var(--accent)]"
           initial={false}
           animate={{ scaleX: pct / 100 }}
           transition={{ duration: DURATION.slow, ease: EASE.outExpo }}
@@ -131,7 +131,7 @@ export function OnboardingChecklist() {
                       transition={SPRING.snappy}
                       className="inline-flex shrink-0"
                     >
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden="true" />
+                      <CheckCircle2 className="h-4 w-4 text-[var(--ok)]" aria-hidden="true" />
                     </motion.span>
                   ) : (
                     <Circle className="h-4 w-4 shrink-0 text-[var(--text-muted)]/60" aria-hidden="true" />
@@ -142,13 +142,13 @@ export function OnboardingChecklist() {
                   <button
                     type="button"
                     onClick={item.onClick}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[#0070F3] transition hover:border-[#0070F3]/40 active:scale-[0.985] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-text)] transition hover:border-[var(--accent)]/40 active:scale-[0.985] cursor-pointer"
                   >
                     {item.actionLabel}
                     <ArrowRight className="h-3 w-3" aria-hidden="true" />
                   </button>
                 ) : (
-                  <span className="font-mono text-[10.5px] font-semibold text-emerald-700">Done</span>
+                  <span className="font-mono text-xs font-semibold text-[var(--ok)]">Done</span>
                 )}
               </li>
             ))}

@@ -85,7 +85,6 @@ export function Workspace() {
   return (
     <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
-        eyebrow={authenticated ? 'Workspace' : 'CoreFlow Workspace'}
         title={authenticated && user ? `Workspace · ${user.displayName}` : 'CoreFlow Workspace'}
         lede={
           authenticated
@@ -99,23 +98,23 @@ export function Workspace() {
             onClick={() => openTutorial(0)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--surface-2)] cursor-pointer"
           >
-            <BookOpen className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
+            <BookOpen className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
             Walkthrough
           </button>
           {authenticated ? (
             <button
               type="button"
               onClick={() => navigate('account')}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0A0A0A] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#27272A] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fill)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] transition hover:bg-[var(--fill-hover)] cursor-pointer"
             >
-              <KeyRound className="h-3.5 w-3.5 text-[#0070F3]" aria-hidden="true" />
+              <KeyRound className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
               Account &amp; Security
             </button>
           ) : (
             <button
               type="button"
               onClick={openSignInModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#0058CC] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[var(--accent-hover)] cursor-pointer"
             >
               <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Sign in
@@ -138,7 +137,7 @@ export function Workspace() {
             </h2>
             {primaryWallet ? (
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold ${
                   primaryWallet.provisioningStatus === 'CONFIRMED'
                     ? 'border border-emerald-500/30 bg-[var(--ok-soft)] text-[var(--ok)]'
                     : 'border border-amber-500/30 bg-[var(--warn-soft)] text-[var(--warn)]'
@@ -165,7 +164,7 @@ export function Workspace() {
           ) : authenticated && primaryWallet ? (
             <div className="grid gap-3">
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="text-xs font-semibold text-[var(--text-muted)]">
                   Stellar Public Address (
                   {primaryWallet.custodyMode === 'VARIAL_SELF_CUSTODY'
                     ? 'Varial Self-Custody · SEP-53'
@@ -185,12 +184,12 @@ export function Workspace() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-bold text-[var(--ok)]">On-Chain Registration Transaction Confirmed</span>
                     {primaryWallet.signupLedger ? (
-                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                      <span className="font-mono text-xs text-[var(--text-muted)]">
                         Ledger #{primaryWallet.signupLedger}
                       </span>
                     ) : null}
                   </div>
-                  <p className="text-[11px] text-[var(--text-muted)]">
+                  <p className="text-xs text-[var(--text-muted)]">
                     Tx Hash:{' '}
                     <code className="break-all font-mono text-[var(--text)]">{primaryWallet.signupTxHash}</code>
                   </p>
@@ -201,7 +200,7 @@ export function Workspace() {
                         target="_blank"
                         rel="noreferrer"
                         onClick={() => markChecklist('viewedReceipt')}
-                        className="inline-flex items-center gap-1 font-semibold text-[#0070F3] no-underline hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-[var(--accent-text)] no-underline hover:underline"
                       >
                         View Transaction on Stellar Expert
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -229,7 +228,7 @@ export function Workspace() {
                     type="button"
                     disabled={retrying}
                     onClick={() => void handleRetrySponsor()}
-                    className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#0A0A0A] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--fill)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] cursor-pointer disabled:opacity-50"
                   >
                     <RefreshCw className={`h-3.5 w-3.5 ${retrying ? 'animate-spin' : ''}`} aria-hidden="true" />
                     {retrying ? 'Submitting on Stellar…' : 'Retry Registration Transaction'}
@@ -239,7 +238,7 @@ export function Workspace() {
               )}
             </div>
           ) : (
-            <div className="grid gap-3 rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-2)]/60 p-5">
+            <div className="grid gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-2)]/60 p-5">
               <p className="text-sm font-semibold text-[var(--text)]">Sign in with Google or Varial Wallet</p>
               <p className="text-xs leading-relaxed text-[var(--text-muted)]">
                 Google Sign-In provisions a managed Testnet Stellar account automatically; Varial Wallet authenticates
@@ -250,7 +249,7 @@ export function Workspace() {
                 <button
                   type="button"
                   onClick={openSignInModal}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0058CC] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] cursor-pointer"
                 >
                   <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Sign in with Google or Varial
@@ -272,11 +271,11 @@ export function Workspace() {
         <section className="wb-card grid content-between gap-4 lg:col-span-5" aria-labelledby="pq-status-heading">
           <div className="grid gap-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#A800D0]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--purple)]">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 Stellar Protocol 30 · CAP-87
               </span>
-              <span className="font-mono text-[11px] font-semibold text-[var(--text-muted)]">
+              <span className="font-mono text-xs font-semibold text-[var(--text-muted)]">
                 {pqWallet ? pqWallet.pqLifecycleState : 'STAGE 1 READY'}
               </span>
             </div>
@@ -295,7 +294,7 @@ export function Workspace() {
                 <p className="font-semibold text-[var(--text)]">
                   Client ML-DSA-65 Key Hash Recorded ({pqWallet.pqLifecycleState})
                 </p>
-                <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)] break-all">
+                <p className="mt-1 font-mono text-xs text-[var(--text-muted)] break-all">
                   key_data SHA-256: {pqWallet.publicKeyHash.slice(0, 32)}…
                 </p>
               </div>
@@ -305,7 +304,7 @@ export function Workspace() {
             <button
               type="button"
               onClick={() => navigate('account')}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/35 bg-violet-500/10 px-3.5 py-2 text-xs font-semibold text-[#A800D0] transition hover:bg-violet-500/15 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/35 bg-violet-500/10 px-3.5 py-2 text-xs font-semibold text-[var(--purple)] transition hover:bg-violet-500/15 cursor-pointer"
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Open Interactive ML-DSA-65 Lab
@@ -330,7 +329,7 @@ export function Workspace() {
           <button
             type="button"
             onClick={() => openInCompose('kyc')}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0070F3] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0058CC] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] cursor-pointer"
           >
             New Claim in Compose
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -338,7 +337,7 @@ export function Workspace() {
         </div>
 
         {drafts.length === 0 ? (
-          <div className="grid gap-3 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface-2)]/50 p-5">
+          <div className="grid gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-2)]/50 p-5">
             <p className="text-xs font-semibold text-[var(--text)]">
               No saved drafts yet. Start from a Soroban attestation pattern:
             </p>
@@ -350,13 +349,13 @@ export function Workspace() {
                     key={preset.id}
                     type="button"
                     onClick={() => openInCompose(preset.id)}
-                    className="grid gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-left transition hover:border-[#0070F3]/40 cursor-pointer"
+                    className="grid gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-left transition hover:border-[var(--accent)]/40 cursor-pointer"
                   >
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#0070F3]">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-text)]">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="text-xs font-bold text-[var(--text)]">{preset.label}</span>
-                    <span className="text-[11px] leading-relaxed text-[var(--text-muted)]">{preset.story}</span>
+                    <span className="text-xs leading-relaxed text-[var(--text-muted)]">{preset.story}</span>
                   </button>
                 );
               })}
@@ -388,14 +387,14 @@ export function Workspace() {
                         <button
                           type="button"
                           onClick={() => void handleSaveDraftTitle(draft)}
-                          className="rounded-lg bg-[#0070F3] px-2.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                          className="rounded-full bg-[var(--accent)] px-2.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
                         >
                           Save
                         </button>
                       </div>
                     ) : (
                       <div className="flex items-center gap-2">
-                        <FileText className="h-4 w-4 shrink-0 text-[#0070F3]" aria-hidden="true" />
+                        <FileText className="h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
                         <h3 className="text-sm font-bold text-[var(--text)]">{draft.title}</h3>
                       </div>
                     )}
@@ -421,7 +420,7 @@ export function Workspace() {
                       </button>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  <div className="flex flex-wrap gap-1.5 font-mono text-xs text-[var(--text-muted)]">
                     <span className="rounded bg-[var(--surface)] px-2 py-0.5 border border-[var(--border)]">
                       {draft.claimTypeName}
                     </span>
@@ -433,13 +432,13 @@ export function Workspace() {
                     </span>
                   </div>
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-[11px] text-[var(--text-muted)]">
+                    <span className="text-xs text-[var(--text-muted)]">
                       Updated {new Date(draft.updatedAt).toLocaleDateString()}
                     </span>
                     <button
                       type="button"
                       onClick={() => openDraftInCompose(draft)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)] border border-[var(--border-strong)] px-3 py-1 text-xs font-semibold text-[var(--text)] hover:border-[#0070F3]/40 hover:text-[#0070F3] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[var(--surface)] border border-[var(--border-strong)] px-3 py-1 text-xs font-semibold text-[var(--text)] hover:border-[var(--accent)]/40 hover:text-[var(--accent-text)] cursor-pointer"
                     >
                       Open in Compose
                       <ArrowRight className="h-3 w-3" aria-hidden="true" />

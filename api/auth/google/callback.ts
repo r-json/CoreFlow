@@ -81,8 +81,8 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     const requestedReturn = parsed.data.returnTo;
-    const safeReturn = requestedReturn && requestedReturn.startsWith('/#/') ? requestedReturn : '/#/workspace';
-    const redirectTo = isNewUser ? '/#/workspace?welcome=1' : safeReturn;
+    const safeReturn = requestedReturn && requestedReturn.startsWith('/#/') ? requestedReturn : '/#/payments';
+    const redirectTo = isNewUser ? '/#/payments?welcome=1' : safeReturn;
 
     return jsonResponse(
       {
@@ -141,7 +141,7 @@ export async function GET(request: Request): Promise<Response> {
       txHash: primaryWallet.signupTxHash,
     });
 
-    const destination = isNewUser ? '/#/workspace?welcome=1' : verifiedState.returnTo || '/#/workspace';
+    const destination = isNewUser ? '/#/payments?welcome=1' : verifiedState.returnTo || '/#/payments';
     return redirectResponse(`${config.appBaseUrl}${destination}`, [clearStateCookie, cookieHeader]);
   } catch (err) {
     logApiError('google_oauth_callback_failed', err);
