@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://coreflow.asia">
-    <img src="public/logo-readme.png" alt="CoreFlow logo" width="240" />
+    <img src="apps/workbench/public/brand/png/mark-color.png" alt="CoreFlow logo" width="240" />
   </a>
 </p>
 
@@ -17,7 +17,7 @@ Your backend signs a **256-byte** event — *"SEP-12 KYC approved"*, *"fiat tran
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0A0A0A)](LICENSE)
 [![Network: Stellar Testnet](https://img.shields.io/badge/network-Stellar%20Testnet-10B981)](examples/marketplace-hold)
 [![Status: 0.x Alpha · Unaudited](https://img.shields.io/badge/status-0.x%20Alpha%20%C2%B7%20Unaudited-F59E0B)](docs/kit/security-model.md#audit-status)
-[![Try it: coreflow.asia](https://img.shields.io/badge/try%20it-coreflow.asia-0071e3)](https://coreflow.asia)
+[![Try it: coreflow.asia](https://img.shields.io/badge/try%20it-coreflow.asia-0a6cff)](https://coreflow.asia)
 
 **[Try It](https://coreflow.asia)** · **[Quickstart](#quickstart)** · **[How It Works](#how-it-works-in-4-steps)** · **[Claim Format](docs/kit/claim-format.md)** · **[Security Model](#honest-security-model)** · **[Evidence](docs/kit/evidence.md)** · **[Roadmap](#roadmap)**
 
@@ -181,12 +181,12 @@ npx @coreflow/cli doctor --json
 **Live:** [coreflow.asia](https://coreflow.asia) (also mirrored on [r-json.github.io/CoreFlow](https://r-json.github.io/CoreFlow/)). It needs no account and **never asks for a real secret key.** Sign-in is optional and uses the CoreFlow API.
 
 <p align="center">
-  <a href="https://coreflow.asia/#/payments">
-    <img src="docs/assets/coreflow-approvals.png" alt="The Approvals page: the first stage of a website project has been approved and paid, and two more are waiting" width="100%" />
+  <a href="https://coreflow.asia/#/confirm">
+    <img src="docs/assets/coreflow-confirm.png" alt="The Confirm page: a school has confirmed two students, who were paid, and a second payment to one of them was refused" width="100%" />
   </a>
 </p>
 
-- **Payments, Approvals and Activity** show what the kit is for: set money aside, have someone approve the work, and pay on approval. This is practice mode. No money moves, but every approval is a real signed claim, checked by `@coreflow/sdk`.
+- **Programs, Confirm and Report** are an example app built on the kit: hold scholarships, medical aid or stipends until the school, clinic or trainer confirms, then pay each person once. This is practice mode. No money moves, but every confirmation is a real signed claim, checked by `@coreflow/sdk`.
 - **Developers** holds the claim tools. **Compose** builds, signs and tries to break a claim. **Verify** shows which check fails and why. **Inspect** reads or compares the 256 signed bytes. The rest are error codes (`1101–1109`), the 16 shared test vectors and recorded Testnet runs.
 
 Run locally with Node.js 20+:

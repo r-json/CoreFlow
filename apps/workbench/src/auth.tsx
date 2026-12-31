@@ -459,7 +459,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithGoogle = useCallback(
-    (returnTo = '/#/payments') => {
+    (returnTo = '/#/programs') => {
       setAuthError(null);
       if (capabilities.googleAuthMode === 'gis') {
         setSignInModalOpen(true);
@@ -481,7 +481,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const completeGoogleGisLogin = useCallback(
-    async (credential: string, returnTo = '/#/payments'): Promise<{ ok: boolean; error?: string }> => {
+    async (credential: string, returnTo = '/#/programs'): Promise<{ ok: boolean; error?: string }> => {
       setAuthError(null);
       const res = await safeJsonFetch<{
         ok: boolean;
@@ -508,7 +508,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setSignInModalOpen(false);
       await loadSession();
-      navigate('payments', res.data?.isNewUser ? 'welcome=1' : undefined);
+      navigate('programs', res.data?.isNewUser ? 'welcome=1' : undefined);
       return { ok: true };
     },
     [loadSession],
@@ -571,7 +571,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setSignInModalOpen(false);
     await loadSession();
-    navigate('payments', verifyRes.data?.isNewUser ? 'welcome=1' : undefined);
+    navigate('programs', verifyRes.data?.isNewUser ? 'welcome=1' : undefined);
     return { ok: true };
   }, [loadSession]);
 

@@ -10,26 +10,30 @@ import { SiteFooter, type Theme } from './components/SiteFooter';
 import { ToastProvider } from './components/Toast';
 import { PAGE_REVEAL } from './lib/motion';
 import { useRoute, useSubpath, type Route } from './lib/router';
-import { PaymentsProvider } from './paymentsStore';
 import { Account } from './pages/Account';
-import { Activity } from './pages/Activity';
-import { Approvals } from './pages/Approvals';
+import { Brand } from './pages/Brand';
+import { Confirm } from './pages/Confirm';
 import { Compose } from './pages/Compose';
 import { Developers } from './pages/Developers';
 import { Errors } from './pages/Errors';
 import { Evidence } from './pages/Evidence';
 import { Inspect } from './pages/Inspect';
 import { Overview } from './pages/Overview';
-import { Payments } from './pages/Payments';
+import { Programs } from './pages/Programs';
+import { Report } from './pages/Report';
+import { Research } from './pages/Research';
 import { Vectors } from './pages/Vectors';
 import { Verify } from './pages/Verify';
 import { Workspace } from './pages/Workspace';
+import { ProgramsProvider } from './programsStore';
 
 const PAGES: Record<Route, () => ReactNode> = {
   overview: () => <Overview />,
-  payments: () => <Payments />,
-  approvals: () => <Approvals />,
-  activity: () => <Activity />,
+  programs: () => <Programs />,
+  confirm: () => <Confirm />,
+  report: () => <Report />,
+  research: () => <Research />,
+  brand: () => <Brand />,
   developers: () => <Developers />,
   workspace: () => <Workspace />,
   compose: () => <Compose />,
@@ -75,7 +79,7 @@ export function App() {
   const route = useRoute();
   const [theme, setTheme] = useTheme();
   const subpath = useSubpath();
-  const isLanding = route === 'overview';
+  const isLanding = route === 'overview' || route === 'research' || route === 'brand';
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -101,7 +105,7 @@ export function App() {
     <AuthProvider>
       <MotionConfig reducedMotion="user">
         <ToastProvider>
-          <PaymentsProvider>
+          <ProgramsProvider>
             <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
               <a
                 className="skip-link"
@@ -127,7 +131,7 @@ export function App() {
               <SignInModal />
               <CommandPalette theme={theme} onThemeChange={setTheme} />
             </div>
-          </PaymentsProvider>
+          </ProgramsProvider>
         </ToastProvider>
       </MotionConfig>
     </AuthProvider>

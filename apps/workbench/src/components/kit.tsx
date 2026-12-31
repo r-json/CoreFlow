@@ -1,6 +1,6 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
-import type { StageStatus } from '../lib/payments';
+import type { PersonStatus } from '../lib/programs';
 
 /** Shared controls: capsule buttons, grouped lists and status labels. */
 type Look = 'primary' | 'secondary' | 'plain';
@@ -123,13 +123,13 @@ export function Row({
   );
 }
 
-const STATUS: Record<StageStatus, [string, string]> = {
-  held: ['Waiting for approval', 'bg-[var(--warn-soft)] text-[var(--warn)]'],
+const STATUS: Record<PersonStatus, [string, string]> = {
+  waiting: ['Waiting for proof', 'bg-[var(--warn-soft)] text-[var(--warn)]'],
   paid: ['Paid', 'bg-[var(--ok-soft)] text-[var(--ok)]'],
   returned: ['Returned to you', 'bg-[var(--fill)] text-[var(--text)]'],
 };
 
-export function StatusLabel({ status }: { status: StageStatus }) {
+export function StatusLabel({ status }: { status: PersonStatus }) {
   const [text, cls] = STATUS[status];
   return (
     <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>

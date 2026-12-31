@@ -58,21 +58,3 @@ const { signature } = signClaim(claim, ctx, secret);
 
 // Pre-verify off-chain before paying any Soroban fee
 verifyClaim(claim, ctx, signature);`;
-
-/** The shortest honest version: your server signs, and anyone can submit the result. */
-export const APPROVE_SNIPPET = `// The courier confirmed order 42
-const claim = {
-  issuer: issuerPublicKey(secret),
-  claimType: claimType('marketplace.delivery.v1'),
-  subject: sha256('order:42'),
-  payloadHash: sha256(deliveryRecord),
-  payloadEncoding: 'raw',
-  replay: {
-    mode: 'unique-id',
-    claimId: randomClaimId(),
-  },
-  issuedAt: now,
-  expiresAt: now + 900n,
-};
-
-signClaim(claim, contract, secret);`;

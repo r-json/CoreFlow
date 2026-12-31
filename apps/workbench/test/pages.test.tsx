@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -20,14 +21,14 @@ async function openAt(route: string) {
 /** Wait until the page whose title is `title` is shown. */
 const page = (title: string | RegExp) => screen.findByRole('heading', { level: 1, name: title });
 
-const LANDING_TITLE = /Hold the money\. Pay when the work is approved\./;
+const LANDING_TITLE = 'Let your contract trust the real world.';
 
 describe('navigation', () => {
   it('marks the current place, and keeps Developers marked inside its tools', async () => {
-    const user = await openAt('#/payments');
-    await page('Payments');
+    const user = await openAt('#/programs');
+    await page('Programs');
     const main = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(main).getByRole('link', { name: 'Payments' })).toHaveAttribute('aria-current', 'page');
+    expect(within(main).getByRole('link', { name: 'Programs' })).toHaveAttribute('aria-current', 'page');
     await user.click(within(main).getByRole('link', { name: 'Developers' }));
     await page('Developers');
     const tools = screen.getByRole('navigation', { name: 'Developer tools' });
@@ -48,15 +49,34 @@ describe('navigation', () => {
 });
 
 describe('Home page', () => {
-  it('lets a visitor approve every stage of the example, and says no money moves', async () => {
+  it('presents the developer toolkit first, and the payout app as an example of it', async () => {
+    await openAt('#/');
+    await page(LANDING_TITLE);
+    expect(screen.getByText(/open-source toolkit for Stellar developers/)).toBeInTheDocument();
+    for (const a of screen.getAllByRole('link', { name: 'Start building' }))
+      expect(a).toHaveAttribute('href', '#/developers');
+    expect(screen.getByRole('heading', { name: /One example/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See when not to use CoreFlow' })).toBeInTheDocument();
+  });
+
+  it('pays the people a visitor confirms, once, and says no real money moves', async () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);
-    expect(screen.getByText(/no money moves/)).toBeInTheDocument();
-    for (const amount of ['400', '600', '200']) {
-      await user.click(screen.getByRole('button', { name: `Approve and pay ${amount} USDC` }));
-    }
-    expect(screen.getByText('All done. Jomar Cruz was paid 1,200 USDC.')).toBeInTheDocument();
-    expect(screen.getAllByText('Paid')).toHaveLength(3);
+    expect(screen.getByText(/No real money moves/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Confirm 2 and pay 300 USDC' }));
+    expect(screen.getByText('Maria Santos, Paolo Reyes were each paid 150 USDC.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try to pay Maria Santos again' }));
+    expect(screen.getByText(/Refused\. Maria Santos was already paid in this program/)).toBeInTheDocument();
+    expect(screen.getByText('300 USDC waiting, 300 USDC paid')).toBeInTheDocument();
+  });
+
+  it('walks through the steps with the arrow keys', async () => {
+    const user = await openAt('#/');
+    await page(LANDING_TITLE);
+    await user.click(screen.getByRole('tab', { name: 'Add people' }));
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('tab', { name: 'Paid once' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Everyone is paid once' })).toBeInTheDocument();
   });
 
   it('states what does not work yet', async () => {
@@ -67,56 +87,86 @@ describe('Home page', () => {
   });
 });
 
-describe('Payments', () => {
-  it('goes from a new payment to an approval, a checked proof and an activity entry', async () => {
-    const user = await openAt('#/payments/new');
-    await page('New payment');
+describe('Programs', () => {
+  it('goes from a pasted list to a confirmation, a checked proof and a report', async () => {
+    const user = await openAt('#/programs/new');
+    await page('New program');
     await user.click(screen.getByRole('button', { name: 'Set aside' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Fix the marked fields');
 
-    await user.type(screen.getByLabelText('What is it for?'), 'Logo');
-    await user.type(screen.getByLabelText('Who gets paid?'), 'Mia');
-    await user.type(screen.getByLabelText('Who approves the work?'), 'mia');
-    expect(screen.getByText('The person being paid cannot approve their own work.')).toBeInTheDocument();
-    await user.clear(screen.getByLabelText('Who approves the work?'));
-    await user.type(screen.getByLabelText('Who approves the work?'), 'Leo');
-    await user.type(screen.getByLabelText('USDC'), '250.50');
+    await user.type(screen.getByLabelText('Program name'), 'Tuition');
+    await user.type(screen.getByLabelText('Who confirms?'), 'San Isidro College');
+    await user.type(screen.getByLabelText('What do they confirm? Each person…'), 'is enrolled');
+    await user.type(screen.getByLabelText('USDC for each person'), '250.50');
+    await user.click(screen.getByLabelText('People'));
+    await user.paste('Name\tID\nMia Lim\t2024-01\nLeo Tan\t2024-02\nMia L. Lim\t2024 01');
+    expect(screen.getByText(/Mia L\. Lim \(2024 01\)/)).toBeInTheDocument();
+    expect(screen.getByText('501 USDC')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Set aside' }));
 
-    await page('Logo');
-    expect(screen.getByText('Waiting for approval')).toBeInTheDocument();
-    await user.click(screen.getByRole('link', { name: 'See what Leo sees' }));
+    await page('Tuition');
+    expect(screen.getAllByText('Waiting for proof')).toHaveLength(2);
+    await user.click(screen.getByRole('link', { name: 'See what San Isidro College sees' }));
 
-    await page('Approvals');
-    await user.click(screen.getByRole('button', { name: 'Approve and pay 250.50 USDC' }));
-    expect(screen.getByText('Mia was paid 250.50 USDC.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Approve and pay/ })).toBeNull();
+    await page('Confirm');
+    await user.click(screen.getByRole('checkbox', { name: /Mia Lim/ }));
+    await user.click(screen.getByRole('button', { name: 'Confirm 1 and pay 250.50 USDC' }));
+    expect(screen.getByText('Mia Lim was paid 250.50 USDC.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try to pay Mia Lim again' }));
+    expect(screen.getByText(/Refused\. Mia Lim was already paid/)).toBeInTheDocument();
 
+    await user.click(screen.getByRole('link', { name: 'Open the report' }));
+    await page('Report');
+    expect(screen.getByText('1 of 2 paid')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Check this proof yourself', hidden: true }));
     await page('Verify');
     expect(screen.getByText('Passes every check that can run off-chain')).toBeInTheDocument();
-
-    act(() => {
-      window.location.hash = '#/activity';
-    });
-    await page('Activity');
-    expect(screen.getByText(/approved by Leo, Mia paid/)).toBeInTheDocument();
   });
 
-  it('keeps payments after a reload', async () => {
-    const user = await openAt('#/payments');
-    await page('Payments');
+  it('keeps programs after a reload', async () => {
+    const user = await openAt('#/programs');
+    await page('Programs');
     await user.click(screen.getByRole('button', { name: 'Try an example' }));
-    await page('Website redesign');
+    await page('Tuition support, second semester');
     cleanup();
-    await openAt('#/payments');
-    await page('Payments');
-    expect(screen.getByRole('link', { name: /Website redesign/ })).toBeInTheDocument();
+    await openAt('#/programs');
+    await page('Programs');
+    expect(screen.getByRole('link', { name: /Tuition support/ })).toBeInTheDocument();
   });
 
-  it('explains a payment that is not in this browser', async () => {
-    await openAt('#/payments/missing');
-    await page('Payment not found');
+  it('explains a program that is not in this browser, and still opens old links', async () => {
+    await openAt('#/programs/missing');
+    await page('Program not found');
+    cleanup();
+    await openAt('#/payments?welcome=1');
+    await page('Programs');
+  });
+});
+
+describe('Research', () => {
+  it('says who wrote it, what is unknown, and links the exact code it describes', async () => {
+    await openAt('#/research');
+    await page(/Who confirms the payment/);
+    expect(screen.getByText('Arjay Rosel, independent author')).toBeInTheDocument();
+    expect(screen.getByText(/is the founder of CoreFlow/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Limitations' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'GigPay' })).toHaveAttribute(
+      'href',
+      'https://github.com/MarkAngelGuevarra/gigpay/tree/d2b4c61',
+    );
+  });
+});
+
+describe('Brand', () => {
+  it('offers every version as SVG and PNG, and each file exists', async () => {
+    await openAt('#/brand');
+    await page('CoreFlow brand kit');
+    const files = screen
+      .getAllByRole('link')
+      .map((a) => a.getAttribute('href') ?? '')
+      .filter((h) => h.startsWith('./brand/'));
+    expect(files).toHaveLength(25);
+    for (const f of files) expect(existsSync(`public/${f.slice(2)}`), f).toBe(true);
   });
 });
 

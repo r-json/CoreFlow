@@ -1,19 +1,19 @@
-import { ArrowLeftRight, CircleCheck, Clock, Code2, Search, Settings, type LucideIcon } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { ChartNoAxesColumn, CircleCheck, Code2, GraduationCap, Search, Settings, type LucideIcon } from 'lucide-react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '../auth';
-import { pendingApprovals } from '../lib/payments';
+import { countOf } from '../lib/programs';
 import { hrefFor, navigate, type Route } from '../lib/router';
-import { usePayments } from '../paymentsStore';
+import { usePrograms } from '../programsStore';
 import { useHandoff } from '../state';
-import { CoreFlowMark } from './BrandMark';
+import { Wordmark } from './BrandMark';
 import { dispatchOpenCommandPalette } from './CommandPalette';
 import { Button } from './kit';
 
 const PLACES: { route: Route; label: string; icon: LucideIcon }[] = [
-  { route: 'payments', label: 'Payments', icon: ArrowLeftRight },
-  { route: 'approvals', label: 'Approvals', icon: CircleCheck },
-  { route: 'activity', label: 'Activity', icon: Clock },
   { route: 'developers', label: 'Developers', icon: Code2 },
+  { route: 'programs', label: 'Programs', icon: GraduationCap },
+  { route: 'confirm', label: 'Confirm', icon: CircleCheck },
+  { route: 'report', label: 'Report', icon: ChartNoAxesColumn },
   { route: 'account', label: 'Settings', icon: Settings },
 ];
 
@@ -77,14 +77,14 @@ function DeveloperBar({ route }: { route: Route }) {
 
 /** Sidebar on wide screens, tab bar on phones. The same five places in both. */
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
-  const { payments } = usePayments();
+  const { programs } = usePrograms();
   const { authenticated, user, openSignInModal } = useAuth();
-  const waiting = pendingApprovals(payments).length;
+  const waiting = programs.reduce((n, p) => n + countOf(p, 'waiting'), 0);
   const place = placeOf(route);
 
   const link = (p: (typeof PLACES)[number], tab: boolean) => {
     const active = place === p.route;
-    const badge = p.route === 'approvals' && waiting > 0 ? waiting : null;
+    const badge = p.route === 'confirm' && waiting > 0 ? waiting : null;
     const Icon = p.icon;
     return (
       <a
@@ -126,11 +126,18 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
           href={hrefFor('overview')}
           className="mb-4 flex items-center gap-2.5 rounded-lg px-2 py-2 text-[var(--text)] no-underline"
         >
-          <CoreFlowMark className="h-4.5" />
-          <span className="font-semibold tracking-[-0.015em]">CoreFlow</span>
+          <Wordmark />
         </a>
         <nav aria-label="Main" className="grid gap-0.5">
-          {PLACES.map((p) => link(p, false))}
+          {PLACES.map((p) => (
+            <Fragment key={p.route}>
+              {p.route === 'programs' ? (
+                <p className="mb-1 mt-5 px-3 text-xs text-[var(--text-muted)]">Example app</p>
+              ) : null}
+              {p.route === 'account' ? <div className="h-4" /> : null}
+              {link(p, false)}
+            </Fragment>
+          ))}
         </nav>
         <div className="mt-auto grid gap-1">
           <button
@@ -168,8 +175,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
       <div className="flex min-w-0 flex-1 flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
         <header className="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2 lg:hidden">
           <a href={hrefFor('overview')} className="flex items-center gap-2 text-[var(--text)] no-underline">
-            <CoreFlowMark className="h-4" />
-            <span className="font-semibold">CoreFlow</span>
+            <Wordmark className="h-4.5" />
           </a>
           <div className="flex items-center gap-4">
             <button

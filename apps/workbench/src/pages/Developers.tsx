@@ -72,7 +72,7 @@ export function Developers() {
 
   return (
     <div className="mx-auto grid w-full max-w-4xl content-start gap-10 px-4 py-7 sm:px-8 sm:py-10">
-      <Title lede="Sign an approval on your server. A Soroban contract checks it and pays. This open-source kit does both halves, on Stellar Testnet.">
+      <Title lede="Sign a fact on your server. A Soroban contract checks it before it acts. This open-source kit does both halves, on Stellar Testnet.">
         Developers
       </Title>
 

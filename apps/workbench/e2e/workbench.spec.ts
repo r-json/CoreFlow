@@ -20,10 +20,12 @@ async function noHorizontalScroll(page: Page) {
 
 const ROUTES = [
   '',
-  'payments',
-  'payments/new',
-  'approvals',
-  'activity',
+  'programs',
+  'programs/new',
+  'confirm',
+  'report',
+  'research',
+  'brand',
   'developers',
   'workspace',
   'compose',
@@ -45,29 +47,48 @@ test('every page renders without console errors or sideways scrolling', async ({
   expect(errors).toEqual([]);
 });
 
-test('set money aside, approve each stage and see it paid', async ({ page }) => {
+test('set money aside, confirm people, see them paid once and check a proof', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('./#/');
-  await expect(page.getByRole('heading', { level: 1, name: /Pay when the work is approved/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Approve and pay 400 USDC' }).click();
-  await expect(page.getByText('Jomar Cruz has been paid 400 USDC so far.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Let your contract trust the real world.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm 2 and pay 300 USDC' }).click();
+  await expect(page.getByText('300 USDC waiting, 300 USDC paid')).toBeVisible();
 
-  await page.getByRole('link', { name: 'Open CoreFlow' }).click();
+  await page.getByRole('link', { name: 'Open the example app' }).click();
   await page.getByRole('button', { name: 'Try an example' }).click();
-  await page.getByRole('link', { name: 'See what Ana Reyes sees' }).click();
-  await page.getByRole('button', { name: 'Approve and pay 600 USDC' }).click();
-  await expect(page.getByText('Jomar Cruz was paid 600 USDC.')).toBeVisible();
+  await page.getByRole('link', { name: 'See what San Isidro College sees' }).click();
+  await page.getByRole('checkbox', { name: /Aileen Cruz/ }).check();
+  await page.getByRole('button', { name: 'Confirm 1 and pay 150 USDC' }).click();
+  await expect(page.getByText('Aileen Cruz was paid 150 USDC.')).toBeVisible();
+  await page.getByRole('button', { name: 'Try to pay Aileen Cruz again' }).click();
+  await expect(page.getByText(/Refused\. Aileen Cruz was already paid/)).toBeVisible();
   await noHorizontalScroll(page);
 
+  await page.getByRole('link', { name: 'Open the report' }).click();
+  await expect(page.getByText('1 of 4 paid')).toBeVisible();
+  await page.reload();
   await page.getByText('Proof', { exact: true }).click();
   await page.getByRole('button', { name: 'Check this proof yourself' }).click();
   await expect(page.getByText('Passes every check that can run off-chain')).toBeVisible();
-
-  await page.goto('./#/activity');
-  await expect(page.getByText(/approved by Ana Reyes, Jomar Cruz paid/)).toBeVisible();
-  await page.reload();
-  await expect(page.getByText(/approved by Ana Reyes, Jomar Cruz paid/)).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('the name folds into the mark after scrolling, and the drawn logo ends up complete', async ({ page }) => {
+  await page.goto('./#/');
+  const name = page.locator('.wordmark').first();
+  const open = (await name.boundingBox())!.width;
+  await page.mouse.wheel(0, 900);
+  await expect(name).toHaveClass(/is-folded/);
+  await expect.poll(async () => (await name.boundingBox())!.width).toBeLessThan(open - 50);
+  await page.goto('./#/brand');
+  await expect
+    .poll(() =>
+      page
+        .locator('.mark-draw .mark-loop')
+        .first()
+        .evaluate((el) => getComputedStyle(el).strokeDashoffset),
+    )
+    .toBe('0px');
 });
 
 test('compose catches tampering and replay', async ({ page }) => {
@@ -172,7 +193,7 @@ test('desktop 1280px and 1440px viewports have zero horizontal scroll', async ({
   const errors = watchErrors(page);
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const r of ['', 'payments', 'developers', 'workspace', 'compose', 'inspect', 'account']) {
+    for (const r of ['', 'programs', 'research', 'developers', 'workspace', 'compose', 'inspect', 'account']) {
       await page.goto(`./#/${r}`);
       await expect(page.locator('h1')).toBeVisible();
       await noHorizontalScroll(page);

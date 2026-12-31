@@ -93,7 +93,7 @@ describe('Google sign-in recovery', () => {
     await openModal();
     await act(async () => initialized[0]!.callback({ credential: 'token' }));
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('auth:true tour:false'));
-    expect(window.location.hash).toBe('#/payments?welcome=1');
+    expect(window.location.hash).toBe('#/programs?welcome=1');
   });
 
   it('does not open the walkthrough for a returning account', async () => {
