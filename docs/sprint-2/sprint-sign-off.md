@@ -2,7 +2,7 @@
 
 - **Sprint:** Sprint 2 / Week 2 (`kit/v0.2.0-alpha` Milestones M1–M2 + Live `coreflow.asia` User Onboarding, Protocol 30 Post-Quantum Lab & Enterprise UX / Motion Craft Expansion)
 - **Deliverables Under Review:** `@coreflow/cli` CI tarball ([PR #18](https://github.com/r-json/CoreFlow/pull/18)) + Live `https://coreflow.asia` User Onboarding Platform ([PR #22](https://github.com/r-json/CoreFlow/pull/22), [PR #23](https://github.com/r-json/CoreFlow/pull/23), `f1729f7`) + Enterprise UX & Unified Motion System ([PR #24](https://github.com/r-json/CoreFlow/pull/24), `b4937de`) + 3 Confirmed Live Stellar Testnet Signup Proofs (Ledgers `6406543`, `6406544` & Live Prod `coreflow.asia` Ledger `6407292`)
-- **Verification Summary:** **21/21 Sprint 2 Test Cases PASS (`100.00%`) · 0 Open Defects · Zero Frozen-Scope Modifications · Live in Production (`https://coreflow.asia`)**
+- **Verification Summary:** **23/23 Sprint 2 Test Cases PASS (`100.00%`) · 11 post-closure defects fixed in [PR #26](https://github.com/r-json/CoreFlow/pull/26), awaiting merge · Zero Frozen-Scope Modifications · Live in Production (`https://coreflow.asia`)**
 
 ---
 
@@ -18,6 +18,10 @@
 | **DoD-06** | Live Production Onboarding Backend (`api/`, 9 Vercel Functions): Google GIS RS256 OIDC + OAuth PKCE + Varial SEP-53 auth, AES-256-GCM envelope wallet, auto-funded encrypted Testnet Sponsor Treasury, on-chain registration proofs (`Memo.hash`), OAuth legal pages (`privacy.html`, `terms.html`), founder CSV/JSON export, and user data CRUD/erasure verified in automated PGlite & live `https://coreflow.asia` production. | `TC-S2-015`–`TC-S2-018`, `TC-S2-020` (`14/14` API + PGlite E2E PASS; dev Testnet Ledgers `6406543` & `6406544` + live prod `coreflow.asia` CAP-33 tx `89786c5d...` Ledger `6407292`; `/api/health` all flags `true`) | **PASS** |
 | **DoD-07** | Live `coreflow.asia` Frontend (`apps/workbench`): dual Google/Varial Sign-In, production Soroban patterns (`Compliance Gate`, `Webhook Settlement`, `Signed Quote & Limit`), Guided/Pro Compose, Workspace, 5-step walkthrough, Account Data Sovereignty Center, Protocol 30 / CAP-87 ML-DSA-65 browser lab, **and** Enterprise UX / Unified Motion System (`Cmd+K / Ctrl+K` Command Palette, `ToastProvider`, zero-jitter `CopyButton`, `layoutId` indicators, `ByteMap` flash, `VerificationPipeline5` wave + micro-shake, strict `prefers-reduced-motion`, `+6.42 kB` gzipped JS delta). | `TC-S2-019`, `TC-S2-021` (`61/61` Vitest + `17/17` Playwright E2E PASS; `0` console errors; `0` horizontal scroll; `0` external requests on `/#/evidence`; live prod serving `assets/index-qTKwhiZd.js`) | **PASS** |
 | **DoD-08** | Updated Week 2 Design Plan (`docs/03-software-design-plan-week2.md`), onboarding & motion specs (`docs/onboarding/*`), and rebuilt Sprint 2 Closure Pack (Markdown + XeLaTeX PDFs) indexed in `docs/README.md`. | `docs/03-software-design-plan-week2.md`, `docs/onboarding/*`, `docs/sprint-2/*`, `CoreFlow-Sprint-2-Closure-Pack.pdf` | **PASS** |
+
+### Post-Closure Onboarding Audit (31 December 2026)
+
+An audit of the live onboarding flow found 11 defects after this pack was first closed: 5 High, 4 Medium and 2 Low (`DEF-S2-013` to `DEF-S2-023`). All are fixed with regression tests in [PR #26](https://github.com/r-json/CoreFlow/pull/26). DoD-06 and DoD-07 describe the original go-live checks, which did not cover these failure paths. Sign-off should wait until PR #26 is merged and one live Google sign-in and one live Varial sign-in have been checked.
 
 ---
 
