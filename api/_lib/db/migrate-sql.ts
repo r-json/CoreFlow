@@ -120,4 +120,11 @@ export const PLATFORM_SCHEMA_STATEMENTS: string[] = [
     value_json JSONB NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
+
+  `CREATE TABLE IF NOT EXISTS platform_sponsored_signups (
+    id TEXT PRIMARY KEY,
+    network TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
+  `CREATE INDEX IF NOT EXISTS platform_sponsored_signups_created_at_idx ON platform_sponsored_signups (created_at)`,
 ];

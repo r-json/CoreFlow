@@ -3,16 +3,17 @@ import { and, count, eq, gte, inArray, lt, ne, or } from 'drizzle-orm';
 import { explorerAccountUrl, type PlatformConfig } from '../config.js';
 import {
   computeSignupCommitment,
-  decryptSeedEnvelope,
   encryptSeedEnvelope,
   generateId,
   generateOpaqueToken,
   sha256Hex,
 } from '../crypto/envelope.js';
+import { openWalletSeed } from '../crypto/wallet-key.js';
 import { ensurePlatformSchema, withSponsorSerialization } from '../db/client.js';
 import {
   DEFAULT_CHECKLIST,
   platformAuditEvents,
+  platformSponsoredSignups,
   platformUsers,
   platformWallets,
   type PlatformUser,
@@ -170,16 +171,16 @@ export async function provisionSponsoredAccountForWallet(
     return current ?? wallet;
   }
 
-  // Guard daily sponsor ceiling (UTC 24h rolling window)
+  // Guard daily sponsor ceiling (rolling 24h window). Counted separately from wallets, which
+  // disappear when an account is deleted.
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const [daily] = await db
     .select({ total: count() })
-    .from(platformWallets)
+    .from(platformSponsoredSignups)
     .where(
       and(
-        eq(platformWallets.provisioningStatus, 'CONFIRMED'),
-        eq(platformWallets.network, config.stellarNetwork),
-        gte(platformWallets.updatedAt, since),
+        eq(platformSponsoredSignups.network, config.stellarNetwork),
+        gte(platformSponsoredSignups.createdAt, since),
       ),
     );
   if ((daily?.total ?? 0) >= config.maxDailySponsoredSignups) {
@@ -222,7 +223,7 @@ export async function provisionSponsoredAccountForWallet(
         throw new Error('Managed embedded wallet is missing encrypted seed blob.');
       }
       const aad = `${wallet.userId}:${wallet.publicKey}`;
-      const rawSeed = decryptSeedEnvelope(wallet.encryptedSeedBlob, aad, config.walletEncryptionKey);
+      const rawSeed = openWalletSeed(wallet.encryptedSeedBlob, aad, config);
       const userKeypair = keypairFromRawSeed(rawSeed);
       rawSeed.fill(0);
 
@@ -252,6 +253,8 @@ export async function provisionSponsoredAccountForWallet(
     } else {
       throw new Error(`Unsupported custody mode for on-chain signup provisioning: ${wallet.custodyMode}`);
     }
+
+    await db.insert(platformSponsoredSignups).values({ id: generateId('sps'), network: result.network });
 
     const [confirmed] = await db
       .update(platformWallets)

@@ -2,10 +2,10 @@ import { Asset, Horizon, Keypair, Memo, Operation, StrKey, TransactionBuilder } 
 import { eq } from 'drizzle-orm';
 import { assertNetworkSponsorAllowed, explorerTxUrl, type PlatformConfig } from '../config.js';
 import {
-  decryptSeedEnvelope,
   encryptSeedEnvelope,
   type EncryptedSeedBlob,
 } from '../crypto/envelope.js';
+import { openWalletSeed } from '../crypto/wallet-key.js';
 import { ensurePlatformSchema } from '../db/client.js';
 import { platformSystemConfig } from '../db/schema.js';
 
@@ -66,7 +66,7 @@ export async function resolveEffectiveSponsorSecret(
     if (!row) return null;
     const rec = row.valueJson as unknown as StoredSponsorRecord;
     if (!rec?.encryptedSeedBlob || !rec?.publicKey) return null;
-    const rawSeed = decryptSeedEnvelope(rec.encryptedSeedBlob, TESTNET_SPONSOR_AAD, config.walletEncryptionKey);
+    const rawSeed = openWalletSeed(rec.encryptedSeedBlob, TESTNET_SPONSOR_AAD, config);
     const kp = keypairFromRawSeed(rawSeed);
     rawSeed.fill(0);
     return { keypair: kp, publicKey: rec.publicKey };

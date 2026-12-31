@@ -7,7 +7,8 @@ import {
 } from '../_lib/auth/onboarding.js';
 import { getAuthenticatedContext, revokeOtherSessions } from '../_lib/auth/session.js';
 import { getPlatformConfig } from '../_lib/config.js';
-import { decryptSeedEnvelope, generateId } from '../_lib/crypto/envelope.js';
+import { generateId } from '../_lib/crypto/envelope.js';
+import { openWalletSeed } from '../_lib/crypto/wallet-key.js';
 import { ensurePlatformSchema } from '../_lib/db/client.js';
 import { DEFAULT_CHECKLIST, platformUsers, platformWallets } from '../_lib/db/schema.js';
 import { errorResponse, jsonResponse, logApiError, logApiEvent } from '../_lib/http.js';
@@ -66,7 +67,7 @@ export async function POST(request: Request): Promise<Response> {
       }
 
       const aad = `${primary.userId}:${primary.publicKey}`;
-      const rawSeed = decryptSeedEnvelope(primary.encryptedSeedBlob, aad, config.walletEncryptionKey);
+      const rawSeed = openWalletSeed(primary.encryptedSeedBlob, aad, config);
       const kp = keypairFromRawSeed(rawSeed);
       const secretSeed = kp.secret();
       rawSeed.fill(0);
