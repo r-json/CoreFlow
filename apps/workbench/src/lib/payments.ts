@@ -11,8 +11,7 @@ import {
   type ClaimContext,
   type ClaimJSON,
 } from '@coreflow/sdk';
-import { Networks } from '@stellar/stellar-base';
-import { REFERENCE_CONTRACT_ID } from './claims';
+import { REFERENCE_CONTRACT_ID, passphraseFor } from './claims';
 
 /**
  * Practice payments. No money moves and nothing leaves the browser, but each
@@ -58,7 +57,7 @@ export interface NewPayment {
 
 export const APPROVAL_CLAIM_TYPE = 'payout.approval.v1';
 export const APPROVAL_CONTEXT: ClaimContext = {
-  networkPassphrase: Networks.TESTNET,
+  networkPassphrase: passphraseFor('testnet', ''),
   contractId: REFERENCE_CONTRACT_ID,
 };
 const APPROVAL_LIFETIME_SECONDS = 900n;
