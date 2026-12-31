@@ -75,6 +75,17 @@ Generate a hardened Soroban workspace (`__constructor`, `add_issuer`, `act`), ex
 npx @coreflow/cli create my-app --replay unique-id
 ```
 
+> **Not on npm yet.** `@coreflow/cli` is first published with `v0.2.0-alpha`; until then the `npx @coreflow/cli` commands on this page fail with a 404. Run the CLI from the repository instead. This creates `my-app` next to your `CoreFlow` clone:
+
+```bash
+git clone https://github.com/r-json/CoreFlow.git
+cd CoreFlow/packages/cli
+npm run setup && npm run build   # builds packages/sdk, then the CLI (Node.js 22+)
+node dist/bin.js create ../../../my-app --replay unique-id --sdk-path ../sdk
+```
+
+Every other command works the same way: replace `npx @coreflow/cli` with `node dist/bin.js` in `packages/cli`. See [Run from the repository](packages/cli/README.md#run-from-the-repository).
+
 ### 02. Sign Off-Chain (`@coreflow/sdk` or `coreflow sign`)
 
 Your backend signs the 256-byte fact with a standard Ed25519 key — never holding XLM or submitting a transaction:
@@ -147,20 +158,20 @@ pub fn release(
 
 ### 04. Inspect & Debug (`@coreflow/cli`)
 
-Catch `1106 · ClaimAlreadyUsed` replays, exact byte diffs, and toolchain mismatches before paying a fee — with deterministic `--json` output across all exit codes (`0`/`1`/`2`/`3`):
+Catch `1106 · ClaimAlreadyUsed` replays, exact byte diffs, and toolchain mismatches before paying a fee — with deterministic `--json` output across all exit codes (`0`/`1`/`2`/`3`). Until the package is on npm, run these [from the repository](packages/cli/README.md#run-from-the-repository):
 
 ```bash
 # Explain any Soroban contract error code (1101-1109) or host abort
-npx coreflow explain 1106 --json
+npx @coreflow/cli explain 1106 --json
 
 # Pre-verify a claim in exact Soroban contract order
-npx coreflow verify --claim claim.json --signature <SIG_HEX> --network testnet --contract <CONTRACT_ID> --json
+npx @coreflow/cli verify --claim claim.json --signature <SIG_HEX> --network testnet --contract <CONTRACT_ID> --json
 
 # Pinpoint the exact differing field and byte offset between two 256-byte preimages
-npx coreflow diff --a signer.hex --b contract.hex
+npx @coreflow/cli diff --file-a signer.hex --file-b contract.hex
 
 # Check Node.js, pinned Rust toolchain, wasm32v1-none, and Stellar CLI 30.0+
-npx coreflow doctor --json
+npx @coreflow/cli doctor --json
 ```
 
 ---

@@ -13,14 +13,14 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth';
+import { SCAFFOLD_CMD } from '../../lib/cli';
 import { DURATION, EASE, SPRING } from '../../lib/motion';
 import { REAL_WORLD_PRESETS, type PresetId } from '../../lib/presets';
 import { navigate } from '../../lib/router';
 import { useHandoff } from '../../state';
 import { SparkleStar } from '../BrandMark';
+import { CliNpmNote } from '../CliNpmNote';
 import { useToast } from '../Toast';
-
-const SCAFFOLD_CMD = 'npx @coreflow/cli create my-app';
 
 const PRESET_ICONS: Record<PresetId, typeof BadgeCheck> = {
   kyc: BadgeCheck,
@@ -44,7 +44,7 @@ export function BlueprintHero() {
     try {
       await navigator.clipboard.writeText(SCAFFOLD_CMD);
       setCopied(true);
-      toast({ title: 'CLI command copied', description: SCAFFOLD_CMD });
+      toast({ title: 'CLI command copied (not on npm yet)', description: SCAFFOLD_CMD });
       window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -199,6 +199,7 @@ export function BlueprintHero() {
             </button>
           </div>
         </div>
+        <CliNpmNote className="mx-auto mt-2 max-w-md text-[var(--text-muted)]" />
 
         {/* Interactive Claim Preview Card (fixed min-h prevents CLS across presets) */}
         <div className="mx-auto mt-6 max-w-2xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 text-left shadow-[0_12px_40px_-12px_rgba(0,0,0,0.12)]">

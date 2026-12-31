@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../auth';
+import { SCAFFOLD_CMD } from '../lib/cli';
 import { MODAL_BACKDROP_VARIANTS, MODAL_CARD_VARIANTS, SPRING } from '../lib/motion';
 import { navigate } from '../lib/router';
 import { useHandoff } from '../state';
@@ -270,12 +271,12 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
         id: 'act-copy-cli',
         group: 'Quick Actions',
         label: 'Copy CLI Scaffold Command',
-        hint: 'npx @coreflow/cli create my-app',
+        hint: SCAFFOLD_CMD,
         keywords: 'copy cli scaffold npx create command',
         icon: Terminal,
         run: () => {
-          void navigator.clipboard?.writeText('npx @coreflow/cli create my-app').then(
-            () => toast({ title: 'CLI command copied', description: 'npx @coreflow/cli create my-app' }),
+          void navigator.clipboard?.writeText(SCAFFOLD_CMD).then(
+            () => toast({ title: 'CLI command copied (not on npm yet)', description: SCAFFOLD_CMD }),
             () => toast({ title: 'Copy blocked by browser', tone: 'bad' }),
           );
         },

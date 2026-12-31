@@ -1,4 +1,5 @@
 import type { ClaimJSON } from '@coreflow/sdk';
+import { CLI_NPX } from './cli';
 import type { NetworkChoice } from './claims';
 import type { VerificationReport } from './verification';
 
@@ -34,7 +35,7 @@ export function buildCliCommands(input: CliEquivalentInput): {
   const preimage = input.preimageHex ?? '<PREIMAGE_256_BYTES_HEX>';
 
   const verifyCmd = [
-    'npx coreflow verify \\',
+    `${CLI_NPX} verify \\`,
     '  --claim claim.json \\',
     `  --signature ${sig} \\`,
     `  ${netFlag} \\`,
@@ -44,7 +45,7 @@ export function buildCliCommands(input: CliEquivalentInput): {
   ].join('\n');
 
   const inspectCmd = [
-    'npx coreflow inspect \\',
+    `${CLI_NPX} inspect \\`,
     `  --preimage ${preimage.slice(0, 32)}...${preimage.slice(-16)} \\`,
     `  --signature ${sig.slice(0, 24)}... \\`,
     `  ${netFlag} \\`,
@@ -53,16 +54,16 @@ export function buildCliCommands(input: CliEquivalentInput): {
 
   let explainCmd: string | undefined;
   if (input.attack === 'replay') {
-    explainCmd = 'npx coreflow explain 1106 --json';
+    explainCmd = `${CLI_NPX} explain 1106 --json`;
   } else if (input.attack === 'expired') {
-    explainCmd = 'npx coreflow explain 1103 --json';
+    explainCmd = `${CLI_NPX} explain 1103 --json`;
   } else if (input.attack === 'tamper' || input.attack === 'wrong-contract') {
-    explainCmd = 'npx coreflow explain InvalidSignature --json';
+    explainCmd = `${CLI_NPX} explain InvalidSignature --json`;
   } else if (input.report?.failure) {
     const target = input.report.failure.onChainCode
       ? String(input.report.failure.onChainCode)
       : input.report.failure.code;
-    explainCmd = `npx coreflow explain ${target} --json`;
+    explainCmd = `${CLI_NPX} explain ${target} --json`;
   }
 
   return { verifyCmd, inspectCmd, explainCmd };

@@ -43,7 +43,12 @@ describe('Landing page', () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);
     expect(document.body.textContent).not.toMatch(/CoreFlow Kit/i);
-    expect(screen.getByText('npx @coreflow/cli create my-app')).toBeInTheDocument();
+    expect(screen.getByText('npx @coreflow/cli create my-app --replay unique-id')).toBeInTheDocument();
+    expect(screen.getAllByText(/is not on npm yet/).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'run it from the repository' })[0]).toHaveAttribute(
+      'href',
+      'https://github.com/r-json/CoreFlow/tree/main/packages/cli#run-from-the-repository',
+    );
 
     await user.click(screen.getByRole('button', { name: 'Webhook Settlement' }));
     expect(screen.getByText('Webhook Settlement · Fiat Transfer Cleared → Release Held USDC')).toBeInTheDocument();
@@ -116,7 +121,7 @@ describe('Compose & sign', () => {
     expect(screen.getByText(/Blocked at Step 3: 1103 · ClaimExpired/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('tab', { name: 'CLI Equivalent' }));
-    expect(screen.getByLabelText('@coreflow/cli · explain').textContent).toContain('coreflow explain 1103');
+    expect(screen.getByLabelText('@coreflow/cli · explain').textContent).toContain('npx @coreflow/cli explain 1103');
 
     await user.click(screen.getByRole('tab', { name: 'JSON Output' }));
     expect(screen.getByLabelText('coreflow verify --json output').textContent).toContain('"ClaimExpired"');

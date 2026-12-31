@@ -36,7 +36,8 @@ test('landing hero preset hands off to Workbench and attack simulator catches ta
   await expect(
     page.getByRole('heading', { level: 1, name: /Let your Soroban contract trust off-chain facts/ }),
   ).toBeVisible();
-  await expect(page.getByText('npx @coreflow/cli create my-app', { exact: true })).toBeVisible();
+  await expect(page.getByText('npx @coreflow/cli create my-app --replay unique-id', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'run it from the repository' }).first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Webhook Settlement' }).click();
   await page.getByRole('button', { name: /Inspect & Verify/ }).click();
