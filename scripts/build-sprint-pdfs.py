@@ -771,12 +771,12 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
 
     # CI / Release status from sprint-sign-off.md
     so = doc_map.get("sprint-sign-off", "")
-    if "PENDING 72h COOLDOWN" in so:
+    if "PENDING npm PUBLISH" in so:
         kpis["status_val"] = "crates.io Live"
-        kpis["status_sub"] = "PR #17 merged · npm queued"
+        kpis["status_sub"] = "PR #17 merged · npm pending"
     elif "PR #26" in so:
         kpis["status_val"] = "coreflow.asia Live"
-        kpis["status_sub"] = "PRs #18–#27 merged · CI green"
+        kpis["status_sub"] = "PRs #18–#27 merged · #28 open"
     elif "PR #24" in so:
         kpis["status_val"] = "coreflow.asia Live"
         kpis["status_sub"] = "PRs #18–#24 merged · CI green"

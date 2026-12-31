@@ -9,7 +9,7 @@
   - [PR #24](https://github.com/r-json/CoreFlow/pull/24) (`b4937de`, 14/14 CI green): Enterprise UX polish, global `Cmd+K / Ctrl+K` Command Palette & unified motion system (`+6.42 kB` gzipped JS delta, `0` new npm packages)
 - **Distribution & Live Status:** `@coreflow/cli` ships as a CI tarball artifact (`coreflow-cli-tarballs`, first npm publish at Week 4 `v0.2.0-alpha`); **`https://coreflow.asia`** (`apps/workbench` + `api/` 9 Vercel Node.js Fluid Compute Functions) is **live in production** on Stellar Testnet serving `assets/index-qTKwhiZd.js` with `/api/health` reporting all auth, sponsor, database, and Protocol 30 readiness flags `true`.
 - **License & Status:** Apache-2.0 · Unaudited · Stellar Testnet Only
-- **Verification Status:** **100% PASS (`24/24` Sprint 2 Test Cases, including PR #26 and PR #27)**
+- **Verification Status:** **100% PASS (`26/26` Sprint 2 Test Cases, including PR #26, PR #27 and PR #28)**
   - Hosted PR #18 CI: CoreFlow CI [`51167821546`](https://github.com/r-json/CoreFlow/actions/runs/51167821546) (8/8 PASS), push [`51167805736`](https://github.com/r-json/CoreFlow/actions/runs/51167805736) (8/8 PASS), CoreFlow CI Pipeline [`51167821610`](https://github.com/r-json/CoreFlow/actions/runs/51167821610) (3/3 PASS)
   - Hosted PR #22, PR #23 & PR #24 CI + Vercel Checks: **14/14 PASS** on each PR (`gitleaks`, Soroban Rust contract tests, Next.js build, `apps/workbench` Playwright E2E, `api`, `cli`, `scaffold-e2e` matrix, Vercel Preview & Production)
   - Full-Stack Automated & Live Verification: `api/` **14/14** Vitest + PGlite PostgreSQL E2E PASS; `apps/workbench/` **61/61** Vitest + **17/17** Playwright real-browser E2E PASS (desktop + mobile + `reducedMotion: 'reduce'`); **3 Live Stellar Testnet Signup Proofs Confirmed** — dev CAP-33 Ledger `6406543` ([tx `34cf674c...`](https://stellar.expert/explorer/testnet/tx/34cf674c44a217336031aecbb4facf6e6fc185fe0173e954662d661037923e5f)), dev Varial SEP-53 Ledger `6406544` ([tx `8219d379...`](https://stellar.expert/explorer/testnet/tx/8219d37954b4ea129bd5faa0e11c1fec33bdab34965d13d3d55eb814bab6004e)), and **live production `coreflow.asia`** Ledger `6407292` ([tx `89786c5d...`](https://stellar.expert/explorer/testnet/tx/89786c5d726b6d3e7484babddca72f83222c8eda65b88133285a934c1787eb98))
@@ -76,15 +76,23 @@
 
 ---
 
+### Part F — Carry-Over Cleanup Before Week 3 (PR #28, awaiting merge)
+
+14. **Open items from Sprints 1 and 2 ([PR #28](https://github.com/r-json/CoreFlow/pull/28)):**
+    - "Copy inspect" copies a command that runs, and the site lists only the 7 commands the CLI has. `state` and `simulate` are marked as planned.
+    - Every CLI sample on the landing page and the "JSON Output" tab in Compose now matches real CLI output. Tests run the CLI and compare.
+    - The landing page no longer claims 10,000 generated claims per CI run. That suite is Week 3 work.
+    - Deleting accounts no longer lowers the daily sponsor count. This adds one table, `platform_sponsored_signups`, created automatically. It stores no user data.
+    - Setting `WALLET_ENCRYPTION_KEY` in production no longer locks wallets created before it was set.
+
+---
+
 ## Known Limitations & Week 3 Scope
 
-- PR #26 is deployed, but no live Google or Varial sign-in has been completed since.
-- Still open on the website, with fixes in draft [PR #28](https://github.com/r-json/CoreFlow/pull/28): the "Copy inspect" button copies a shortened command that cannot run; the landing page lists `state` and `simulate`, which arrive in Week 3; and some sample output differs from what the CLI prints.
-- If `WALLET_ENCRYPTION_KEY` is not set in production, the wallet key is derived from another server secret. Rotating that secret would make stored wallets undecryptable.
-- The daily sponsor cap counts existing rows, so deleting accounts lowers the count.
+- No live Google or Varial sign-in has been completed since PR #26 was deployed.
+- It is not confirmed whether `WALLET_ENCRYPTION_KEY` is set in production. Without it, the wallet key is derived from another server secret, and changing that secret would make stored Testnet wallets undecryptable. Wallets created before the key is set keep depending on that older secret.
 - npm `0.1.1` was still unpublished on 31 December 2026. `coreflow-attest 0.1.1` is live on crates.io; the npm packages remain at `0.1.0-alpha`, and the 4-job `clean-install` matrix has not run.
-
-- `https://coreflow.asia` is **live in production on Stellar Testnet** (`googleAuthConfigured: true`, `varialAuthConfigured: true`, `sponsorConfigured: true`, `databaseConfigured: true`); Google Cloud OAuth Consent Screen publishing to *External / In production* is completed in Google Cloud Console using the live `privacy.html` and `terms.html` URLs.
+- `https://coreflow.asia` is **live in production on Stellar Testnet** (`googleAuthConfigured: true`, `varialAuthConfigured: true`, `sponsorConfigured: true`, `databaseConfigured: true`). Publishing the Google consent screen (*External / In production*) still needs to be confirmed in Google Cloud Console (`ACT-S3-00`).
 - `@coreflow/sdk/rpc`, `coreflow state`, `coreflow simulate`, ≥12 `rpc-fixtures`, and `proptest`/`fast-check` property suites ship in **Sprint 3 (Week 3)**.
 - Mainnet deployment, external security audit, `CFCL v2` wire changes, and legacy payroll app edits remain out of scope.
 

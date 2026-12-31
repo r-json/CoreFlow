@@ -1,6 +1,6 @@
 # CoreFlow — Sprint 2 Test Case Report
 
-> Structured to formal Software Quality Assurance reporting standards (Test Case ID, Test Scenario, Preconditions, Test Data, Execution Steps, Expected Result, Actual Result, Status, and Pass Rate formula). Updated through **PR #24 (`b4937de`)** and the post-closure onboarding audit in **PR #26** and CLI command fixes in **PR #27** (31 December 2026), covering `@coreflow/cli` scaffold, live `coreflow.asia` Google GIS + Varial SEP-53 onboarding, Protocol 30 ML-DSA-65 readiness, and Enterprise UX & Motion Craft.
+> Structured to formal Software Quality Assurance reporting standards (Test Case ID, Test Scenario, Preconditions, Test Data, Execution Steps, Expected Result, Actual Result, Status, and Pass Rate formula). Updated through **PR #24 (`b4937de`)** and the post-closure onboarding audit in **PR #26** and CLI command fixes in **PR #27** and carry-over fixes in **PR #28** (31 December 2026), covering `@coreflow/cli` scaffold, live `coreflow.asia` Google GIS + Varial SEP-53 onboarding, Protocol 30 ML-DSA-65 readiness, and Enterprise UX & Motion Craft.
 
 ---
 
@@ -10,14 +10,14 @@ The Test Pass Rate is calculated as:
 
 $$\text{Pass Rate} = \frac{\text{Passed Test Cases}}{\text{Executed Test Cases}} \times 100$$
 
-| Metric | Sprint 2 Baseline (PR #18) | Revised Sprint 2 Execution (PRs #18, #22, #23, #24, #26, #27) | Notes |
+| Metric | Sprint 2 Baseline (PR #18) | Revised Sprint 2 Execution (PRs #18, #22, #23, #24, #26, #27, #28) | Notes |
 | --- | --- | --- | --- |
-| Total Designed Test Cases | 14 | **24** (+7 Onboarding, Live Prod Go-Live & Enterprise UX/Motion cases, +2 onboarding audit cases, +1 CLI command case) | All 24 cases authored, traced, and executed |
-| Executed Test Cases | 14 | **24** | Local + PGlite Postgres + Playwright Chromium + Live Stellar Testnet + Live `coreflow.asia` + GitHub Actions |
-| Passed Test Cases | 14 | **24** | 0 failures after PR #26 (`04e38bb`) and PR #27 (`2599474`). The original 21 cases did not cover the failure paths behind DEF-S2-013 to DEF-S2-023. |
-| Failed Test Cases | 0 | **0** | 11 defects found after closure (5 High, 4 Medium, 2 Low) were fixed in PR #26, merged and deployed on 31 December 2026. 3 CLI command defects (1 High, 2 Medium) were fixed in PR #27, merged and deployed the same day. 3 smaller CLI display issues are being fixed in PR #28 (see release notes). |
-| **Test Pass Rate (`Passed / Executed × 100`)** | **100.00%** | **100.00% (`24 / 24 × 100`)** | Exceeds ≥95% release gate |
-| Overall Suite Coverage (`Passed / Total × 100`) | 100.00% | **100.00% (`24 / 24 × 100`)** | Full CLI, Scaffold, API, Browser, Motion & Live Prod coverage |
+| Total Designed Test Cases | 14 | **26** (+7 Onboarding, Live Prod Go-Live & Enterprise UX/Motion cases, +2 onboarding audit cases, +1 CLI command case, +2 carry-over cases) | All 26 cases authored, traced, and executed |
+| Executed Test Cases | 14 | **26** | Local + PGlite Postgres + Playwright Chromium + Live Stellar Testnet + Live `coreflow.asia` + GitHub Actions |
+| Passed Test Cases | 14 | **26** | 0 failures after PR #26 (`04e38bb`) and PR #27 (`2599474`). The original 21 cases did not cover the failure paths behind DEF-S2-013 to DEF-S2-023. |
+| Failed Test Cases | 0 | **0** | 11 defects found after closure (5 High, 4 Medium, 2 Low) were fixed in PR #26, merged and deployed on 31 December 2026. 3 CLI command defects (1 High, 2 Medium) were fixed in PR #27, merged and deployed the same day. 7 more defects (5 Medium, 2 Low) are fixed in PR #28 and stay live until it is merged. |
+| **Test Pass Rate (`Passed / Executed × 100`)** | **100.00%** | **100.00% (`26 / 26 × 100`)** | Exceeds ≥95% release gate |
+| Overall Suite Coverage (`Passed / Total × 100`) | 100.00% | **100.00% (`26 / 26 × 100`)** | Full CLI, Scaffold, API, Browser, Motion & Live Prod coverage |
 
 ### Underlying Automated Test & Verification Counts Verified in Sprint 2
 
@@ -30,12 +30,13 @@ $$\text{Pass Rate} = \frac{\text{Passed Test Cases}}{\text{Executed Test Cases}}
 | Live Stellar Testnet Signup Proofs (Dev Dual-Path + Live Production `coreflow.asia`) | **3 / 3 Live** | Dev Google CAP-33 tx `34cf674c...` (Ledger `6406543`), Dev Varial SEP-53 tx `8219d379...` (Ledger `6406544`), and **Live Production `coreflow.asia`** GIS CAP-33 tx `89786c5d...` (Ledger `6407292`, Sponsor `GB4FAYEB...SDCHZ`) |
 | Post-closure onboarding audit ([PR #26](https://github.com/r-json/CoreFlow/pull/26)) | **27 / 27 API + 65 / 65 Workbench Vitest + 17 Playwright passed (3 desktop-only skipped on mobile)** | Adds 13 API tests and 4 Workbench tests to the counts in this table; CLI parity re-run at 37 / 37 |
 | CLI command fixes ([PR #27](https://github.com/r-json/CoreFlow/pull/27)) | **37 / 37 CLI + 65 / 65 Workbench Vitest + 17 Playwright passed (3 desktop-only skipped on mobile)** | 14 / 14 CI checks pass on `8173666` |
+| Carry-over cleanup ([PR #28](https://github.com/r-json/CoreFlow/pull/28)) | **29 / 29 API + 76 / 76 Workbench Vitest + 37 / 37 CLI + 17 Playwright passed (3 desktop-only skipped on mobile)** | Local runs on 31 December 2026; adds 2 API and 11 Workbench tests |
 | `apps/workbench` (`coreflow.asia` unit, onboarding, motion & Playwright Chromium E2E) | **61 / 61 Vitest + 17 / 17 Playwright** | Prettier `format:check`, `tsc --noEmit`, `vite build` (`+6.42 kB` gzipped JS delta, `0` new deps), `Ctrl+K` Command Palette, `reducedMotion: 'reduce'`, `0` console errors, `0` horizontal scroll (`1280px`/`1440px`/mobile), `0` external calls on `/#/evidence` |
 | Existing kit regressions (`coreflow-attest`, `@coreflow/sdk`, `@coreflow/test-vectors`, `examples/marketplace-hold`) | **49 + 221 + 3 + 23 = 296 / 296** | Zero regressions; empty diff on frozen `src/`, `prisma/`, `contracts/core-flow/`, `docs/kit/claim-format.md` |
 
 ---
 
-## 2. Detailed Test Case Matrix (24 Concrete Sprint 2 Test Cases)
+## 2. Detailed Test Case Matrix (26 Concrete Sprint 2 Test Cases)
 
 | Test Case ID | Level / Tool | Test Scenario (Traces To) | Preconditions | Test Data | Execution Steps | Expected Result | Actual Result | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -63,6 +64,8 @@ $$\text{Pass Rate} = \frac{\text{Passed Test Cases}}{\text{Executed Test Cases}}
 | **TC-S2-022** | Integration (`vitest` + PGlite) | Verify onboarding survives failed or lost transactions, parallel sign-ins, missing wallets and email conflicts (`US-08A`, `NFR-03`) | Production configuration: no sponsor secret, auto-funded sponsor | Injected Horizon failures, lost responses, simultaneous sign-ins, deleted wallet row, second Google account with the same email | Run `cd api && npm test` (`__tests__/onboarding-resilience.test.ts`), before and after the fix. | One account, one wallet and one transaction per user; safe error messages; no SQL or personal data in responses or logs. | 12 of 13 tests failed before the fix; **13 / 13** pass after it. Transaction lookup also matched both archived Testnet proofs (read-only). | **PASS** |
 | **TC-S2-023** | Frontend Unit (`vitest`) | Verify Google sign-in recovers after a failure and new accounts see the walkthrough (`US-08B`, `NFR-08`) | Google Identity Services mode, as in production | Rejected credential, failed script download, new and returning accounts | Run `cd apps/workbench && npm test` (`test/signin-recovery.test.tsx`), before and after the fix. | New nonce after each failure; script is downloaded again; walkthrough opens only for new accounts. | 3 of 4 tests failed before the fix; **4 / 4** pass after it. | **PASS** |
 | **TC-S2-024** | Documentation & E2E (`npx`, `vitest`, Playwright) | Verify the CLI commands shown on the website and README are correct (`US-05`, `US-06`) | `@coreflow/cli` is not on npm yet | Commands on the landing page, Compose page, Error codes page and README | Search the repository for unscoped commands. Follow the README's from-the-repository steps on a fresh clone. Run the Workbench and CLI suites. | Every command uses the scoped package name and valid flags; pages say the package is not on npm yet; the repository steps create a project. | No unscoped commands remain; the steps created a project from a fresh clone; suites pass; the corrected commands were confirmed on the live site. | **PASS** |
+| **TC-S2-025** | Frontend Unit (`vitest`) | Verify the CLI commands and output shown on the website match the CLI (`US-05`, `US-06`) | `packages/cli` source present | Copied `inspect` and `verify` commands; `create`, `explain`, `diff` and `verify` samples; the "JSON Output" tab for valid, expired, tampered and empty-window claims | Run `cd apps/workbench && npm test` (`test/cli-parity.test.ts`), which runs each command through the CLI. | Copied commands run; every sample equals the CLI output; the command list equals `coreflow --help`. | All comparisons pass. A copied `inspect` command was also run in `bash`: exit 0, network and contract matched. | **PASS** |
+| **TC-S2-026** | Integration (`vitest` + PGlite) | Verify the sponsor ceiling and wallet key survive account deletion and key changes (`US-08A`, `NFR-03`) | Ceiling set to 1; wallet encrypted under the derived key | One signup, then account deletion, then a second signup; `WALLET_ENCRYPTION_KEY` added later | Run `cd api && npm test` (`__tests__/onboarding-resilience.test.ts`). | The second signup is refused; the remaining record has no user data; older wallets still open; Mainnet has no fallback key. | As expected; `29 / 29` API tests pass. | **PASS** |
 
 ---
 
@@ -96,3 +99,10 @@ $$\text{Pass Rate} = \frac{\text{Passed Test Cases}}{\text{Executed Test Cases}}
 | **DEF-S2-024** | `TC-S2-024` | High | The site and README showed `npx coreflow`. That npm name belongs to an unrelated package, so visitors could download and run someone else's code. | `8173666` (PR #27) | **Fixed, deployed** |
 | **DEF-S2-025** | `TC-S2-024` | Medium | `npx @coreflow/cli` was advertised although the package is not on npm yet, so it failed with a 404. Pages now say so and link to steps that work from the repository. | `8173666` (PR #27) | **Fixed, deployed** |
 | **DEF-S2-026** | `TC-S2-024` | Medium | Some displayed commands used wrong flags: `create` lacked the required `--replay`, and `diff` used `--a` and `--b` instead of `--file-a` and `--file-b`. | `8173666` (PR #27) | **Fixed, deployed** |
+| **DEF-S2-027** | `TC-S2-025` | Medium | "Copy inspect" copied a shortened preimage and options `inspect` does not have, so the command could not run. | [PR #28](https://github.com/r-json/CoreFlow/pull/28) | **Fixed, awaiting merge** |
+| **DEF-S2-028** | `TC-S2-025` | Medium | The site listed `state` and `simulate`, which the CLI does not have yet. | [PR #28](https://github.com/r-json/CoreFlow/pull/28) | **Fixed, awaiting merge** |
+| **DEF-S2-029** | `TC-S2-025` | Low | The `create`, `explain` and `diff` samples differed from real output. | [PR #28](https://github.com/r-json/CoreFlow/pull/28) | **Fixed, awaiting merge** |
+| **DEF-S2-030** | `TC-S2-025` | Medium | The `verify --json` samples were invented. One showed `verify` reporting 1106, which only the contract can detect. | [PR #28](https://github.com/r-json/CoreFlow/pull/28) | **Fixed, awaiting merge** |
+| **DEF-S2-031** | `TC-S2-025` | Low | The landing page claimed 10,000+ generated claims per CI run, but no property suite exists yet. | [PR #28](https://github.com/r-json/CoreFlow/pull/28) | **Fixed, awaiting merge** |
+| **DEF-S2-032** | `TC-S2-026` | Medium | The daily sponsor ceiling counted wallet rows, so deleting accounts reset it. | [PR #28](https://github.com/r-json/CoreFlow/pull/28) | **Fixed, awaiting merge** |
+| **DEF-S2-033** | `TC-S2-026` | Medium | Setting `WALLET_ENCRYPTION_KEY` after launch would have made every existing Testnet wallet undecryptable. | [PR #28](https://github.com/r-json/CoreFlow/pull/28) | **Fixed, awaiting merge** |
