@@ -1,47 +1,111 @@
-import { useId } from 'react';
-import coreflowLogo from '../assets/coreflow-logo.png';
+import { useId, type CSSProperties } from 'react';
+import {
+  BRACE_COLOR,
+  LEFT_BRACE,
+  LOWER_HALF,
+  MARK_VIEWBOX,
+  RIGHT_BRACE,
+  RING,
+  RING_GRADIENT,
+  STROKE_WIDTH,
+  STROKES,
+  UPPER_HALF,
+} from '../lib/logo';
 
-/**
- * Official CoreFlow brand mark from public/logo-readme.png.
- * On light surfaces it sits inside a crisp obsidian pill so the translucent `{}`
- * braces stay sharp; on dark OLED surfaces it floats natively without a container.
- */
-export function CoreFlowMark({ className = 'h-7', onDark = false }: { className?: string; onDark?: boolean }) {
-  if (onDark) {
-    return (
-      <img
-        src={coreflowLogo}
-        alt=""
-        aria-hidden="true"
-        className={`${className} w-auto shrink-0 select-none object-contain`}
-      />
-    );
-  }
+/** The CoreFlow mark. With `draw`, the loops trace themselves and the braces close around the ring. */
+export function CoreFlowMark({ className = 'h-6', draw = false }: { className?: string; draw?: boolean }) {
+  const id = useId();
+  const loops = (tint: boolean) => (
+    <g fill="none" strokeWidth={STROKE_WIDTH} strokeLinecap="round">
+      {STROKES.map((s, i) => (
+        <path
+          key={s.id}
+          d={s.d}
+          pathLength={1}
+          clipPath={`url(#${id}${s.id.startsWith('t') ? 'upper' : 'lower'})`}
+          className="mark-loop"
+          style={{ '--i': i } as CSSProperties}
+          stroke={`url(#${id}${s.id}${tint ? 't' : ''})`}
+        />
+      ))}
+    </g>
+  );
   return (
-    <span
-      className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#0A0A0C] px-1.5 py-1 ring-1 ring-black/10 shadow-xs"
+    <svg
+      viewBox={MARK_VIEWBOX}
       aria-hidden="true"
+      className={`${className} w-auto shrink-0 ${draw ? 'mark-draw' : ''}`}
     >
-      <img src={coreflowLogo} alt="" className={`${className} w-auto select-none object-contain`} />
+      <defs>
+        {STROKES.map((s) => (
+          <linearGradient key={s.id} id={`${id}${s.id}`} gradientUnits="userSpaceOnUse" {...s.line}>
+            <stop stopColor={s.from} />
+            <stop offset="1" stopColor={s.to} />
+          </linearGradient>
+        ))}
+        {STROKES.map((s) => (
+          <linearGradient key={s.id} id={`${id}${s.id}t`} gradientUnits="userSpaceOnUse" {...s.line}>
+            <stop stopColor={s.tintFrom} />
+            <stop offset="1" stopColor={s.tintTo} />
+          </linearGradient>
+        ))}
+        <linearGradient id={`${id}ring`} gradientUnits="userSpaceOnUse" {...RING_GRADIENT.line}>
+          <stop stopColor={RING_GRADIENT.from} />
+          <stop offset="1" stopColor={RING_GRADIENT.to} />
+        </linearGradient>
+        <clipPath id={`${id}upper`}>
+          <path d={UPPER_HALF} />
+        </clipPath>
+        <clipPath id={`${id}lower`}>
+          <path d={LOWER_HALF} />
+        </clipPath>
+        <clipPath id={`${id}braces`}>
+          <path d={LEFT_BRACE + RIGHT_BRACE} />
+        </clipPath>
+      </defs>
+      {loops(false)}
+      <path d={LEFT_BRACE} fill={BRACE_COLOR} className="mark-brace-left" />
+      <path d={RIGHT_BRACE} fill={BRACE_COLOR} className="mark-brace-right" />
+      <g clipPath={`url(#${id}braces)`} className="mark-tint">
+        {loops(true)}
+      </g>
+      <circle
+        cx={RING.cx}
+        cy={RING.cy}
+        r={RING.r}
+        fill="#fff"
+        stroke={`url(#${id}ring)`}
+        strokeWidth={RING.width}
+        className="mark-ring"
+      />
+    </svg>
+  );
+}
+
+/** Mark and name. With `folded`, the letters fold away one by one and leave the mark. */
+export function Wordmark({ folded = false, className = 'h-5' }: { folded?: boolean; className?: string }) {
+  return (
+    <span className={`wordmark ${folded ? 'is-folded' : ''}`}>
+      <CoreFlowMark className={className} />
+      <span className="wordmark-name" aria-hidden="true">
+        {[...'CoreFlow'].map((c, i) => (
+          <span key={i} style={{ '--i': i } as CSSProperties}>
+            <span>{c}</span>
+          </span>
+        ))}
+      </span>
+      <span className="visually-hidden">CoreFlow</span>
     </span>
   );
 }
 
-/** Crisp 4-point blueprint sparkle harmonized with CoreFlow Cobalt & Violet. */
-export function SparkleStar({ className = 'h-4 w-4' }: { className?: string }) {
-  const id = useId();
+/** Four-point sparkle for blueprint corners, in the ring's magenta. */
+export function Sparkle({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={`sparkle-pulse ${className}`}>
-      <defs>
-        <linearGradient id={id} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#0088FF" />
-          <stop offset="55%" stopColor="#4F46E5" />
-          <stop offset="100%" stopColor="#B000C0" />
-        </linearGradient>
-      </defs>
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`sparkle h-4 w-4 ${className}`}>
       <path
-        d="M12 1.5C12.7 7.6 16.4 11.3 22.5 12C16.4 12.7 12.7 16.4 12 22.5C11.3 16.4 7.6 12.7 1.5 12C7.6 11.3 11.3 7.6 12 1.5Z"
-        fill={`url(#${id})`}
+        fill="#d0009f"
+        d="M12 0c.7 7.4 4.6 11.3 12 12-7.4.7-11.3 4.6-12 12-.7-7.4-4.6-11.3-12-12C7.4 11.3 11.3 7.4 12 0Z"
       />
     </svg>
   );

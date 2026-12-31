@@ -77,7 +77,7 @@ export function SignInModal() {
             }
             setLocalError(null);
             setGoogleBusy(true);
-            void completeGoogleGisLogin(resp.credential, '/#/payments').then((result) => {
+            void completeGoogleGisLogin(resp.credential, '/#/programs').then((result) => {
               setGoogleBusy(false);
               if (!result.ok) {
                 setLocalError(result.error ?? 'Google Sign-In verification failed.');
@@ -195,7 +195,7 @@ export function SignInModal() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => signInWithGoogle('/#/payments')}
+                  onClick={() => signInWithGoogle('/#/programs')}
                   className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/40 cursor-pointer"
                 >
                   <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">

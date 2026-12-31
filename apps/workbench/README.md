@@ -1,8 +1,8 @@
 # CoreFlow Workbench
 
-The site at [coreflow.asia](https://coreflow.asia): the home page, a practice version of approval-based payments, and the claim tools for developers who use [`coreflow-attest`](../../packages/attest) and `@coreflow/sdk`.
+The site at [coreflow.asia](https://coreflow.asia): the home page, a practice version of payments that wait for proof, and the claim tools for developers who use [`coreflow-attest`](../../packages/attest) and `@coreflow/sdk`.
 
-> **Status: 0.x Alpha · Unaudited · Stellar Testnet Only.** Payments are practice only: no money moves and entries stay in the browser. The site never asks for a real secret key.
+> **Status: 0.x Alpha · Unaudited · Stellar Testnet Only.** Programs are practice only: no money moves and entries stay in the browser. The site never asks for a real secret key.
 
 ## Run locally
 
@@ -27,22 +27,24 @@ The static bundle in `dist/` uses relative paths and locally bundled fonts (`Int
 
 ## Pages
 
-| Page                                                 | What it is for                                                                                |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Home (`#/`)                                          | What CoreFlow does, with a working approval example and what does not work yet                |
-| Payments (`#/payments`)                              | Set money aside in stages for one person, with an approver and a return date                  |
-| Approvals (`#/approvals`)                            | What the approver sees. Each approval is a real claim signed and checked with `@coreflow/sdk` |
-| Activity (`#/activity`)                              | Every payment, approval and return, with a CSV download                                       |
-| Developers (`#/developers`)                          | Code samples, CLI commands and links to the tools below                                       |
-| Compose, Verify, Inspect (`#/compose` and so on)     | Sign a claim and try to break it; see which check fails; read or compare the 256 signed bytes |
-| Test vectors, Error codes, Testnet evidence          | Run the 16 shared vectors, look up an error, and re-verify recorded Testnet runs              |
-| Workspace (`#/workspace`) and Settings (`#/account`) | Saved claim drafts, profile, Testnet wallet, data export and account deletion                 |
+| Page                                                 | What it is for                                                                                                     |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Home (`#/`)                                          | What CoreFlow does, with a working demo and what does not work yet                                                 |
+| Programs (`#/programs`)                              | Paste a list of people and set money aside for them, with a return date                                            |
+| Confirm (`#/confirm`)                                | What the school, clinic or trainer sees. Each confirmation is a real claim signed and checked with `@coreflow/sdk` |
+| Report (`#/report`)                                  | Who was paid, with the proof for each payment and a CSV download                                                   |
+| Research (`#/research`)                              | A working paper on repeat payments and on who releases money in existing projects                                  |
+| Brand (`#/brand`)                                    | The logo in every version, colours, type and rules. Files are in `public/brand`                                    |
+| Developers (`#/developers`)                          | Code samples, CLI commands and links to the tools below                                                            |
+| Compose, Verify, Inspect (`#/compose` and so on)     | Sign a claim and try to break it; see which check fails; read or compare the 256 signed bytes                      |
+| Test vectors, Error codes, Testnet evidence          | Run the 16 shared vectors, look up an error, and re-verify recorded Testnet runs                                   |
+| Workspace (`#/workspace`) and Settings (`#/account`) | Saved claim drafts, profile, Testnet wallet, data export and account deletion                                      |
 
-`src/lib/payments.ts` holds the payment rules, `src/components/AppShell.tsx` the navigation, and `src/styles.css` the colours and type scale for both themes.
+`src/lib/programs.ts` holds the payment rules, `src/lib/logo.ts` the shapes of the logo, `src/components/AppShell.tsx` the navigation, and `src/styles.css` the colours and type scale for both themes.
 
 ## What it does not do
 
-- **It moves no money.** Practice payments do not touch Stellar. The Testnet contract that does hold tokens is [`examples/marketplace-hold`](../../examples/marketplace-hold).
+- **It moves no money.** Practice programs do not touch Stellar. The Testnet contract that does hold tokens is [`examples/marketplace-hold`](../../examples/marketplace-hold). It releases one payment to one person, not a whole program.
 - **The claim tools make no network requests**, so the registry (`1101`) and replay (`1105`, `1106`) checks are marked contract-only. Sign-in and saved drafts use the CoreFlow API.
 - **No wallet signing or transaction submission.** Generated `stellar contract invoke` and `@coreflow/cli` commands are for you to run locally.
 - **No real secret keys.** Throwaway keys live only in browser memory and disappear when the tab closes. To verify a backend-signed claim, enter only the issuer's public key and paste the signature.

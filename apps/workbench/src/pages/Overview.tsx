@@ -1,189 +1,156 @@
-import { Check, Minus } from 'lucide-react';
+import { useState } from 'react';
 import { useAuth } from '../auth';
-import { Code } from '../components/Code';
+import { CoreFlowMark, Sparkle } from '../components/BrandMark';
 import { LinkButton } from '../components/kit';
+import { DeveloperSection } from '../components/landing/DeveloperSection';
 import { HeroDemo } from '../components/landing/HeroDemo';
-import { APPROVE_SNIPPET } from '../lib/snippets';
+import { HowItWorks } from '../components/landing/HowItWorks';
+import { EVIDENCE_RUNS } from '../lib/data';
+import { COA_VOUCHERS, EDUPAY, type Source } from '../lib/research';
 import { hrefFor } from '../lib/router';
 
-const H2 = 'text-3xl font-bold tracking-[-0.03em] text-balance sm:text-5xl sm:leading-[1.08]';
+const H2 = 'text-balance text-3xl font-bold tracking-[-0.03em] sm:text-5xl sm:leading-[1.08]';
+
+const FIGURES: { figure: string; text: string; source?: Source }[] = [
+  { figure: '722', text: 'students listed and billed more than once for school vouchers', source: COA_VOUCHERS },
+  { figure: '₱868,500', text: 'overpaid as a result, the Commission on Audit found', source: COA_VOUCHERS },
+  { figure: '39', text: 'identical names under different student numbers', source: COA_VOUCHERS },
+  { figure: '15% more', text: 'migrants said they would send if it was labelled for school', source: EDUPAY },
+  { figure: '1', text: 'payment for each ID in a program, however often it is signed' },
+  { figure: '0', text: 'crypto wallets the school needs' },
+  { figure: '256', text: 'bytes in a signed proof, with no names or ID numbers' },
+  { figure: String(EVIDENCE_RUNS.length), text: 'recorded runs on Stellar’s test network you can check' },
+];
 
 const USES = [
   {
-    title: 'Agencies and contractors',
-    body: 'Pay for a project in stages. The contractor can see the money is there before starting.',
+    title: 'Scholarships',
+    body: 'Tuition or allowance goes out when the school confirms that the student is enrolled.',
   },
-  {
-    title: 'Online orders',
-    body: 'Hold the buyer’s payment until the courier confirms delivery, then pay the seller.',
-  },
-  {
-    title: 'Grants and programs',
-    body: 'Release each part of a grant when a reviewer signs off on the milestone.',
-  },
-];
-
-const STEPS = [
-  { title: 'Set it aside', body: 'Name who gets paid, who approves, and how much each stage is worth.' },
-  { title: 'Someone approves', body: 'They look at the work and press one button. They never need a crypto wallet.' },
-  {
-    title: 'The money goes out',
-    body: 'That stage is paid straight away. If nobody approves, you take the money back after the date you chose.',
-  },
-];
-
-const COMPARE: [string, boolean, boolean, boolean][] = [
-  ['The contractor knows the money is there', true, false, true],
-  ['You only pay for finished work', false, true, true],
-  ['You keep your money if work stops', false, true, true],
-  ['Every approval leaves proof', false, false, true],
+  { title: 'Medical aid', body: 'Support is paid when the hospital or clinic confirms the treatment.' },
+  { title: 'Training stipends', body: 'Trainees are paid when the trainer confirms that they attended.' },
 ];
 
 export function Overview() {
   const { authError } = useAuth();
+  const [replay, setReplay] = useState(0);
   return (
     <div className="overflow-x-clip">
-      <section className="px-4 pb-20 pt-14 text-center sm:px-6 sm:pt-24">
-        {authError ? (
-          <p
-            role="alert"
-            className="mx-auto mb-8 max-w-md rounded-xl bg-[var(--bad-soft)] px-4 py-3 text-sm text-[var(--bad)]"
-          >
-            {authError}
-          </p>
-        ) : null}
-        <h1 className="mx-auto max-w-4xl text-balance text-[2.75rem] font-bold leading-[1.04] tracking-[-0.04em] sm:text-7xl">
-          Hold the money. Pay when the work is approved.
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl text-balance text-lg text-[var(--text-muted)] sm:text-[1.3125rem] sm:leading-normal">
-          CoreFlow sets a payment aside in digital dollars and releases it, stage by stage, as soon as the person you
-          trust says the work is done.
-        </p>
-        <div className="mb-14 mt-8 flex flex-wrap items-center justify-center gap-3">
-          <LinkButton large href={hrefFor('payments')}>
-            Try it
-          </LinkButton>
-          <LinkButton
-            large
-            look="secondary"
-            href="#how"
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById('how')?.scrollIntoView({ block: 'start' });
-            }}
-          >
-            See how it works
-          </LinkButton>
-        </div>
-        <HeroDemo />
-      </section>
-
-      <section id="how" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
-        <h2 className={`${H2} max-w-2xl`}>Three steps, and nobody has to chase an invoice.</h2>
-        <ol className="m-0 mt-12 grid list-none gap-10 p-0 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.title}>
-              <span
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent)] font-medium text-white"
-                aria-hidden="true"
-              >
-                {i + 1}
-              </span>
-              <h3 className="mt-4 text-xl font-bold tracking-[-0.018em]">{s.title}</h3>
-              <p className="mt-1.5 text-[var(--text-muted)]">{s.body}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="bg-[var(--bg-subtle)]">
-        <div className="mx-auto grid max-w-5xl gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-          <h2 className={H2}>For any payment that depends on something being done.</h2>
-          <dl className="m-0 grid content-start gap-8">
-            {USES.map((u) => (
-              <div key={u.title}>
-                <dt className="text-xl font-bold tracking-[-0.018em]">{u.title}</dt>
-                <dd className="m-0 mt-1 text-[var(--text-muted)]">{u.body}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
-        <h2 className={`${H2} max-w-3xl`}>Pay first, and you take the risk. Pay later, and they do.</h2>
-        <div className="relative mt-10 overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison table">
-          <table className="w-full  border-collapse text-left">
-            <thead>
-              <tr className="text-sm text-[var(--text-muted)]">
-                <td />
-                {['Pay first', 'Pay later', 'CoreFlow'].map((h) => (
-                  <th
-                    key={h}
-                    scope="col"
-                    className={`w-16 pb-3 text-center sm:w-28 font-medium ${h === 'CoreFlow' ? 'text-[var(--text)]' : ''}`}
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARE.map(([label, ...cells]) => (
-                <tr key={label} className="border-t border-[var(--border)]">
-                  <th scope="row" className="py-4 pr-4 font-normal">
-                    {label}
-                  </th>
-                  {cells.map((yes, i) => (
-                    <td key={i} className="text-center">
-                      {yes ? (
-                        <Check
-                          className={`mx-auto h-5 w-5 ${i === 2 ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'}`}
-                          strokeWidth={2.4}
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Minus className="mx-auto h-5 w-5 text-[var(--border-strong)]" aria-hidden="true" />
-                      )}
-                      <span className="visually-hidden">{yes ? 'Yes' : 'No'}</span>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="bg-[var(--bg-subtle)]">
-        <div className="mx-auto grid max-w-5xl items-center gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
-          <div>
-            <h2 className={H2}>Your software can approve too.</h2>
-            <p className="mt-4 text-[var(--text-muted)]">
-              A delivery scan or a passed review can release a payment. Your server signs one message and never holds
-              crypto. The kit is open source and runs on Stellar Testnet today.
+      <section className="relative -mt-[4.25rem] px-4 pb-24 pt-32 text-center sm:px-6 sm:pt-40">
+        <div aria-hidden="true" className="blueprint absolute inset-0" />
+        <div aria-hidden="true" className="dot-flank absolute left-6 top-56 hidden h-72 w-28 wide:block" />
+        <div aria-hidden="true" className="dot-flank absolute right-6 top-56 hidden h-72 w-28 wide:block" />
+        <div className="relative">
+          {authError ? (
+            <p
+              role="alert"
+              className="mx-auto mb-8 max-w-md rounded-xl bg-[var(--bad-soft)] px-4 py-3 text-sm text-[var(--bad)]"
+            >
+              {authError}
             </p>
-            <LinkButton look="plain" className="mt-3" href={hrefFor('developers')}>
-              Developer tools
+          ) : null}
+          <div className="mx-auto w-fit" onPointerEnter={() => setReplay((n) => n + 1)}>
+            <CoreFlowMark key={replay} draw className="h-16 sm:h-20" />
+          </div>
+          <h1 className="mx-auto mt-8 max-w-4xl text-balance text-[2.75rem] font-bold leading-[1.02] tracking-[-0.042em] sm:text-[5.25rem]">
+            Money that waits for proof.
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-balance text-lg text-[var(--text-muted)] sm:text-[1.3125rem] sm:leading-normal">
+            CoreFlow holds scholarships, medical aid and stipends until the school, clinic or trainer confirms. Then
+            each person is paid, once.
+          </p>
+          <div className="mb-16 mt-8 flex flex-wrap items-center justify-center gap-3">
+            <LinkButton large href={hrefFor('programs')}>
+              Try it
+            </LinkButton>
+            <LinkButton
+              large
+              look="secondary"
+              href="#how"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById('how')?.scrollIntoView({ block: 'start' });
+              }}
+            >
+              See how it works
             </LinkButton>
           </div>
-          <div className="min-w-0 overflow-hidden rounded-2xl bg-[var(--surface)]">
-            <Code label="Approve a payment from your server">{APPROVE_SNIPPET}</Code>
+          <div className="relative mx-auto max-w-4xl">
+            <Sparkle className="absolute -left-2 -top-9 hidden sm:block" />
+            <Sparkle className="absolute -right-2 -top-9 hidden sm:block" />
+            <p className="corner-tag mb-3">Live demo. Tick a name and confirm.</p>
+            <HeroDemo />
           </div>
         </div>
       </section>
 
-      <section id="status" className="mx-auto max-w-5xl scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28">
+      <section className="mx-auto max-w-5xl px-4 pb-20 sm:px-6 sm:pb-28">
+        <h2 className={`${H2} max-w-3xl`}>Lists get messy. People get paid twice.</h2>
+        <dl className="m-0 mt-10 grid grid-cols-2 border-l border-t border-dashed border-[var(--border-strong)] lg:grid-cols-4">
+          {FIGURES.map((f) => (
+            <div
+              key={f.figure}
+              className="flex flex-col-reverse justify-end gap-1 border-b border-r border-dashed border-[var(--border-strong)] p-4 sm:p-6"
+            >
+              <dt className="text-sm text-[var(--text-muted)]">
+                {f.text}
+                {f.source ? (
+                  <>
+                    {' '}
+                    <a
+                      href={f.source.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Source: ${f.source.label}`}
+                      className="text-[var(--accent-text)]"
+                    >
+                      Source
+                    </a>
+                  </>
+                ) : null}
+              </dt>
+              <dd className="m-0 text-2xl font-bold tracking-[-0.035em] tabular-nums sm:text-4xl">{f.figure}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-4 text-sm text-[var(--text-muted)]">
+          The top row comes from an audit in the Philippines and a study of Filipino migrants in Rome.{' '}
+          <a href={hrefFor('research')} className="text-[var(--accent-text)]">
+            Read the research
+          </a>
+        </p>
+      </section>
+
+      <section id="how" className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
+        <h2 className={`${H2} mb-10 max-w-3xl`}>From a spreadsheet to paid, in four steps.</h2>
+        <HowItWorks />
+      </section>
+
+      <section className="mx-auto grid max-w-5xl gap-12 px-4 pb-20 sm:px-6 sm:pb-28 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <h2 className={H2}>For money meant for a person, for a reason.</h2>
+        <dl className="m-0 grid content-start gap-8">
+          {USES.map((u) => (
+            <div key={u.title}>
+              <dt className="text-xl font-bold tracking-[-0.018em]">{u.title}</dt>
+              <dd className="m-0 mt-1 text-[var(--text-muted)]">{u.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <DeveloperSection />
+
+      <section id="status" className="mx-auto max-w-5xl scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28">
         <h2 className={H2}>Where CoreFlow is today</h2>
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
           <div>
             <h3 className="text-xl font-bold tracking-[-0.018em]">Working now</h3>
             <ul className="m-0 mt-3 grid list-disc gap-2 pl-5 text-[var(--text-muted)]">
-              <li>Practice mode, with real signed approvals and pretend money</li>
+              <li>Practice mode, with real signed proofs and pretend money</li>
               <li>
-                A contract that holds and releases Testnet tokens, with{' '}
+                A contract that holds one payment and releases it on a signed proof, with{' '}
                 <a href={hrefFor('evidence')} className="text-[var(--accent-text)]">
-                  recorded runs you can check
+                  recorded Testnet runs you can check
                 </a>
               </li>
               <li>Open-source tools for developers</li>
@@ -192,13 +159,14 @@ export function Overview() {
           <div>
             <h3 className="text-xl font-bold tracking-[-0.018em]">Not yet</h3>
             <ul className="m-0 mt-3 grid list-disc gap-2 pl-5 text-[var(--text-muted)]">
+              <li>A contract for a whole program with many people</li>
               <li>Real money. That comes after an independent security audit, which has not been done</li>
-              <li>Approval links by email</li>
-              <li>Cashing out to pesos or other local currency</li>
+              <li>Sending the confirmation page to a school by email</li>
+              <li>Cashing out to pesos</li>
             </ul>
           </div>
         </div>
-        <LinkButton large className="mt-12" href={hrefFor('payments')}>
+        <LinkButton large className="mt-12" href={hrefFor('programs')}>
           Try practice mode
         </LinkButton>
       </section>

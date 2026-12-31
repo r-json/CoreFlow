@@ -48,6 +48,8 @@
   --bad-bright: #ff3b30;
   --bad-soft: #ffeceb;
   --focus: #0071e3;
+  --grid: #eeeef2;
+  --grid-dot: #c9c9d2;
 
   --code-keyword: #9b2393;
   --code-string: #b5180e;
@@ -92,6 +94,8 @@
   --border-strong: #4a4a50;
   --text: #f5f5f7;
   --text-muted: #a6a6ad;
+  --grid: #1a1a1d;
+  --grid-dot: #3a3a40;
 
   --ok: #4cd964;
   --ok-soft: #12301a;
@@ -472,6 +476,165 @@
     color: var(--code-comment);
   }
 
+  /* The mark, drawn in: loops trace, the ring lands, the braces open around it */
+  @keyframes mark-trace {
+    0% {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    2% {
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes mark-land {
+    0% {
+      transform: scale(0);
+    }
+    65% {
+      transform: scale(1.09);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes mark-open {
+    0% {
+      transform: translateX(var(--from));
+      opacity: 0;
+    }
+    100% {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes mark-fade {
+    0% {
+      opacity: 0;
+    }
+  }
+  .mark-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .mark-draw .mark-loop {
+    stroke-dasharray: 1 2;
+    animation: mark-trace 900ms var(--ease-in-out) calc(var(--i) * 90ms) both;
+  }
+  .mark-draw .mark-ring {
+    animation: mark-land 620ms var(--ease-out-expo) 760ms both;
+  }
+  .mark-draw .mark-brace-left {
+    --from: 90px;
+    animation: mark-open 640ms var(--ease-out-expo) 1000ms both;
+  }
+  .mark-draw .mark-brace-right {
+    --from: -90px;
+    animation: mark-open 640ms var(--ease-out-expo) 1000ms both;
+  }
+  .mark-draw .mark-tint {
+    animation: mark-fade 260ms ease 1420ms both;
+  }
+
+  /* Mark and name. The letters fold away one by one and leave the mark. */
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    transition: gap 420ms var(--ease-out-expo);
+  }
+  .wordmark-name {
+    display: inline-flex;
+  }
+  .wordmark-name > span {
+    display: inline-grid;
+    grid-template-columns: 1fr;
+    transition:
+      grid-template-columns 420ms var(--ease-out-expo) calc((7 - var(--i)) * 22ms),
+      opacity 220ms ease calc((7 - var(--i)) * 22ms);
+  }
+  .wordmark-name > span > span {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .wordmark.is-folded {
+    gap: 0;
+  }
+  .wordmark.is-folded .wordmark-name > span {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+
+  /* Blueprint tile grid behind the hero, fading out at the edges */
+  .blueprint {
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
+    mask-image: radial-gradient(ellipse 75% 85% at 50% 30%, #000 35%, transparent 100%);
+  }
+  .dot-flank {
+    background-image: radial-gradient(var(--grid-dot) 1.2px, transparent 1.3px);
+    background-size: 12px 12px;
+  }
+  @keyframes sparkle {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(0.55) rotate(45deg);
+    }
+  }
+  .sparkle {
+    animation: sparkle 4.5s var(--ease-in-out) infinite;
+  }
+  .corner-tag {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    color: var(--text-muted);
+  }
+
+  /* Black developer section */
+  .oled-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #222225;
+    border-radius: var(--radius-2xl);
+    background: #080808;
+  }
+  .oled-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 12% auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #6a6a72, transparent);
+  }
+  .oled-pill {
+    display: inline-block;
+    border-radius: 999px;
+    background: #141414;
+    border: 1px solid #2a2a2d;
+    padding: 0.05rem 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: #f5f5f7;
+  }
+  @keyframes line-in {
+    0% {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  .cascade > * {
+    animation: line-in 420ms var(--ease-out-expo) calc(var(--i) * 70ms) both;
+  }
+
   .main-focus:focus {
     outline: none;
   }
@@ -550,7 +713,10 @@
 
   .wb-skeleton,
   .byte-cell.is-changed,
-  .wb-row-changed {
+  .wb-row-changed,
+  .sparkle,
+  .cascade > *,
+  .mark-draw * {
     animation: none !important;
   }
 

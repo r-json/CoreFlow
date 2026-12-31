@@ -18,7 +18,7 @@ async function openAt(route: string) {
 
 describe('Enterprise UX & Motion Craft', () => {
   it('opens the Command Palette on Ctrl+K, filters commands, loads a pattern into Compose, and closes on Esc', async () => {
-    const user = await openAt('#/payments');
+    const user = await openAt('#/programs');
     await screen.findByRole('heading', { level: 1 });
 
     // Open with Ctrl+K

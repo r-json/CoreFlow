@@ -2,7 +2,7 @@
 
 <p>
   <a href="https://coreflow.asia">
-    <img src="public/logo-readme.png" alt="CoreFlow logo" width="240" />
+    <img src="apps/workbench/public/brand/png/mark-color.png" alt="CoreFlow logo" width="240" />
   </a>
 </p>
 
@@ -181,12 +181,12 @@ npx @coreflow/cli doctor --json
 **Live:** [coreflow.asia](https://coreflow.asia) (also mirrored on [r-json.github.io/CoreFlow](https://r-json.github.io/CoreFlow/)). It needs no account and **never asks for a real secret key.** Sign-in is optional and uses the CoreFlow API.
 
 <p align="center">
-  <a href="https://coreflow.asia/#/payments">
-    <img src="docs/assets/coreflow-approvals.png" alt="The Approvals page: the first stage of a website project has been approved and paid, and two more are waiting" width="100%" />
+  <a href="https://coreflow.asia/#/confirm">
+    <img src="docs/assets/coreflow-confirm.png" alt="The Confirm page: a school has confirmed two students, who were paid, and a second payment to one of them was refused" width="100%" />
   </a>
 </p>
 
-- **Payments, Approvals and Activity** show what the kit is for: set money aside, have someone approve the work, and pay on approval. This is practice mode. No money moves, but every approval is a real signed claim, checked by `@coreflow/sdk`.
+- **Programs, Confirm and Report** show what the kit is for: hold scholarships, medical aid or stipends until the school, clinic or trainer confirms, then pay each person once. This is practice mode. No money moves, but every confirmation is a real signed claim, checked by `@coreflow/sdk`.
 - **Developers** holds the claim tools. **Compose** builds, signs and tries to break a claim. **Verify** shows which check fails and why. **Inspect** reads or compares the 256 signed bytes. The rest are error codes (`1101–1109`), the 16 shared test vectors and recorded Testnet runs.
 
 Run locally with Node.js 20+:

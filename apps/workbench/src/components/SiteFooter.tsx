@@ -1,4 +1,5 @@
 import { REPO_URL, repoLink } from '../lib/data';
+import { hrefFor } from '../lib/router';
 
 export type Theme = 'system' | 'light' | 'dark';
 
@@ -16,6 +17,12 @@ export function SiteFooter({ theme, onThemeChange }: { theme: Theme; onThemeChan
           CoreFlow is unaudited and runs on Stellar Testnet only. Do not use it with real money.
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <a href={hrefFor('research')} className="text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+            Research
+          </a>
+          <a href={hrefFor('brand')} className="text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+            Brand
+          </a>
           {LINKS.map((l) => (
             <a
               key={l.label}

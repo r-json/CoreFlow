@@ -2,9 +2,11 @@ import { useSyncExternalStore } from 'react';
 
 export const ROUTES = [
   'overview',
-  'payments',
-  'approvals',
-  'activity',
+  'programs',
+  'confirm',
+  'report',
+  'research',
+  'brand',
   'developers',
   'workspace',
   'compose',
@@ -19,13 +21,16 @@ export type Route = (typeof ROUTES)[number];
 
 const parts = (hash: string) => hash.replace(/^#\/?/, '').split('?')[0]!.split('/');
 
+/** Names this site used before. The sign-in service still returns people to `#/payments`. */
+const RENAMED: Record<string, Route> = { payments: 'programs', approvals: 'confirm', activity: 'report' };
+
 /** Hash routing keeps the build a set of static files that work from any folder. */
 export function routeFromHash(hash: string): Route {
   const name = parts(hash)[0] ?? '';
-  return (ROUTES as readonly string[]).includes(name) ? (name as Route) : 'overview';
+  return (ROUTES as readonly string[]).includes(name) ? (name as Route) : (RENAMED[name] ?? 'overview');
 }
 
-/** What follows the page name: `#/payments/abc` gives `abc`. */
+/** What follows the page name: `#/programs/abc` gives `abc`. */
 export const subpathFromHash = (hash: string): string => parts(hash)[1] ?? '';
 
 export function hashQueryParams(hash: string = window.location.hash): URLSearchParams {
