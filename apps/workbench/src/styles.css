@@ -204,11 +204,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .terminal-fade-mask {
-    mask-image: linear-gradient(to bottom, #000000 58%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, #000000 58%, transparent 100%);
-  }
-
   /* Subtle sparkle pulse */
   @keyframes sparkle-pulse {
     0%,

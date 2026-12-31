@@ -68,7 +68,7 @@ const METRICS_ROW_1 = [
   { value: '256 B', label: 'fixed claim layout', detail: 'Zero variable-length serialization drift' },
   { value: '16 / 16', label: 'Rust mutants killed', detail: 'Every check in coreflow-attest verified' },
   { value: '8 / 8', label: 'TS mutants killed', detail: 'Every check in @coreflow/sdk verified' },
-  { value: '10,000+', label: 'generated claims / CI run', detail: 'Property & vector cross-language parity' },
+  { value: '16', label: 'shared test vectors', detail: 'Rust, TypeScript and the CLI agree on every one' },
 ];
 
 const ECOSYSTEM_ROW_2 = [

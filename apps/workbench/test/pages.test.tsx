@@ -61,13 +61,13 @@ describe('Landing page', () => {
     expect((screen.getByLabelText('Subject') as HTMLInputElement).value).toBe('transfer:tx_9042');
   });
 
-  it('toggles the interactive Replay 1106 preview in the Developer Experience showcase', async () => {
+  it('toggles between a valid and an expired claim in the Developer Experience showcase', async () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);
     expect(screen.getByText('Exit 0')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Test Replay 1106' }));
+    await user.click(screen.getByRole('button', { name: 'Try an expired claim' }));
     expect(await screen.findByText('Exit 1')).toBeInTheDocument();
-    expect(screen.getByText(/"ClaimAlreadyUsed"/)).toBeInTheDocument();
+    expect(screen.getByText(/ClaimExpired \(#1103\)/)).toBeInTheDocument();
   });
 });
 

@@ -15,7 +15,6 @@ export interface CliEquivalentInput {
   verifyContractId: string;
   now: bigint;
   attack: AttackSimulation;
-  tamperedByteOffset?: number;
   report?: VerificationReport;
 }
 
@@ -69,66 +68,18 @@ export function buildCliCommands(input: CliEquivalentInput): {
   return { verifyCmd, inspectCmd, explainCmd };
 }
 
-export function buildCliJsonOutput(input: CliEquivalentInput): Record<string, unknown> {
-  if (input.attack === 'replay') {
-    const isSeq = input.claimJSON?.replay_mode === 0;
-    return {
-      ok: false,
-      exitCode: 1,
-      mode: 'simulated-onchain-replay',
-      bytes: 256,
-      code: isSeq ? 1105 : 1106,
-      error: isSeq ? 'NonceMismatch' : 'ClaimAlreadyUsed',
-      storageKey: isSeq ? 'CfaSeq (Persistent)' : 'CfaUsed (Persistent)',
-      message: isSeq
-        ? 'Nonce was already consumed for this (issuer, claim_type, subject) scope.'
-        : 'This (issuer, claim_id) marker already exists in Persistent storage.',
-      nextStep: isSeq
-        ? 'Read the next expected nonce from the contract and sign a fresh claim.'
-        : 'Issue a fresh claim with a new 32-byte claim_id.',
-    };
-  }
-
-  const report = input.report;
-  if (!report) {
-    return {
-      ok: false,
-      exitCode: 2,
-      bytes: 256,
-      error: 'UnsignedOrIncomplete',
-      message: 'Complete all claim fields and provide an Ed25519 signature.',
-    };
-  }
-
-  if (report.ok) {
-    return {
-      ok: true,
-      exitCode: 0,
-      bytes: 256,
-      issuer: 'signed-offchain-check-passed',
-      contractBinding: input.verifyContractId,
-      now: report.now.toString(),
-      replay: input.claimJSON?.replay_mode === 0 ? 'sequence-ready' : 'unique-id-ready',
-      note: 'On-chain registry (1101) and replay state (1105/1106) are enforced by coreflow-attest on Soroban.',
-      steps: report.steps.map((s) => ({ step: s.n, id: s.id, status: s.status })),
-    };
-  }
-
-  const failure = report.failure ?? report.inputError;
+/**
+ * What `coreflow verify --json` prints for a report. The CLI runs the same checks as
+ * runVerification, so this only arranges the fields; test/cli-parity.test.ts compares the two.
+ */
+export function buildCliJsonOutput(report: VerificationReport): Record<string, unknown> {
   return {
-    ok: false,
-    exitCode: report.inputError ? 2 : 1,
-    bytes: 256,
-    ...(failure?.onChainCode ? { code: failure.onChainCode } : { hostAbort: 'Error(Crypto, InvalidInput)' }),
-    error: failure?.code ?? 'VerificationFailed',
-    ...(input.attack === 'tamper' && input.tamperedByteOffset !== undefined
-      ? { tamperedByteOffset: input.tamperedByteOffset, tamperedField: 'subject' }
-      : {}),
-    ...(input.attack === 'wrong-contract'
-      ? { signedForContract: input.contractId, verifiedAgainstContract: input.verifyContractId }
-      : {}),
-    message: failure?.message ?? 'Claim verification failed.',
-    nextStep: failure?.nextStep ?? 'Inspect the 256-byte preimage.',
-    steps: report.steps.map((s) => ({ step: s.n, id: s.id, status: s.status })),
+    ok: report.ok,
+    exitCode: report.ok ? 0 : report.inputError ? 2 : 1,
+    now: report.now.toString(),
+    ...(report.preimageHex ? { preimageHex: report.preimageHex } : {}),
+    steps: report.steps,
+    ...(report.failure ? { failure: report.failure } : {}),
+    ...(report.inputError ? { inputError: report.inputError } : {}),
   };
 }
