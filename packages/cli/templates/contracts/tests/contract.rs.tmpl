@@ -5,6 +5,7 @@
 
 use coreflow_attest::testutils::{hash, MockIssuer};
 use coreflow_attest::{Claim, ReplayMode};
+use soroban_sdk::testutils::storage::{Instance as _, Persistent as _};
 use soroban_sdk::testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke};
 use soroban_sdk::{Address, BytesN, Env, IntoVal, InvokeError, Val, Vec};
 
@@ -48,6 +49,9 @@ impl Fx {
     fn new() -> Self {
         let env = Env::default();
         env.ledger().set_timestamp(T0 + 60);
+        // Testnet's rent settings; the defaults would hide a missing extension.
+        env.ledger().set_min_persistent_entry_ttl(120_960);
+        env.ledger().set_max_entry_ttl(3_110_400);
         let admin = Address::generate(&env);
         let attacker = Address::generate(&env);
         let issuer = MockIssuer::test(0);
@@ -73,6 +77,9 @@ impl Fx {
     fn new_without_subject() -> Self {
         let env = Env::default();
         env.ledger().set_timestamp(T0 + 60);
+        // Testnet's rent settings; the defaults would hide a missing extension.
+        env.ledger().set_min_persistent_entry_ttl(120_960);
+        env.ledger().set_max_entry_ttl(3_110_400);
         let admin = Address::generate(&env);
         let attacker = Address::generate(&env);
         let issuer = MockIssuer::test(0);
@@ -388,4 +395,24 @@ fn non_admin_cannot_manage_issuers_or_subject() {
     assert!(fx.client().is_issuer(&first));
     assert!(!fx.client().is_issuer(&second));
     assert_eq!(fx.client().expected_subject(), Some(fx.subject.clone()));
+}
+
+/// Every entry the contract writes must outlive the 7 days Testnet starts it with.
+#[test]
+fn storage_rent_is_extended_on_the_first_write() {
+    let fx = Fx::new();
+    let claim = fx.build_claim(&fx.issuer, &fx.subject, 0);
+    let sig = fx.sign_with(&fx.issuer, &claim);
+    fx.act(&claim, &sig).unwrap();
+    fx.env.as_contract(&fx.contract, || {
+        let persistent = fx.env.storage().persistent();
+        // `all` also lists other contracts' entries; `has` sees only this one's.
+        let mut checked = 0;
+        for key in persistent.all().keys().iter().filter(|k| persistent.has(k)) {
+            assert_eq!(persistent.get_ttl(&key), 17_280 * 90);
+            checked += 1;
+        }
+        assert_eq!(checked, 4);
+        assert_eq!(fx.env.storage().instance().get_ttl(), 17_280 * 30);
+    });
 }

@@ -5,6 +5,7 @@
 use coreflow_attest::testutils::{hash, MockIssuer};
 use coreflow_attest::{Claim, ReplayMode};
 use marketplace_hold::{Hold, HoldError, HoldStatus, MarketplaceHold, MarketplaceHoldClient};
+use soroban_sdk::testutils::storage::{Instance as _, Persistent as _};
 use soroban_sdk::testutils::{Address as _, Ledger, MockAuth, MockAuthInvoke};
 use soroban_sdk::token::{Client as TokenClient, StellarAssetClient};
 use soroban_sdk::{Address, BytesN, Env, IntoVal, InvokeError, Val, Vec};
@@ -53,6 +54,9 @@ impl Fx {
     fn new() -> Self {
         let env = Env::default();
         env.ledger().set_timestamp(T0 + 60);
+        // Testnet's rent settings; the defaults would hide a missing extension.
+        env.ledger().set_min_persistent_entry_ttl(120_960);
+        env.ledger().set_max_entry_ttl(3_110_400);
         let admin = Address::generate(&env);
         let buyer = Address::generate(&env);
         let seller = Address::generate(&env);
@@ -667,4 +671,24 @@ fn rotation_rejects_the_old_issuer_and_accepts_the_new_one() {
     let new_sig = fx.sign_with(&successor, &new_claim);
     assert_eq!(fx.release(second_hold, &new_claim, &new_sig), Ok(()));
     assert_eq!(fx.balance(&fx.seller), AMOUNT);
+}
+
+/// Every entry the contract writes must outlive the 7 days Testnet starts it with.
+#[test]
+fn storage_rent_is_extended_on_the_first_write() {
+    let fx = Fx::new();
+    let id = fx.open();
+    let (claim, sig) = fx.delivery_claim();
+    fx.release(id, &claim, &sig).unwrap();
+    fx.env.as_contract(&fx.hold, || {
+        let persistent = fx.env.storage().persistent();
+        // `all` also lists other contracts' entries; `has` sees only this one's.
+        let mut checked = 0;
+        for key in persistent.all().keys().iter().filter(|k| persistent.has(k)) {
+            assert_eq!(persistent.get_ttl(&key), 17_280 * 90);
+            checked += 1;
+        }
+        assert_eq!(checked, 3);
+        assert_eq!(fx.env.storage().instance().get_ttl(), 17_280 * 30);
+    });
 }

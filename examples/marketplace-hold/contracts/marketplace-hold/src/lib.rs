@@ -22,9 +22,11 @@ use soroban_sdk::{
 /// Claim type this contract accepts: `SHA-256("marketplace.delivery.v1")`.
 const DELIVERY_CLAIM_TYPE: &[u8] = b"marketplace.delivery.v1";
 
-const INSTANCE_TTL_THRESHOLD: u32 = 17_280;
+// `extend_ttl` does nothing at or above the threshold, so each threshold exceeds
+// the 7 days of rent that Testnet gives a new entry.
+const INSTANCE_TTL_THRESHOLD: u32 = 17_280 * 15;
 const INSTANCE_TTL_EXTEND: u32 = 17_280 * 30;
-const HOLD_TTL_THRESHOLD: u32 = 17_280;
+const HOLD_TTL_THRESHOLD: u32 = 17_280 * 30;
 const HOLD_TTL_EXTEND: u32 = 17_280 * 90;
 
 /// Errors of this contract. Codes 1-7 are its own; 1101-1109 mirror

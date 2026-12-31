@@ -244,6 +244,20 @@ fn registry_and_replay_entries_get_persistent_rent() {
     assert_eq!(used_ttl, Some(FRESH_TTL));
 }
 
+/// Testnet gives a new persistent entry 7 days of rent (`minPersistentTTL`,
+/// read on 1 January 2027), more than the test environment's default. The
+/// extension has to run on the first write anyway: an entry that is only
+/// refreshed on later writes is archived within a week.
+#[test]
+fn new_entries_are_extended_under_testnet_rent_settings() {
+    let fx = Fx::bare();
+    fx.env.ledger().set_min_persistent_entry_ttl(120_960);
+    fx.env.ledger().set_max_entry_ttl(3_110_400);
+    fx.client().register_issuer(&fx.pk());
+    let ttl = fx.env.as_contract(&fx.id, || issuer_ttl(&fx.env, &fx.pk()));
+    assert_eq!(ttl, Some(FRESH_TTL));
+}
+
 // ---------- window and expiry ----------
 
 #[test]
