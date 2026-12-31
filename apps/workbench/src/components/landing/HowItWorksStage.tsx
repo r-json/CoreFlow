@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, FileCode2, KeyRound, SearchCode, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
-import { CLI_NPX, SCAFFOLD_CMD } from '../../lib/cli';
+import { DEBUG_SAMPLE, SCAFFOLD_SAMPLE } from '../../lib/cliSamples';
 import { DURATION, EASE, SPRING, VIEWPORT_ONCE } from '../../lib/motion';
 import { hrefFor } from '../../lib/router';
 import { CliNpmNote } from '../CliNpmNote';
@@ -35,15 +35,7 @@ const STEPS: StepSpec[] = [
     usesCli: true,
     filename: 'terminal · scaffold',
     icon: FileCode2,
-    code: `$ ${SCAFFOLD_CMD}
-
-  + contracts/my-app/src/lib.rs      (__constructor, add_issuer, act)
-  + contracts/my-app/tests/contract.rs (exact-auth + negative tests)
-  + scripts/mutation-check.sh        (6 contract mutants)
-  + src/sign-claim.ts                (@coreflow/sdk issuer signer)
-  + .github/workflows/release-wasm.yml (SEP-55 attested build)
-
-Ready. Run: cd my-app && cargo test && npm install && npm test`,
+    code: SCAFFOLD_SAMPLE,
   },
   {
     id: 'sign',
@@ -118,30 +110,18 @@ const { claim, signature } = signClaim({
     id: 'debug',
     num: '04',
     title: 'Inspect & Debug',
-    headline: 'Catch error 1106 replays and byte diffs before paying a fee',
+    headline: 'Catch bad signatures, expired claims and byte diffs before paying a fee',
     description:
-      'Use deterministic CLI tools (coreflow verify, inspect, diff, explain, state, simulate) to pinpoint exact byte mismatches, replay markers, and archived TTLs locally.',
+      'Use deterministic CLI tools (coreflow verify, inspect, diff, explain) to pinpoint exact byte mismatches and failed off-chain checks locally.',
     highlights: [
       'coreflow diff pinpoints the exact differing field & byte offset',
       'coreflow explain 1106 maps Soroban codes to remediation steps',
-      'coreflow state & simulate inspect CfaIssuer/CfaUsed read-only',
+      'coreflow inspect decodes all 14 fields of a 256-byte preimage',
     ],
     usesCli: true,
     filename: 'terminal · inspect & debug',
     icon: SearchCode,
-    code: `$ ${CLI_NPX} explain 1106 --json
-{
-  "ok": true,
-  "matched": "1106",
-  "code": 1106,
-  "name": "ClaimAlreadyUsed",
-  "step": 5,
-  "meaning": "This (issuer, claim_id) was already accepted.",
-  "nextStep": "Sign a fresh claim with a new 32-byte claim_id."
-}
-
-$ ${CLI_NPX} diff --file-a signer.hex --file-b contract.hex
-  1 field differs: subject (bytes 134..165)`,
+    code: DEBUG_SAMPLE,
   },
 ];
 

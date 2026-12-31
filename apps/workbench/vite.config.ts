@@ -13,6 +13,8 @@ export default defineConfig({
   plugins: [tailwindcss(), react()],
   resolve: {
     alias: { '@repo': repoRoot },
+    // test/cli-parity.test.ts runs packages/cli from source, which has no install here.
+    dedupe: ['@coreflow/sdk'],
   },
   server: {
     port: 5173,

@@ -43,6 +43,8 @@ describe('Landing page', () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);
     expect(document.body.textContent).not.toMatch(/CoreFlow Kit/i);
+    expect(screen.getByText('7 cmds')).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/create, state, simulate/);
     expect(screen.getByText('npx @coreflow/cli create my-app --replay unique-id')).toBeInTheDocument();
     expect(screen.getAllByText(/is not on npm yet/).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: 'run it from the repository' })[0]).toHaveAttribute(
@@ -122,6 +124,11 @@ describe('Compose & sign', () => {
 
     await user.click(screen.getByRole('tab', { name: 'CLI Equivalent' }));
     expect(screen.getByLabelText('@coreflow/cli · explain').textContent).toContain('npx @coreflow/cli explain 1103');
+
+    await user.click(screen.getByRole('button', { name: 'Copy inspect' }));
+    const copied = await navigator.clipboard.readText();
+    expect(copied).toMatch(/^npx @coreflow\/cli inspect \\\n {2}[0-9a-f]{512} \\\n/);
+    expect(copied).toBe(screen.getByLabelText('@coreflow/cli · inspect').textContent);
 
     await user.click(screen.getByRole('tab', { name: 'JSON Output' }));
     expect(screen.getByLabelText('coreflow verify --json output').textContent).toContain('"ClaimExpired"');

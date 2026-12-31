@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   XCircle,
 } from 'lucide-react';
+import { CLI_COMMANDS } from '../../lib/cliSamples';
 import { DURATION, EASE, VIEWPORT_ONCE } from '../../lib/motion';
 import { REAL_WORLD_PRESETS, type PresetId } from '../../lib/presets';
 import { useHandoff } from '../../state';
@@ -75,8 +76,8 @@ const ECOSYSTEM_ROW_2 = [
   { value: '@coreflow/sdk', badge: 'TS', detail: 'Encode, Ed25519 sign, pre-verify & error mapping' },
   {
     value: '@coreflow/cli',
-    badge: '9 cmds',
-    detail: 'sign, verify, inspect, diff, explain, doctor, create, state, simulate',
+    badge: `${CLI_COMMANDS.length} cmds`,
+    detail: CLI_COMMANDS.join(', '),
   },
   { value: 'SEP-55', badge: 'WASM', detail: 'Attested contract build provenance workflow' },
 ];

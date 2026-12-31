@@ -1559,6 +1559,7 @@ export function Compose() {
                       dark
                       title="@coreflow/cli · inspect"
                       code={cliData.inspectCmd}
+                      wrap
                       copyLabel="Copy inspect"
                     />
                     {cliData.explainCmd ? (

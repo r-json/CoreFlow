@@ -10,6 +10,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
+import { CLI_COMMANDS } from '../../lib/cliSamples';
 import { DURATION, EASE, SPRING } from '../../lib/motion';
 import { hrefFor } from '../../lib/router';
 import { CopyButton } from '../ui';
@@ -126,7 +127,8 @@ export function DeveloperExperienceBlack() {
             First-class Soroban developer experience
           </h2>
           <p className="mt-4 text-base leading-relaxed text-neutral-400">
-            Debug byte offsets, inspect live contract storage (<code className="oled-pill mx-0.5">CfaIssuer</code>
+            Debug byte offsets, see which contract storage guards each claim (
+            <code className="oled-pill mx-0.5">CfaIssuer</code>
             <code className="oled-pill mx-0.5">CfaSeq</code>
             <code className="oled-pill mx-0.5">CfaUsed</code>
             ), and prove why a claim failed—before spending a single stroop.
@@ -202,10 +204,8 @@ export function DeveloperExperienceBlack() {
                 <Terminal className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-white">9 Deterministic CLI Commands</h3>
-                <p className="mt-1 font-mono text-xs leading-relaxed text-neutral-400">
-                  sign, verify, inspect, diff, explain, doctor, create, state, simulate
-                </p>
+                <h3 className="text-sm font-semibold text-white">{CLI_COMMANDS.length} Deterministic CLI Commands</h3>
+                <p className="mt-1 font-mono text-xs leading-relaxed text-neutral-400">{CLI_COMMANDS.join(', ')}</p>
               </div>
             </div>
           </div>
@@ -304,8 +304,8 @@ export function DeveloperExperienceBlack() {
                 <h3 className="text-sm font-semibold text-white">Zero Hand-Built Ledger Keys</h3>
                 <p className="mt-1 text-xs leading-relaxed text-neutral-400">
                   <code className="text-neutral-200">coreflow state</code> and{' '}
-                  <code className="text-neutral-200">coreflow simulate</code> query Soroban RPC read-only on
-                  Testnet—never signing or submitting transactions.
+                  <code className="text-neutral-200">coreflow simulate</code> are planned for v0.2.0-alpha. They will
+                  query Soroban RPC read-only on Testnet—never signing or submitting transactions.
                 </p>
               </div>
             </div>

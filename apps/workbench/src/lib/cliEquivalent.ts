@@ -44,10 +44,10 @@ export function buildCliCommands(input: CliEquivalentInput): {
     '  --json',
   ].join('\n');
 
+  // `inspect` takes the preimage as a positional argument and has no signature flag.
   const inspectCmd = [
     `${CLI_NPX} inspect \\`,
-    `  --preimage ${preimage.slice(0, 32)}...${preimage.slice(-16)} \\`,
-    `  --signature ${sig.slice(0, 24)}... \\`,
+    `  ${preimage} \\`,
     `  ${netFlag} \\`,
     `  --contract ${input.verifyContractId}`,
   ].join('\n');
@@ -84,7 +84,7 @@ export function buildCliJsonOutput(input: CliEquivalentInput): Record<string, un
         ? 'Nonce was already consumed for this (issuer, claim_type, subject) scope.'
         : 'This (issuer, claim_id) marker already exists in Persistent storage.',
       nextStep: isSeq
-        ? 'Read the next expected nonce via coreflow state and sign a fresh claim.'
+        ? 'Read the next expected nonce from the contract and sign a fresh claim.'
         : 'Issue a fresh claim with a new 32-byte claim_id.',
     };
   }
