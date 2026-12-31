@@ -142,7 +142,7 @@ export function BlueprintHero() {
             <>
               <button
                 type="button"
-                onClick={() => signInWithGoogle('/#/workspace?welcome=1')}
+                onClick={() => signInWithGoogle('/#/workspace')}
                 className="inline-flex items-center gap-2 rounded-full bg-[#0070F3] px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0058CC] cursor-pointer sm:text-sm"
               >
                 <UserCheck className="h-4 w-4" aria-hidden="true" />

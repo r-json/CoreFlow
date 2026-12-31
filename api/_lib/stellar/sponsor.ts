@@ -139,12 +139,39 @@ export interface SponsorProvisionResult {
   explorerUrl: string;
   sponsorPublicKey: string;
   network: 'testnet' | 'mainnet';
-  registrationMode: 'CAP33_SPONSORED_CREATE' | 'VARIAL_REGISTRATION_PAYMENT' | 'VARIAL_TESTNET_ACTIVATE' | 'VARIAL_COMMITMENT_ANCHOR';
+  registrationMode: 'CAP33_SPONSORED_CREATE' | 'VARIAL_REGISTRATION_PAYMENT' | 'VARIAL_TESTNET_ACTIVATE' | 'VARIAL_COMMITMENT_ANCHOR' | 'RECOVERED_EXISTING_TX';
 }
 
 export interface SponsorTransport {
   submitSponsoredCreateAccount(input: SponsorProvisionInput, config: PlatformConfig): Promise<SponsorProvisionResult>;
   submitWalletRegistrationTx(input: WalletRegistrationInput, config: PlatformConfig): Promise<SponsorProvisionResult>;
+  /** Finds a signup transaction that already landed for this wallet, so a retry does not repeat it. */
+  findExistingRegistration?(
+    input: WalletRegistrationInput,
+    config: PlatformConfig,
+  ): Promise<SponsorProvisionResult | null>;
+}
+
+interface HistoryTransaction {
+  hash: string;
+  source_account: string;
+  memo_type: string;
+  memo?: string;
+}
+
+/**
+ * Picks the signup transaction out of an account's history. The commitment is public once on-chain,
+ * so the source must also be our sponsor: anyone could copy the memo into their own transaction.
+ */
+export function findRegistrationInHistory<T extends HistoryTransaction>(
+  history: T[],
+  commitmentHashHex: string,
+  sponsorPublicKey: string,
+): T | undefined {
+  const memo = Buffer.from(commitmentHashHex, 'hex').toString('base64');
+  return history.find(
+    (tx) => tx.source_account === sponsorPublicKey && tx.memo_type === 'hash' && tx.memo === memo,
+  );
 }
 
 function isBadSequenceError(err: unknown): boolean {
@@ -182,6 +209,27 @@ function formatHorizonError(err: unknown): string {
  *   Varial account, or sponsor-anchored commitment on Mainnet if unfunded so bots cannot drain XLM).
  */
 export const liveHorizonSponsorTransport: SponsorTransport = {
+  async findExistingRegistration(input, config) {
+    const sponsorPublicKey = Keypair.fromSecret(config.stellarSponsorSecret).publicKey();
+    const server = new Horizon.Server(config.stellarHorizonUrl);
+    try {
+      const page = await server.transactions().forAccount(input.userPublicKey).order('desc').limit(200).call();
+      const tx = findRegistrationInHistory(page.records, input.commitmentHashHex, sponsorPublicKey);
+      if (!tx) return null;
+      return {
+        txHash: tx.hash,
+        ledger: tx.ledger_attr,
+        explorerUrl: explorerTxUrl(config.stellarNetwork, tx.hash),
+        sponsorPublicKey,
+        network: config.stellarNetwork,
+        registrationMode: 'RECOVERED_EXISTING_TX',
+      };
+    } catch (err) {
+      if (isNotFoundError(err)) return null; // The account does not exist yet.
+      throw new Error(formatHorizonError(err));
+    }
+  },
+
   async submitSponsoredCreateAccount(
     input: SponsorProvisionInput,
     config: PlatformConfig,

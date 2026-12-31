@@ -1,5 +1,5 @@
 import { StrKey } from '@stellar/stellar-sdk';
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   onboardOrLoginVarialUser,
@@ -80,6 +80,8 @@ export async function POST(request: Request): Promise<Response> {
         expiresAt: expiresAt.toISOString(),
       });
 
+      // Challenges are requested before sign-in, so nothing else bounds this table's growth.
+      await db.delete(platformAuthChallenges).where(lt(platformAuthChallenges.expiresAt, now));
       await db.insert(platformAuthChallenges).values({
         id: challengeId,
         stellarAddress: body.address,
