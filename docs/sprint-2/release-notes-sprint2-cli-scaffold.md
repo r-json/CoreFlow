@@ -9,7 +9,7 @@
   - [PR #24](https://github.com/r-json/CoreFlow/pull/24) (`b4937de`, 14/14 CI green): Enterprise UX polish, global `Cmd+K / Ctrl+K` Command Palette & unified motion system (`+6.42 kB` gzipped JS delta, `0` new npm packages)
 - **Distribution & Live Status:** `@coreflow/cli` ships as a CI tarball artifact (`coreflow-cli-tarballs`, first npm publish at Week 4 `v0.2.0-alpha`); **`https://coreflow.asia`** (`apps/workbench` + `api/` 9 Vercel Node.js Fluid Compute Functions) is **live in production** on Stellar Testnet serving `assets/index-qTKwhiZd.js` with `/api/health` reporting all auth, sponsor, database, and Protocol 30 readiness flags `true`.
 - **License & Status:** Apache-2.0 · Unaudited · Stellar Testnet Only
-- **Verification Status:** **100% PASS (`23/23` Sprint 2 Test Cases, including the PR #26 audit branch)**
+- **Verification Status:** **100% PASS (`24/24` Sprint 2 Test Cases, including PR #26 and PR #27)**
   - Hosted PR #18 CI: CoreFlow CI [`51167821546`](https://github.com/r-json/CoreFlow/actions/runs/51167821546) (8/8 PASS), push [`51167805736`](https://github.com/r-json/CoreFlow/actions/runs/51167805736) (8/8 PASS), CoreFlow CI Pipeline [`51167821610`](https://github.com/r-json/CoreFlow/actions/runs/51167821610) (3/3 PASS)
   - Hosted PR #22, PR #23 & PR #24 CI + Vercel Checks: **14/14 PASS** on each PR (`gitleaks`, Soroban Rust contract tests, Next.js build, `apps/workbench` Playwright E2E, `api`, `cli`, `scaffold-e2e` matrix, Vercel Preview & Production)
   - Full-Stack Automated & Live Verification: `api/` **14/14** Vitest + PGlite PostgreSQL E2E PASS; `apps/workbench/` **61/61** Vitest + **17/17** Playwright real-browser E2E PASS (desktop + mobile + `reducedMotion: 'reduce'`); **3 Live Stellar Testnet Signup Proofs Confirmed** — dev CAP-33 Ledger `6406543` ([tx `34cf674c...`](https://stellar.expert/explorer/testnet/tx/34cf674c44a217336031aecbb4facf6e6fc185fe0173e954662d661037923e5f)), dev Varial SEP-53 Ledger `6406544` ([tx `8219d379...`](https://stellar.expert/explorer/testnet/tx/8219d37954b4ea129bd5faa0e11c1fec33bdab34965d13d3d55eb814bab6004e)), and **live production `coreflow.asia`** Ledger `6407292` ([tx `89786c5d...`](https://stellar.expert/explorer/testnet/tx/89786c5d726b6d3e7484babddca72f83222c8eda65b88133285a934c1787eb98))
@@ -58,7 +58,7 @@
     - Added shared-element `layoutId` sliding indicators across `WorkbenchChrome`, `Account` tabs, `Compose` Guided/Pro toggle, and `BlueprintHero` pattern pills; upgraded `ByteMap` (`450ms` changed-byte highlight flash), `VerificationPipeline5` (`35ms`-staggered verification wave + restrained `180ms` horizontal micro-shake on failing checks), `SignInModal`, `HelpTip`, directional `OnboardingTour` slide + GPU `scaleX` progress bars, and `Workspace`/`Account` dimension-matched `.wb-skeleton` loaders (`0 CLS`).
     - Strictly held bundle growth to **`+6.42 kB` gzipped** (`77.25 kB` → `83.67 kB`, `< 15 KB` budget, **0 new npm dependencies**), with `61/61` Vitest, `17/17` Playwright E2E, `37/37` CLI parity, and zero external requests on `/#/evidence`.
 
-### Part D — Post-Closure Onboarding Audit (PR #26, open)
+### Part D — Post-Closure Onboarding Audit (PR #26, merged `04e38bb`)
 
 12. **Onboarding fixes ([PR #26](https://github.com/r-json/CoreFlow/pull/26)):**
     - Failed signup transactions are retried at sign-in, and a transaction that landed without a response is adopted instead of repeated.
@@ -67,11 +67,19 @@
     - Google sign-in recovers after a failed attempt or script download, and new accounts see the walkthrough.
     - No database migration, and no changes to frozen paths or the claim format.
 
+### Part E — CLI Command Fixes (PR #27, merged `2599474`)
+
+13. **Commands shown on the website and README ([PR #27](https://github.com/r-json/CoreFlow/pull/27)):**
+    - Every one-off command uses `npx @coreflow/cli`. The unscoped `coreflow` name on npm belongs to an unrelated package.
+    - Pages say the CLI is not on npm yet and link to steps that run it from the repository.
+    - The `create` and `diff` examples use the flags the CLI accepts.
+
 ---
 
 ## Known Limitations & Week 3 Scope
 
-- PR #26 has not been checked with a live Google or Varial sign-in.
+- PR #26 is deployed, but no live Google or Varial sign-in has been completed since.
+- Still open on the website, with fixes in draft [PR #28](https://github.com/r-json/CoreFlow/pull/28): the "Copy inspect" button copies a shortened command that cannot run; the landing page lists `state` and `simulate`, which arrive in Week 3; and some sample output differs from what the CLI prints.
 - If `WALLET_ENCRYPTION_KEY` is not set in production, the wallet key is derived from another server secret. Rotating that secret would make stored wallets undecryptable.
 - The daily sponsor cap counts existing rows, so deleting accounts lowers the count.
 - npm `0.1.1` was still unpublished on 31 December 2026. `coreflow-attest 0.1.1` is live on crates.io; the npm packages remain at `0.1.0-alpha`, and the 4-job `clean-install` matrix has not run.

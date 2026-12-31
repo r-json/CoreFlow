@@ -776,7 +776,7 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
         kpis["status_sub"] = "PR #17 merged · npm queued"
     elif "PR #26" in so:
         kpis["status_val"] = "coreflow.asia Live"
-        kpis["status_sub"] = "PRs #18–#24 merged · audit in PR #26"
+        kpis["status_sub"] = "PRs #18–#27 merged · CI green"
     elif "PR #24" in so:
         kpis["status_val"] = "coreflow.asia Live"
         kpis["status_sub"] = "PRs #18–#24 merged · CI green"
