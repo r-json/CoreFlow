@@ -1,19 +1,19 @@
 #!/usr/bin/env node
 /**
- * Generate vectors/claim-v1.json from the independent implementation in
- * src/index.mjs. Output is deterministic (Ed25519 signatures are
+ * Generate the files in vectors/ from the independent implementation in src/:
+ * claim-v1.json, corpus-v1.json and storage-v1.json. Output is deterministic (Ed25519 signatures are
  * deterministic and every input is fixed), so `--check` regenerates in memory
  * and fails if the committed file differs.
  *
  * Usage: node scripts/generate.mjs [--check]
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import {
   NETWORKS, sha256, toHex, encodeStrkey, networkId, contractDigestFromHash,
   encodePreimage, mockIssuer,
 } from '../src/index.mjs';
+import { buildCorpus, buildStorageLayout } from '../src/corpus.mjs';
 
-const OUT = new URL('../vectors/claim-v1.json', import.meta.url);
 const ZERO32 = new Uint8Array(32);
 const U64_MAX = 0xffffffffffffffffn;
 const T0 = 1_790_000_000n; // fixed issue time (2026-09-21T14:13:20Z)
@@ -149,15 +149,21 @@ const doc = {
   ],
 };
 
-const body = JSON.stringify(doc, null, 2) + '\n';
-if (process.argv.includes('--check')) {
-  const committed = readFileSync(OUT, 'utf8');
-  if (committed !== body) {
-    console.error('vectors/claim-v1.json is stale: run `npm run generate` and commit the result.');
+const corpus = buildCorpus();
+const layout = buildStorageLayout();
+const outputs = [
+  ['claim-v1.json', doc, `${doc.valid.length} valid, ${doc.invalid.length} invalid`],
+  ['corpus-v1.json', corpus, `${corpus.count} claims`],
+  ['storage-v1.json', layout, `${layout.cases.length} cases`],
+];
+const check = process.argv.includes('--check');
+for (const [name, content, summary] of outputs) {
+  const file = new URL(`../vectors/${name}`, import.meta.url);
+  const body = JSON.stringify(content, null, 2) + '\n';
+  if (!check) writeFileSync(file, body);
+  else if (!existsSync(file) || readFileSync(file, 'utf8') !== body) {
+    console.error(`vectors/${name} is stale: run \`npm run generate\` and commit the result.`);
     process.exit(1);
   }
-  console.log(`vectors/claim-v1.json is up to date (${doc.valid.length} valid, ${doc.invalid.length} invalid).`);
-} else {
-  writeFileSync(OUT, body);
-  console.log(`wrote vectors/claim-v1.json (${doc.valid.length} valid, ${doc.invalid.length} invalid)`);
+  console.log(`${check ? '' : 'wrote '}vectors/${name}${check ? ' is up to date' : ''} (${summary}).`);
 }

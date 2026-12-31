@@ -76,7 +76,7 @@ let json = std::fs::read_to_string("../test-vectors/vectors/claim-v1.json")?;
 ## Regenerating
 
 ```bash
-npm run generate   # rewrite vectors/claim-v1.json
+npm run generate   # rewrite the files in vectors/
 npm run check      # fail if the committed file differs (CI runs this)
 npm test           # self-checks: preimages, signatures, strkeys
 ```

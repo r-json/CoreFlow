@@ -120,6 +120,93 @@ jobs:
       - name: Mutation check
         run: npm run mutation
 
+  # Recorded Testnet answers replayed offline, through the SDK and the CLI.
+  rpc-fixtures:
+    name: rpc-fixtures
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: |
+            packages/sdk/package-lock.json
+            packages/cli/package-lock.json
+
+      # Installs and builds packages/sdk, then installs the CLI.
+      - run: npm run setup
+        working-directory: packages/cli
+      - name: '@coreflow/sdk/rpc'
+        working-directory: packages/sdk
+        run: npx vitest run test/rpc-fixtures.test.ts --reporter=verbose
+      - name: coreflow state and coreflow simulate
+        working-directory: packages/cli
+        run: npx vitest run test/rpc.test.ts --reporter=verbose
+
+  # At least 10,000 generated claims in each language, on every run.
+  property-encoding:
+    name: property-encoding
+    runs-on: ubuntu-latest
+    env:
+      COREFLOW_PROPERTY_RUNS: '10000'
+      # A seed nobody has run before; it is printed so a failure can be repeated.
+      COREFLOW_CORPUS_SEED: ci-${{ github.run_id }}-${{ github.run_attempt }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.97.1'
+
+      - name: Cache Cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            packages/attest/target
+          key: kit-property-${{ runner.os }}-${{ hashFiles('packages/attest/Cargo.lock') }}
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: packages/sdk/package-lock.json
+
+      - run: npm ci
+        working-directory: packages/sdk
+
+      - name: TypeScript (fast-check)
+        working-directory: packages/sdk
+        run: COREFLOW_CORPUS_OUT="$RUNNER_TEMP/typescript.bin" npx vitest run test/property.test.ts --reporter=verbose
+
+      - name: Rust (proptest)
+        working-directory: packages/attest
+        run: COREFLOW_CORPUS_OUT="$RUNNER_TEMP/rust.bin" cargo test --all-features --test property
+
+      - name: Both languages wrote the same bytes for the fresh seed
+        run: |
+          echo "seed: $COREFLOW_CORPUS_SEED"
+          test "$(stat -c %s "$RUNNER_TEMP/rust.bin")" -eq 2560000
+          cmp "$RUNNER_TEMP/rust.bin" "$RUNNER_TEMP/typescript.bin"
+
+      - name: Seeded encoder faults make the TypeScript suite fail
+        working-directory: packages/sdk
+        run: npm run fault
+
+      - name: Seeded encoder faults make the Rust suite fail
+        working-directory: packages/attest
+        run: ENCODER_FAULT_TARGET_DIR="$PWD/target" bash scripts/encoder-fault-check.sh
+
   test-vectors:
     name: '@coreflow/test-vectors'
     runs-on: ubuntu-latest

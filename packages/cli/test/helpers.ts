@@ -72,7 +72,7 @@ export interface RunResult {
 
 export async function invokeCli(
   argv: string[],
-  opts: { env?: Record<string, string | undefined>; stdin?: string } = {},
+  opts: { env?: Record<string, string | undefined>; stdin?: string; fetch?: typeof fetch } = {},
 ): Promise<RunResult> {
   let stdout = '';
   let stderr = '';
@@ -85,6 +85,8 @@ export async function invokeCli(
     },
     env: opts.env ?? {},
     readStdin: async () => opts.stdin ?? '',
+    // Tests never reach the network: a command that tries fails here.
+    fetch: opts.fetch ?? (() => Promise.reject(new Error('unexpected network access'))),
   };
   const exitCode = await runCli(argv, io);
   return { exitCode, stdout, stderr };

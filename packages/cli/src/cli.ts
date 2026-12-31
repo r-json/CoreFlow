@@ -6,6 +6,8 @@ import { runDoctor } from './commands/doctor.js';
 import { runExplain } from './commands/explain.js';
 import { runInspect } from './commands/inspect.js';
 import { runSign } from './commands/sign.js';
+import { runSimulate } from './commands/simulate.js';
+import { runState } from './commands/state.js';
 import { runVerify } from './commands/verify.js';
 import {
   CliFailure,
@@ -43,6 +45,8 @@ Commands:
   explain   Explain a contract error code (1101-1109), host trap, or SDK error
   doctor    Validate Node.js, pinned Rust toolchain, wasm32v1-none, and Stellar CLI 30.0+
   create    Scaffold a claim-gated Soroban workspace (--replay sequence|unique-id)
+  state     Read a contract's issuer, nonce and used-claim entries (read-only)
+  simulate  Dry-run act(claim, signature) without signing or submitting (read-only)
 
 Global options:
   --json       Emit deterministic machine-readable JSON on stdout for all exit codes
@@ -51,9 +55,9 @@ Global options:
 
 Exit codes:
   0  Success
-  1  Verification, diff, or domain check failed
-  2  Usage, flag, or malformed input error (including forbidden CLI secret args)
-  3  Missing/unreadable file or unset secret environment variable
+  1  Verification, diff, simulation, or domain check failed
+  2  Usage, flag, or malformed input error (including secret args and Mainnet)
+  3  Missing/unreadable file, unset secret variable, or RPC server unavailable
 `;
 
 export async function runCli(argv: string[], io: CliIO): Promise<ExitCode> {
@@ -66,7 +70,7 @@ export async function runCli(argv: string[], io: CliIO): Promise<ExitCode> {
           ok: true,
           exitCode: EXIT_OK,
           version: PKG_VERSION,
-          commands: ['sign', 'verify', 'inspect', 'diff', 'explain', 'doctor', 'create'],
+          commands: ['sign', 'verify', 'inspect', 'diff', 'explain', 'doctor', 'create', 'state', 'simulate'],
         });
       } else {
         io.stdout(HELP_TEXT);
@@ -99,12 +103,16 @@ export async function runCli(argv: string[], io: CliIO): Promise<ExitCode> {
         return await runDoctor(rest, io, jsonMode);
       case 'create':
         return await runCreate(rest, io, jsonMode);
+      case 'state':
+        return await runState(rest, io, jsonMode);
+      case 'simulate':
+        return await runSimulate(rest, io, jsonMode);
       default:
         throw new CliFailure(
           EXIT_USAGE_OR_INPUT,
           'UnknownCommand',
           `Unknown command "${command}".`,
-          'Run "coreflow --help" to list available commands: sign, verify, inspect, diff, explain, doctor, create.',
+          'Run "coreflow --help" to list available commands: sign, verify, inspect, diff, explain, doctor, create, state, simulate.',
         );
     }
   } catch (err) {

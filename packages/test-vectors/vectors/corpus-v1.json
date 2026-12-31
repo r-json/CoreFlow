@@ -1,0 +1,18 @@
+{
+  "description": "Digest of the shared property-test corpus: SHA-256 over each group of 1,000 consecutive 256-byte preimages. Generation rule: packages/test-vectors/src/corpus.mjs.",
+  "seed": "coreflow-corpus-v1",
+  "count": 10000,
+  "chunk": 1000,
+  "chunk_sha256": [
+    "433f06c9b13070444d2e2b6e9533bee85f33891cdb2f458eb8d9a5fb304dcd96",
+    "5a70667dab42abfd573b680ee828dba1dbdb5625872e19dddcd8536a42b35341",
+    "fbf89889eed0def28233f874f9ec94ba87c920fc6fb456101a12b0eb3ab91165",
+    "deac902ad73aca54c14834691b9b8c36966f7b28382e3d912e93658c8fb10d41",
+    "6d9198b443c48e45532a626d330f3a9bdecd6bfdc3d5cc65a63610ae2684562e",
+    "a1800a1584b958649562b96777085e42e9401fc804e2f0fbc93323b044f0a447",
+    "4af27f03c2a4e6c93de40b5e8734717ae395a8ebcd3fd0ec385eda97c8472ebe",
+    "91b04b470f7bd2b22f7a225738932230a7dc5da658a34e3f27176c3932ac3b2b",
+    "5f2badfa30a76e1375e560d90f534cb36726390b5884401f4c55c1991f75ce93",
+    "7c8ac2e9b7d8be2ab2908931027216141c0b1e97a462b623ae9be5dae9045ffb"
+  ]
+}

@@ -12,6 +12,10 @@ WORK="$(mktemp -d)"
 TARGET_DIR="${MUTATION_TARGET_DIR:-$WORK/target}"
 trap 'rm -rf "$WORK"' EXIT
 
+# Every mutant reruns the suite, so the property tests use fewer claims here.
+# The full 10,000 run in `cargo test`.
+export COREFLOW_PROPERTY_RUNS="${COREFLOW_PROPERTY_RUNS:-200}"
+
 SOURCES=(src/verify.rs src/replay.rs src/registry.rs src/storage.rs)
 
 copy_crate() {
