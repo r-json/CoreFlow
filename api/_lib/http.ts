@@ -91,11 +91,16 @@ export function extractIpPrefix(request: Request): string {
   return 'unknown';
 }
 
+/** Drizzle appends every bound value (emails, encrypted seeds, salts) to its query errors. */
+export function redactDbParams(message: string): string {
+  return message.replace(/\nparams:[\s\S]*$/, '\nparams: [redacted]');
+}
+
 export function logApiEvent(event: string, meta: Record<string, unknown> = {}): void {
   console.info(JSON.stringify({ ts: new Date().toISOString(), level: 'info', event, ...meta }));
 }
 
 export function logApiError(event: string, err: unknown, meta: Record<string, unknown> = {}): void {
-  const message = err instanceof Error ? err.message : String(err);
+  const message = redactDbParams(err instanceof Error ? err.message : String(err));
   console.error(JSON.stringify({ ts: new Date().toISOString(), level: 'error', event, message, ...meta }));
 }

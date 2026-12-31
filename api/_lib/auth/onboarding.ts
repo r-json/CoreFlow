@@ -1,5 +1,5 @@
 import { Keypair, StrKey } from '@stellar/stellar-sdk';
-import { and, count, eq, gte } from 'drizzle-orm';
+import { and, count, eq, gte, inArray, lt, ne, or } from 'drizzle-orm';
 import { explorerAccountUrl, type PlatformConfig } from '../config.js';
 import {
   computeSignupCommitment,
@@ -18,7 +18,7 @@ import {
   type PlatformUser,
   type PlatformWallet,
 } from '../db/schema.js';
-import { logApiError, logApiEvent } from '../http.js';
+import { logApiError, logApiEvent, redactDbParams } from '../http.js';
 import {
   keypairFromRawSeed,
   liveHorizonSponsorTransport,
@@ -123,6 +123,12 @@ export async function recordAuditEvent(
 }
 
 /**
+ * How long a SUBMITTED wallet is left to the request that claimed it. Signup transactions expire
+ * after 60 seconds, so past this window the earlier attempt has either landed or never will.
+ */
+const SUBMISSION_LEASE_MS = 2 * 60 * 1000;
+
+/**
  * Idempotently logs the on-chain Stellar signup transaction for a user's primary wallet:
  * - Google (`EMBEDDED_ENCRYPTED`): CAP-33 sponsored `createAccount(0 XLM)` + `Memo.hash`.
  * - Varial (`VARIAL_SELF_CUSTODY`): Sponsor registration tx (1 stroop marker / Testnet activate) + `Memo.hash`.
@@ -141,6 +147,28 @@ export async function provisionSponsoredAccountForWallet(
   }
 
   const db = await ensurePlatformSchema(config.databaseUrl);
+
+  // Claim the wallet atomically so that parallel sign-ins or retries submit only one transaction.
+  const [claimed] = await db
+    .update(platformWallets)
+    .set({ provisioningStatus: 'SUBMITTED', provisioningError: null, updatedAt: new Date() })
+    .where(
+      and(
+        eq(platformWallets.id, wallet.id),
+        or(
+          inArray(platformWallets.provisioningStatus, ['PENDING', 'FAILED_RETRYABLE']),
+          and(
+            eq(platformWallets.provisioningStatus, 'SUBMITTED'),
+            lt(platformWallets.updatedAt, new Date(Date.now() - SUBMISSION_LEASE_MS)),
+          ),
+        ),
+      ),
+    )
+    .returning();
+  if (!claimed) {
+    const [current] = await db.select().from(platformWallets).where(eq(platformWallets.id, wallet.id)).limit(1);
+    return current ?? wallet;
+  }
 
   // Guard daily sponsor ceiling (UTC 24h rolling window)
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -167,11 +195,6 @@ export async function provisionSponsoredAccountForWallet(
     return updated ?? wallet;
   }
 
-  await db
-    .update(platformWallets)
-    .set({ provisioningStatus: 'SUBMITTED', provisioningError: null, updatedAt: new Date() })
-    .where(eq(platformWallets.id, wallet.id));
-
   try {
     const effectiveSponsorSecret =
       transport === liveHorizonSponsorTransport
@@ -182,8 +205,19 @@ export async function provisionSponsoredAccountForWallet(
         ? { ...config, stellarSponsorSecret: effectiveSponsorSecret }
         : config;
 
+    // An earlier attempt can have landed even though its response never reached us.
+    const recovered =
+      wallet.provisioningStatus === 'PENDING'
+        ? null
+        : await transport.findExistingRegistration?.(
+            { userPublicKey: wallet.publicKey, commitmentHashHex: wallet.commitmentHash },
+            effectiveConfig,
+          );
+
     let result;
-    if (wallet.custodyMode === 'EMBEDDED_ENCRYPTED') {
+    if (recovered) {
+      result = recovered;
+    } else if (wallet.custodyMode === 'EMBEDDED_ENCRYPTED') {
       if (!wallet.encryptedSeedBlob) {
         throw new Error('Managed embedded wallet is missing encrypted seed blob.');
       }
@@ -259,7 +293,7 @@ export async function provisionSponsoredAccountForWallet(
 
     return confirmed ?? wallet;
   } catch (err) {
-    const reason = err instanceof Error ? err.message : String(err);
+    const reason = redactDbParams(err instanceof Error ? err.message : String(err));
     logApiError('stellar_signup_tx_failed', err, { userId: wallet.userId, publicKey: wallet.publicKey });
 
     const [failed] = await db
@@ -269,11 +303,133 @@ export async function provisionSponsoredAccountForWallet(
         provisioningError: reason.slice(0, 500),
         updatedAt: new Date(),
       })
-      .where(eq(platformWallets.id, wallet.id))
+      .where(and(eq(platformWallets.id, wallet.id), ne(platformWallets.provisioningStatus, 'CONFIRMED')))
       .returning();
 
     return failed ?? wallet;
   }
+}
+
+/** A sign-in failure whose message is safe to show to the person signing in. */
+export class OnboardingError extends Error {
+  constructor(
+    readonly code: string,
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'OnboardingError';
+  }
+}
+
+/**
+ * Returns the user's primary wallet, creating it if it is missing.
+ *
+ * The user and wallet rows are separate writes (neon-http has no interactive transactions), so a
+ * crash between them leaves a user without a wallet. The id is derived from the user id, so
+ * concurrent callers converge on one row instead of creating two.
+ */
+async function ensurePrimaryWallet(
+  user: PlatformUser,
+  config: PlatformConfig,
+): Promise<{ user: PlatformUser; wallet: PlatformWallet }> {
+  const db = await ensurePlatformSchema(config.databaseUrl);
+  const findPrimary = async () => {
+    const rows = await db
+      .select()
+      .from(platformWallets)
+      .where(and(eq(platformWallets.userId, user.id), eq(platformWallets.isPrimary, true)))
+      .limit(1);
+    return rows[0];
+  };
+
+  let wallet = await findPrimary();
+  if (!wallet) {
+    const base = {
+      id: `wal_${sha256Hex(`primary:${user.id}`).slice(0, 24)}`,
+      userId: user.id,
+      accountType: 'CLASSIC_G' as const,
+      keyScheme: 'ED25519' as const,
+      pqLifecycleState: 'CLASSIC_ONLY' as const,
+      network: config.stellarNetwork,
+      provisioningStatus: 'PENDING' as const,
+      commitmentHash: computeSignupCommitment(user.id, user.signupCommitmentSalt),
+      isPrimary: true,
+    };
+
+    if (user.authProvider === 'varial') {
+      const address = user.primaryStellarAddress;
+      if (!address) throw new Error('Varial user has no Stellar address.');
+      await db
+        .insert(platformWallets)
+        .values({
+          ...base,
+          custodyMode: 'VARIAL_SELF_CUSTODY',
+          publicKey: address,
+          publicKeyHash: sha256Hex(Keypair.fromPublicKey(address).rawPublicKey()),
+        })
+        .onConflictDoNothing();
+    } else {
+      const keypair = Keypair.random();
+      const publicKey = keypair.publicKey();
+      const rawSeed = new Uint8Array(keypair.rawSecretKey());
+      const encryptedSeedBlob = encryptSeedEnvelope(
+        rawSeed,
+        `${user.id}:${publicKey}`,
+        config.walletEncryptionKey,
+        config.walletEncryptionKeyVersion,
+      );
+      rawSeed.fill(0);
+      await db
+        .insert(platformWallets)
+        .values({
+          ...base,
+          custodyMode: 'EMBEDDED_ENCRYPTED',
+          publicKey,
+          publicKeyHash: sha256Hex(keypair.rawPublicKey()),
+          keyVersion: config.walletEncryptionKeyVersion,
+          encryptedSeedBlob,
+        })
+        .onConflictDoNothing();
+    }
+
+    wallet = await findPrimary();
+    if (!wallet) throw new Error('Failed to create primary Stellar wallet.');
+  }
+
+  if (user.primaryStellarAddress === wallet.publicKey) return { user, wallet };
+  const [updated] = await db
+    .update(platformUsers)
+    .set({ primaryStellarAddress: wallet.publicKey, updatedAt: new Date() })
+    .where(eq(platformUsers.id, user.id))
+    .returning();
+  return { user: updated ?? user, wallet };
+}
+
+/** Shared tail of every sign-in: one primary wallet, with its signup transaction (re)tried. */
+async function completeSignIn(
+  signedInUser: PlatformUser,
+  isNewUser: boolean,
+  config: PlatformConfig,
+  transport: SponsorTransport,
+): Promise<{ user: PlatformUser; primaryWallet: PlatformWallet; isNewUser: boolean }> {
+  const { user, wallet } = await ensurePrimaryWallet(signedInUser, config);
+  if (isNewUser) {
+    await recordAuditEvent(
+      user.id,
+      user.authProvider === 'varial' ? 'SIGNUP_VARIAL_SEP53' : 'SIGNUP_GOOGLE',
+      {
+        ...(user.emailDomain ? { emailDomain: user.emailDomain } : {}),
+        publicKey: wallet.publicKey,
+        network: config.stellarNetwork,
+      },
+      config,
+    );
+  }
+  const canSponsor = Boolean(config.stellarSponsorSecret) || config.autoTestnetSponsorEnabled;
+  const primaryWallet =
+    isNewUser || canSponsor ? await provisionSponsoredAccountForWallet(wallet, config, transport) : wallet;
+  return { user, primaryWallet, isNewUser };
 }
 
 /**
@@ -286,62 +442,31 @@ export async function onboardOrLoginGoogleUser(
   transport: SponsorTransport = liveHorizonSponsorTransport,
 ): Promise<{ user: PlatformUser; primaryWallet: PlatformWallet; isNewUser: boolean }> {
   const db = await ensurePlatformSchema(config.databaseUrl);
-  const emailNormalized = identity.email.trim().toLowerCase();
-  const emailDomain = emailNormalized.split('@')[1] ?? 'unknown';
-
-  const existingRows = await db
-    .select()
-    .from(platformUsers)
-    .where(eq(platformUsers.googleSub, identity.googleSub))
-    .limit(1);
-
-  const existing = existingRows[0];
-  if (existing) {
-    const wallets = await db
+  const findUser = async () => {
+    const rows = await db
       .select()
-      .from(platformWallets)
-      .where(and(eq(platformWallets.userId, existing.id), eq(platformWallets.isPrimary, true)))
+      .from(platformUsers)
+      .where(eq(platformUsers.googleSub, identity.googleSub))
       .limit(1);
+    return rows[0];
+  };
 
-    let primaryWallet = wallets[0];
-    if (primaryWallet && primaryWallet.provisioningStatus !== 'CONFIRMED' && config.stellarSponsorSecret) {
-      primaryWallet = await provisionSponsoredAccountForWallet(primaryWallet, config, transport);
-    }
-    if (!primaryWallet) {
-      throw new Error('Existing user has no primary wallet record.');
-    }
-    return { user: existing, primaryWallet, isNewUser: false };
-  }
+  const existing = await findUser();
+  if (existing) return completeSignIn(existing, false, config, transport);
 
   if (!config.walletEncryptionKey) {
     throw new Error('WALLET_ENCRYPTION_KEY is not configured.');
   }
 
-  const userId = generateId('usr');
-  const perUserSalt = generateOpaqueToken(24);
-  const commitmentHash = computeSignupCommitment(userId, perUserSalt);
-
-  const keypair = Keypair.random();
-  const publicKey = keypair.publicKey();
-  const rawSeed = new Uint8Array(keypair.rawSecretKey());
-  const publicKeyHash = sha256Hex(keypair.rawPublicKey());
-  const encryptedSeedBlob = encryptSeedEnvelope(
-    rawSeed,
-    `${userId}:${publicKey}`,
-    config.walletEncryptionKey,
-    config.walletEncryptionKeyVersion,
-  );
-  rawSeed.fill(0);
-
-  const [createdUser] = await db
+  const emailNormalized = identity.email.trim().toLowerCase();
+  const [created] = await db
     .insert(platformUsers)
     .values({
-      id: userId,
+      id: generateId('usr'),
       authProvider: 'google',
       googleSub: identity.googleSub,
-      primaryStellarAddress: publicKey,
       email: emailNormalized,
-      emailDomain,
+      emailDomain: emailNormalized.split('@')[1] ?? 'unknown',
       emailVerified: identity.emailVerified,
       displayName: identity.displayName.trim() || emailNormalized.split('@')[0] || 'CoreFlow Developer',
       avatarUrl: identity.avatarUrl ?? null,
@@ -349,53 +474,21 @@ export async function onboardOrLoginGoogleUser(
       preferredPreset: 'kyc',
       tutorialStep: 0,
       checklistJson: DEFAULT_CHECKLIST,
-      signupCommitmentSalt: perUserSalt,
+      signupCommitmentSalt: generateOpaqueToken(24),
     })
+    .onConflictDoNothing()
     .returning();
+  if (created) return completeSignIn(created, true, config, transport);
 
-  if (!createdUser) {
-    throw new Error('Failed to insert platform user.');
-  }
-
-  const walletId = generateId('wal');
-  const [createdWallet] = await db
-    .insert(platformWallets)
-    .values({
-      id: walletId,
-      userId,
-      accountType: 'CLASSIC_G',
-      keyScheme: 'ED25519',
-      custodyMode: 'EMBEDDED_ENCRYPTED',
-      publicKey,
-      publicKeyHash,
-      pqLifecycleState: 'CLASSIC_ONLY',
-      network: config.stellarNetwork,
-      provisioningStatus: 'PENDING',
-      commitmentHash,
-      keyVersion: config.walletEncryptionKeyVersion,
-      encryptedSeedBlob,
-      isPrimary: true,
-    })
-    .returning();
-
-  if (!createdWallet) {
-    throw new Error('Failed to insert embedded Stellar wallet.');
-  }
-
-  await recordAuditEvent(
-    userId,
-    'SIGNUP_GOOGLE',
-    { emailDomain, publicKey, network: config.stellarNetwork },
-    config,
+  // Nothing inserted: either a simultaneous sign-in won the race, or another Google account has
+  // this email. The two are never merged, because an email address alone does not prove ownership.
+  const winner = await findUser();
+  if (winner) return completeSignIn(winner, false, config, transport);
+  throw new OnboardingError(
+    'EMAIL_ALREADY_REGISTERED',
+    409,
+    'This email already belongs to another CoreFlow account. Sign in with the Google account you used before.',
   );
-
-  const provisionedWallet = await provisionSponsoredAccountForWallet(createdWallet, config, transport);
-
-  return {
-    user: createdUser,
-    primaryWallet: provisionedWallet,
-    isNewUser: true,
-  };
 }
 
 /**
@@ -413,95 +506,39 @@ export async function onboardOrLoginVarialUser(
   }
 
   const db = await ensurePlatformSchema(config.databaseUrl);
-  const existingRows = await db
-    .select()
-    .from(platformUsers)
-    .where(eq(platformUsers.primaryStellarAddress, normalizedAddr))
-    .limit(1);
-
-  const existing = existingRows[0];
-  if (existing) {
-    const wallets = await db
+  const findUser = async () => {
+    const rows = await db
       .select()
-      .from(platformWallets)
-      .where(and(eq(platformWallets.userId, existing.id), eq(platformWallets.isPrimary, true)))
+      .from(platformUsers)
+      .where(eq(platformUsers.primaryStellarAddress, normalizedAddr))
       .limit(1);
+    return rows[0];
+  };
 
-    let primaryWallet = wallets[0];
-    if (primaryWallet && primaryWallet.provisioningStatus !== 'CONFIRMED' && config.stellarSponsorSecret) {
-      primaryWallet = await provisionSponsoredAccountForWallet(primaryWallet, config, transport);
-    }
-    if (!primaryWallet) {
-      throw new Error('Existing Varial user has no primary wallet record.');
-    }
-    return { user: existing, primaryWallet, isNewUser: false };
-  }
+  const existing = await findUser();
+  if (existing) return completeSignIn(existing, false, config, transport);
 
-  const userId = generateId('usr');
-  const perUserSalt = generateOpaqueToken(24);
-  const commitmentHash = computeSignupCommitment(userId, perUserSalt);
-  const shortLabel = `${normalizedAddr.slice(0, 6)}…${normalizedAddr.slice(-4)}`;
-  const rawPubKey = Keypair.fromPublicKey(normalizedAddr).rawPublicKey();
-
-  const [createdUser] = await db
+  const [created] = await db
     .insert(platformUsers)
     .values({
-      id: userId,
+      id: generateId('usr'),
       authProvider: 'varial',
       primaryStellarAddress: normalizedAddr,
       email: null,
       emailDomain: null,
       emailVerified: false,
-      displayName: `Builder ${shortLabel}`,
+      displayName: `Builder ${normalizedAddr.slice(0, 6)}…${normalizedAddr.slice(-4)}`,
       experienceMode: 'pro',
       preferredPreset: 'kyc',
       tutorialStep: 0,
       checklistJson: DEFAULT_CHECKLIST,
-      signupCommitmentSalt: perUserSalt,
+      signupCommitmentSalt: generateOpaqueToken(24),
     })
+    .onConflictDoNothing()
     .returning();
+  if (created) return completeSignIn(created, true, config, transport);
 
-  if (!createdUser) {
-    throw new Error('Failed to create Varial user account.');
-  }
-
-  const [createdWallet] = await db
-    .insert(platformWallets)
-    .values({
-      id: generateId('wal'),
-      userId,
-      accountType: 'CLASSIC_G',
-      keyScheme: 'ED25519',
-      custodyMode: 'VARIAL_SELF_CUSTODY',
-      publicKey: normalizedAddr,
-      publicKeyHash: sha256Hex(rawPubKey),
-      pqLifecycleState: 'CLASSIC_ONLY',
-      network: config.stellarNetwork,
-      provisioningStatus: 'PENDING',
-      commitmentHash,
-      keyVersion: null,
-      encryptedSeedBlob: null,
-      isPrimary: true,
-    })
-    .returning();
-
-  if (!createdWallet) {
-    throw new Error('Failed to create Varial wallet record.');
-  }
-
-  await recordAuditEvent(
-    userId,
-    'SIGNUP_VARIAL_SEP53',
-    { publicKey: normalizedAddr, network: config.stellarNetwork },
-    config,
-  );
-
-  // Guarantee EVERY Varial signup also logs a verifiable Stellar registration transaction on-chain!
-  const provisionedWallet = await provisionSponsoredAccountForWallet(createdWallet, config, transport);
-
-  return {
-    user: createdUser,
-    primaryWallet: provisionedWallet,
-    isNewUser: true,
-  };
+  const winner = await findUser();
+  if (!winner) throw new Error('Failed to create Varial user account.');
+  return completeSignIn(winner, false, config, transport);
 }

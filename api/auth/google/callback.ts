@@ -5,7 +5,7 @@ import {
   parseAndVerifyOAuthState,
   verifyGoogleIdToken,
 } from '../../_lib/auth/google.js';
-import { onboardOrLoginGoogleUser } from '../../_lib/auth/onboarding.js';
+import { onboardOrLoginGoogleUser, OnboardingError, type VerifiedGoogleIdentity } from '../../_lib/auth/onboarding.js';
 import { createUserSession } from '../../_lib/auth/session.js';
 import { getPlatformConfig } from '../../_lib/config.js';
 import {
@@ -45,6 +45,9 @@ export async function POST(request: Request): Promise<Response> {
     return errorResponse(503, 'GOOGLE_OAUTH_NOT_CONFIGURED', 'Google Sign-In is not configured on this server.');
   }
 
+  const fail = (status: number, code: string, message: string) =>
+    jsonResponse({ ok: false, error: { code, message } }, { status, cookies: [clearNonceCookie] });
+
   try {
     const raw = await request.json().catch(() => null);
     const parsed = gisCallbackSchema.safeParse(raw);
@@ -55,21 +58,18 @@ export async function POST(request: Request): Promise<Response> {
     const cookies = parseCookies(request);
     const verifiedNonce = parseAndVerifyGisNonce(cookies[GIS_NONCE_COOKIE_NAME], config);
     if (!verifiedNonce) {
-      return jsonResponse(
-        {
-          ok: false,
-          error: {
-            code: 'INVALID_GIS_NONCE',
-            message: 'Sign-in nonce expired or missing. Please try signing in again.',
-          },
-        },
-        { status: 401, cookies: [clearNonceCookie] },
-      );
+      return fail(401, 'INVALID_GIS_NONCE', 'Sign-in nonce expired or missing. Please try signing in again.');
     }
 
-    const identity = await verifyGoogleIdToken(parsed.data.credential, config, {
-      expectedNonce: verifiedNonce.nonce,
-    });
+    let identity: VerifiedGoogleIdentity;
+    try {
+      identity = await verifyGoogleIdToken(parsed.data.credential, config, {
+        expectedNonce: verifiedNonce.nonce,
+      });
+    } catch (err) {
+      logApiError('google_gis_token_rejected', err);
+      return fail(401, 'GOOGLE_SIGNIN_FAILED', 'Google Sign-In could not be verified. Please try again.');
+    }
     const { user, primaryWallet, isNewUser } = await onboardOrLoginGoogleUser(identity, config);
     const { cookieHeader } = await createUserSession(user.id, request, config);
 
@@ -98,16 +98,8 @@ export async function POST(request: Request): Promise<Response> {
     );
   } catch (err) {
     logApiError('google_gis_callback_failed', err);
-    return jsonResponse(
-      {
-        ok: false,
-        error: {
-          code: 'GOOGLE_SIGNIN_FAILED',
-          message: err instanceof Error ? err.message : 'Unable to verify Google Sign-In token.',
-        },
-      },
-      { status: 401, cookies: [clearNonceCookie] },
-    );
+    if (err instanceof OnboardingError) return fail(err.status, err.code, err.message);
+    return fail(500, 'SIGNIN_UNAVAILABLE', 'Something went wrong on our side. Please try signing in again shortly.');
   }
 }
 
@@ -153,6 +145,7 @@ export async function GET(request: Request): Promise<Response> {
     return redirectResponse(`${config.appBaseUrl}${destination}`, [clearStateCookie, cookieHeader]);
   } catch (err) {
     logApiError('google_oauth_callback_failed', err);
-    return redirectResponse(`${config.appBaseUrl}/#/?authError=signin_failed`, [clearStateCookie]);
+    const reason = err instanceof OnboardingError ? err.code.toLowerCase() : 'signin_failed';
+    return redirectResponse(`${config.appBaseUrl}/#/?authError=${reason}`, [clearStateCookie]);
   }
 }
