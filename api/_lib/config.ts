@@ -29,6 +29,7 @@ export const LIMITS = {
   export_key: { max: 3, seconds: 3600 },
   save_draft: { max: 60, seconds: 3600 },
   reveal_email: { max: 20, seconds: 3600 },
+  admin_change: { max: 30, seconds: 600 },
   refused_sign_in_log: { max: 1, seconds: 3600 },
 } as const satisfies Record<string, RateLimit>;
 
@@ -86,6 +87,7 @@ export interface PlatformConfig {
   googleClientSecret: string;
   googleAuthMode: GoogleAuthMode;
   sessionSecret: string;
+  sessionSecretSource: 'dedicated' | 'derived' | 'none';
   walletEncryptionKey: string;
   /** Derived Testnet key that older wallets may be encrypted under; empty when it is not needed. */
   walletFallbackKey: string;
@@ -193,6 +195,7 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
     googleClientSecret,
     googleAuthMode,
     sessionSecret,
+    sessionSecretSource: env.SESSION_SECRET?.trim() ? 'dedicated' : sessionSecret ? 'derived' : 'none',
     walletEncryptionKey,
     walletFallbackKey,
     walletPreviousKeys,

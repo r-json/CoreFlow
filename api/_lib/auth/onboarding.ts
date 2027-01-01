@@ -30,7 +30,14 @@ import {
   type SponsorProvisionResult,
   type SponsorTransport,
 } from '../stellar/sponsor.js';
-import { SignupRefusedError, SignupUnconfirmedError, SignupWaitError, withTreasuryLock } from '../stellar/treasury.js';
+import { isSponsorshipPaused } from '../stellar/sponsorship.js';
+import {
+  SignupRefusedError,
+  SIGNUPS_PAUSED_MESSAGE,
+  SignupUnconfirmedError,
+  SignupWaitError,
+  withTreasuryLock,
+} from '../stellar/treasury.js';
 import { bootstrapAdmin } from './access.js';
 
 export interface VerifiedGoogleIdentity {
@@ -129,6 +136,12 @@ export async function recordAuditEvent(
   });
 }
 
+/** Sponsored sign-ups allowed in 24 hours. Wallet sign-ups cost an attacker nothing, so they get half at most. */
+export function dailySignupLimits(config: PlatformConfig): { max: number; walletMax: number } {
+  const max = config.maxDailySponsoredSignups;
+  return { max, walletMax: Math.ceil(max / 2) };
+}
+
 /** How long a SUBMITTED wallet is left to the request that claimed it. */
 const SUBMISSION_LEASE_MS = 2 * 60 * 1000;
 
@@ -202,9 +215,10 @@ export async function provisionSponsoredAccountForWallet(
   };
   const lane = wallet.custodyMode === 'VARIAL_SELF_CUSTODY' ? 'varial' : 'google';
   const takePlace = async () => {
+    if (await isSponsorshipPaused(config)) throw new SignupWaitError(SIGNUPS_PAUSED_MESSAGE);
     const id = generateId('sps');
-    const max = config.maxDailySponsoredSignups;
-    const laneMax = lane === 'varial' ? Math.ceil(max / 2) : max;
+    const { max, walletMax } = dailySignupLimits(config);
+    const laneMax = lane === 'varial' ? walletMax : max;
     const { rows } = await db.execute<{ answer: string }>(
       sql`SELECT platform_reserve_signup(${wallet.id}, ${attempt}, ${id}, ${config.stellarNetwork}, ${lane}, ${max}::int, ${laneMax}::int) AS answer`,
     );

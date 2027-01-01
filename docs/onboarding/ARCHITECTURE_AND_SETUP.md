@@ -21,7 +21,7 @@
 
 | Endpoint | Methods | Purpose |
 |---|---|---|
-| `/api/health` | `GET` | Platform status, active Stellar network (`testnet`/`mainnet`), Google OAuth, Varial SEP-53 & Sponsor readiness flags, `pqReady: true`. `?check=sponsor` returns only the treasury's state (`ok`, `low`, `paused`) at the last sign-up, kept for 15 minutes. |
+| `/api/health` | `GET` | Platform status, active Stellar network (`testnet`/`mainnet`), Google OAuth, Varial SEP-53 & Sponsor readiness flags, `pqReady: true`. `?check=sponsor` returns only the treasury's state (`ok`, `low`, `paused`) when it was last read, kept for 15 minutes. |
 | `/api/auth/google/start` | `GET` | Starts Google OAuth 2.0 Authorization Code + PKCE flow (`state` + `code_verifier` signed in `HttpOnly` cookie). Supports demo sign-in on a developer's own computer only, when `COREFLOW_DEV_AUTH_MODE=1`. |
 | `/api/auth/google/callback` | `GET` | Validates PKCE + exchanges Google code → verifies email → idempotently creates user, AES-256-GCM encrypted Stellar `G...` keypair, and submits CAP-33 sponsored account + signup commitment tx → sets `HttpOnly; Secure; SameSite=Lax` cookie → redirects to `/#/workspace?welcome=1` (new) or `/#/workspace` (returning). |
 | `/api/auth/varial` | `POST` | Self-custodial Varial Wallet (`@stellar/varial-sdk`) authentication: `{ action: "challenge", address, purpose? }` issues a single-use, domain-bound, 5-minute expiring SEP-53 message challenge that works only in the browser that asked for it; `{ action: "verify", challengeId, address, signedMessage }` consumes the challenge atomically and verifies the Ed25519 SEP-53 signature. `purpose` is `login` (default), `step_up` (confirm a sensitive action) or `link_address` (add a second address to the signed-in account). Sign-in logs a Stellar registration tx (`Memo.hash`) on first signup, and sets an `HttpOnly` session cookie. |
@@ -30,6 +30,12 @@
 | `/api/account/wallet` | `POST` | Authenticated wallet & security actions: `export_secret` (explicit confirmation and a fresh sign-in required → returns decrypted `S...` seed for Varial/Freighter import + logs audit event), `retry_sponsor` (idempotently retries CAP-33 provisioning if pending/failed), `register_pq_preview` (persists client-generated Protocol 30 ML-DSA-65 public key hash + context + lifecycle stage without touching server custody), `revoke_other_sessions`. |
 | `/api/drafts` | `GET`, `POST`, `PATCH`, `DELETE` | Full CRUD for saved claim drafts scoped strictly to `session.userId`. |
 | `/api/admin/onboarding-proof` | `GET` | Founder/auditor proof export (`?format=json\|csv`, optional `?includeEmail=1` for private internal audit, signed-in admins only; default exports anonymized user ID, email domain, Stellar `G...` address, confirmed `signupTxHash`, ledger, network, and Stellar Expert URL). Gated by `Authorization: Bearer $ADMIN_PROOF_SECRET` or a signed-in `AUDITOR` or `ADMIN`. Every export is recorded in the security log. |
+| `/api/admin/overview` | `GET` | Account counts, sponsored sign-ups in the last 24 hours, treasury balance and state, whether sponsorship is paused, and where each secret comes from (`dedicated`, `derived`, `stored` or `none`), never a secret itself. |
+| `/api/admin/users` | `GET`, `POST` | `GET`: accounts with masked emails, newest first, 25 at a time (`role`, `status`, `setup=needs_attention`, `cursor`). `POST`: `search` for a full email, Stellar address or account ID (`q`, in the body so that emails stay out of request logs), or `reveal`, `retry`, `set_role` or `set_status` for one `userId`. Suspending needs a `reason`, which only admins can read. |
+| `/api/admin/audit` | `GET` | The security log, newest first (`action`, `cursor`, `limit`). The first page also says whether the log is intact, with the count and hash to keep a copy of. |
+| `/api/admin/sponsorship` | `POST` | `{ action: "pause" }` or `{ action: "resume" }` for new sponsored accounts. |
+
+All `/api/admin/*` addresses are one function, `api/admin/[resource].ts`.
 
 **Rules for every route that changes something:**
 
@@ -50,6 +56,7 @@
 - Admins cannot change their own role or status, and the only active admin cannot delete their account (`409 LAST_ADMIN`).
 - Suspending an account ends its sessions and refuses new sign-ins (`403 ACCOUNT_SUSPENDED`).
 - Nobody, admins included, can export another person's key.
+- **Safe to repeat:** asking for a role, status or pause that is already set changes nothing, adds no log entry and answers `{ "ok": true, "changed": false }`.
 
 **Sessions and fresh sign-in** (`api/_lib/auth/session.ts`):
 
@@ -69,6 +76,7 @@
 | `export_key` | 3 per hour | Account |
 | `save_draft` | 60 per hour, 100 stored | Account |
 | `reveal_email` | 20 per hour | Account |
+| `admin_change` (role, status, retry, pause) | 30 per 10 minutes | Admin |
 | `refused_sign_in_log` | 1 log entry per hour | Account |
 
 - Over the limit gets `429 RATE_LIMITED` with `Retry-After`. Counts are kept in the database under a keyed hash, never an IP address or user ID.
@@ -77,7 +85,7 @@
 
 **Security log** (`platform_security_events`, written through `api/_lib/audit.ts`):
 
-- It records the first admin, role and status changes, key exports, account erasures, proof exports and refused sign-ins of suspended accounts.
+- It records the first admin, role and status changes, revealed emails, retried set-ups, pausing and resuming sponsorship, key exports, account erasures, proof exports and refused sign-ins of suspended accounts.
 - It holds a random reference for each account, never an email, name, Stellar address or IP address. Erasing an account erases the link and keeps the record.
 - The database refuses to edit or delete records, and each one includes the hash of the one before. `verifySecurityLog` finds edited or missing records. Someone with full control of the database could still rebuild the whole chain or cut off its end, so keep a copy of the latest count and hash somewhere else.
 - A sensitive action does not go ahead if its record cannot be written.
@@ -88,6 +96,7 @@
 - **One at a time.** Stellar accepts one transaction per account per ledger. A lock in the database (`platform_locks`) lets one server send at a time and expires after 60 seconds if that server stops. A sign-up waits up to 20 seconds, then asks the person to try again.
 - **Lost replies.** The signed transaction is saved before it is sent. If the reply is lost, the next attempt follows [Stellar's guide](https://developers.stellar.org/docs/data/apis/horizon/api-reference/errors/error-handling): it asks the ledger what happened, sends the same transaction again while it could still land, and builds a new one only when the first never will.
 - **Balance floor.** New accounts pause when the spendable balance reaches `SPONSOR_BALANCE_FLOOR_XLM`, and the status turns `low` at twice that. Spendable means after the reserves the treasury must keep: each sponsored account holds 1 XLM. Sign-in still works while sign-ups are paused, and the account is set up on a later retry.
+- **Pause switch.** An admin can also pause new sponsored accounts by hand. Transactions that were already sent are still followed up, and a sign-up that took its place just before the pause still finishes. `/api/health?check=sponsor` reports `paused` for both kinds of pause, and may be up to 15 minutes behind.
 
 **Changing the wallet key:**
 

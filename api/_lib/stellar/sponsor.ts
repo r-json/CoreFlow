@@ -36,6 +36,19 @@ async function fundViaFriendbot(publicKey: string): Promise<void> {
   }
 }
 
+/** The treasury's public address: from the configured key, or else from the stored Testnet record. Creates nothing. */
+export async function sponsorPublicKey(config: PlatformConfig): Promise<string | null> {
+  if (StrKey.isValidEd25519SecretSeed(config.stellarSponsorSecret)) {
+    return Keypair.fromSecret(config.stellarSponsorSecret).publicKey();
+  }
+  const db = await ensurePlatformSchema(config.databaseUrl);
+  const [row] = await db
+    .select()
+    .from(platformSystemConfig)
+    .where(eq(platformSystemConfig.key, TESTNET_SPONSOR_CONFIG_KEY));
+  return (row?.valueJson as unknown as StoredSponsorRecord | undefined)?.publicKey ?? null;
+}
+
 /**
  * Resolves the Stellar Sponsor Treasury secret key safely:
  * - Uses explicit STELLAR_SPONSOR_SECRET env var when configured.

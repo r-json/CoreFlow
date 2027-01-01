@@ -8,11 +8,13 @@ import type { PlatformUser, SecurityOutcome } from './db/schema.js';
  * Everything the server writes to the security log, and the only details each record may hold.
  * Never add emails, names, keys, addresses, tokens or IP addresses: these records outlive accounts.
  * Role changes, suspensions, erasures and the first admin are recorded by the database functions
- * that perform them (see migrate-sql.ts).
+ * that perform them (see migrate-sql.ts), and pausing by the statement that does it (sponsorship.ts).
  */
 const EVENT_DETAILS = {
   'sign_in.refused': ['reason'],
   'wallet.key_exported': ['network'],
+  'account.email_revealed': [],
+  'account.setup_retried': [],
   'proof.exported': ['format', 'includeEmail', 'recordCount', 'access'],
 } as const;
 
