@@ -252,6 +252,8 @@ describe('transport failures', () => {
     ['no connection', () => Promise.reject(new TypeError('fetch failed')), 'RpcUnavailable'],
     ['HTTP 503', async () => new Response('busy', { status: 503 }), 'RpcUnavailable'],
     ['a web page', async () => new Response('<html>'), 'UnexpectedResponse'],
+    // Testnet's own words, 1 January 2027.
+    ['a busy server', async () => new Response('{"error":{"message":"preflight queue full; retry later"}}'), 'RpcUnavailable'],
     ['a JSON-RPC error', async () => new Response('{"error":{"message":"method not found"}}'), 'RpcRejected'],
     ['no passphrase', async () => new Response('{"result":{}}'), 'UnexpectedResponse'],
   ])('%s', async (_name, fetch, code) => {

@@ -17,6 +17,7 @@ import {
   EXIT_VERIFICATION_FAILED,
   type ExitCode,
 } from './exitCodes.js';
+import { COMMANDS, commandHelp } from './help.js';
 import { emitJson, type CliIO } from './io.js';
 
 export type { CliIO } from './io.js';
@@ -50,7 +51,7 @@ Commands:
 
 Global options:
   --json       Emit deterministic machine-readable JSON on stdout for all exit codes
-  -h, --help   Show this help message
+  -h, --help   Show this help message, or a command's options: coreflow sign --help
   -v, --version Show CLI version
 
 Exit codes:
@@ -70,7 +71,7 @@ export async function runCli(argv: string[], io: CliIO): Promise<ExitCode> {
           ok: true,
           exitCode: EXIT_OK,
           version: PKG_VERSION,
-          commands: ['sign', 'verify', 'inspect', 'diff', 'explain', 'doctor', 'create', 'state', 'simulate'],
+          commands: COMMANDS,
         });
       } else {
         io.stdout(HELP_TEXT);
@@ -88,6 +89,12 @@ export async function runCli(argv: string[], io: CliIO): Promise<ExitCode> {
     }
 
     const [command, ...rest] = argv;
+    const help = rest.includes('--help') || rest.includes('-h') ? commandHelp(command) : undefined;
+    if (help) {
+      if (jsonMode) emitJson(io, { ok: true, exitCode: EXIT_OK, command, help });
+      else io.stdout(help);
+      return EXIT_OK;
+    }
     switch (command) {
       case 'sign':
         return await runSign(rest, io, jsonMode);
@@ -112,7 +119,7 @@ export async function runCli(argv: string[], io: CliIO): Promise<ExitCode> {
           EXIT_USAGE_OR_INPUT,
           'UnknownCommand',
           `Unknown command "${command}".`,
-          'Run "coreflow --help" to list available commands: sign, verify, inspect, diff, explain, doctor, create, state, simulate.',
+          'Run "coreflow --help" to list the commands.',
         );
     }
   } catch (err) {
