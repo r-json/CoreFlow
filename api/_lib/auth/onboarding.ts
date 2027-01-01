@@ -497,6 +497,9 @@ export async function onboardOrLoginGoogleUser(
 /**
  * Idempotently signs in an existing Varial Wallet user OR creates a new self-custodial account
  * after SEP-53 signature verification and logs a real Stellar registration transaction on-chain.
+ *
+ * An address that belongs to a Google account is refused: that account signs in with Google, and
+ * holding its wallet key is not proof of being its owner.
  */
 export async function onboardOrLoginVarialUser(
   stellarPublicKey: string,
@@ -510,12 +513,26 @@ export async function onboardOrLoginVarialUser(
 
   const db = await ensurePlatformSchema(config.databaseUrl);
   const findUser = async () => {
-    const rows = await db
+    const [embeddedWallet] = await db
+      .select({ id: platformWallets.id })
+      .from(platformWallets)
+      .where(
+        and(eq(platformWallets.publicKey, normalizedAddr), eq(platformWallets.custodyMode, 'EMBEDDED_ENCRYPTED')),
+      )
+      .limit(1);
+    const [user] = await db
       .select()
       .from(platformUsers)
       .where(eq(platformUsers.primaryStellarAddress, normalizedAddr))
       .limit(1);
-    return rows[0];
+    if (embeddedWallet || (user && user.authProvider !== 'varial')) {
+      throw new OnboardingError(
+        'ADDRESS_USES_GOOGLE_SIGN_IN',
+        409,
+        'This address belongs to an account that signs in with Google.',
+      );
+    }
+    return user;
   };
 
   const existing = await findUser();

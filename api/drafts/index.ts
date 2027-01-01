@@ -11,7 +11,10 @@ import {
   platformUsers,
   type PlatformClaimDraft,
 } from '../_lib/db/schema.js';
-import { errorResponse, jsonResponse, logApiError } from '../_lib/http.js';
+import { errorResponse, jsonResponse, logApiError, readJsonBody, rejectCrossSite } from '../_lib/http.js';
+
+/** A 4,000-character payload can take six bytes per character once escaped as JSON. */
+const MAX_DRAFT_BODY_BYTES = 64 * 1024;
 
 function serializeDraft(d: PlatformClaimDraft) {
   return {
@@ -64,16 +67,19 @@ const createDraftSchema = z.object({
   network: z.enum(['testnet', 'mainnet', 'futurenet', 'custom']).default('testnet'),
   lifetimeSeconds: z.number().int().min(1).max(31_536_000).default(900),
   notes: z.string().trim().max(500).nullable().optional(),
-});
+}).strict();
 
 export async function POST(request: Request): Promise<Response> {
   const config = getPlatformConfig();
+  const refused = rejectCrossSite(request, config.appBaseUrl);
+  if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
     if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to save claim drafts.');
 
-    const raw = await request.json().catch(() => null);
-    const parsed = createDraftSchema.safeParse(raw);
+    const body = await readJsonBody(request, MAX_DRAFT_BODY_BYTES);
+    if (!body.ok) return body.response;
+    const parsed = createDraftSchema.safeParse(body.value);
     if (!parsed.success) {
       return errorResponse(400, 'INVALID_DRAFT', 'Invalid draft payload.', parsed.error.flatten());
     }
@@ -128,16 +134,19 @@ const patchDraftSchema = z.object({
   contractId: z.string().trim().min(56).max(56).optional(),
   lifetimeSeconds: z.number().int().min(1).max(31_536_000).optional(),
   notes: z.string().trim().max(500).nullable().optional(),
-});
+}).strict();
 
 export async function PATCH(request: Request): Promise<Response> {
   const config = getPlatformConfig();
+  const refused = rejectCrossSite(request, config.appBaseUrl);
+  if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
     if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to edit saved drafts.');
 
-    const raw = await request.json().catch(() => null);
-    const parsed = patchDraftSchema.safeParse(raw);
+    const body = await readJsonBody(request, MAX_DRAFT_BODY_BYTES);
+    if (!body.ok) return body.response;
+    const parsed = patchDraftSchema.safeParse(body.value);
     if (!parsed.success) {
       return errorResponse(400, 'INVALID_DRAFT_PATCH', 'Invalid draft update payload.', parsed.error.flatten());
     }
@@ -158,16 +167,25 @@ export async function PATCH(request: Request): Promise<Response> {
   }
 }
 
+const deleteDraftSchema = z.object({ id: z.string().trim().min(1).max(64) }).strict();
+
 export async function DELETE(request: Request): Promise<Response> {
   const config = getPlatformConfig();
+  const refused = rejectCrossSite(request, config.appBaseUrl);
+  if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
     if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to delete saved drafts.');
 
     const url = new URL(request.url);
     const queryId = url.searchParams.get('id');
-    const body = !queryId ? ((await request.json().catch(() => null)) as { id?: string } | null) : null;
-    const draftId = (queryId ?? body?.id ?? '').trim();
+    let draftId = queryId?.trim() ?? '';
+    if (!draftId) {
+      const body = await readJsonBody(request);
+      if (!body.ok) return body.response;
+      const parsed = deleteDraftSchema.safeParse(body.value);
+      if (parsed.success) draftId = parsed.data.id;
+    }
 
     if (!draftId) {
       return errorResponse(400, 'MISSING_DRAFT_ID', 'Provide draft id as ?id=... or in JSON body.');

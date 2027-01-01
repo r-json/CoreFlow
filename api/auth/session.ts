@@ -10,7 +10,14 @@ import {
 import { getPlatformConfig } from '../_lib/config.js';
 import { ensurePlatformSchema } from '../_lib/db/client.js';
 import { platformClaimDrafts, platformWallets } from '../_lib/db/schema.js';
-import { errorResponse, jsonResponse, logApiError, logApiEvent } from '../_lib/http.js';
+import {
+  errorResponse,
+  jsonResponse,
+  logApiError,
+  logApiEvent,
+  readJsonBody,
+  rejectCrossSite,
+} from '../_lib/http.js';
 
 export async function GET(request: Request): Promise<Response> {
   const config = getPlatformConfig();
@@ -60,13 +67,16 @@ export async function GET(request: Request): Promise<Response> {
 
 const sessionActionSchema = z.object({
   action: z.enum(['logout']),
-});
+}).strict();
 
 export async function POST(request: Request): Promise<Response> {
   const config = getPlatformConfig();
+  const refused = rejectCrossSite(request, config.appBaseUrl);
+  if (refused) return refused;
   try {
-    const raw = await request.json().catch(() => ({}));
-    const parsed = sessionActionSchema.safeParse(raw);
+    const body = await readJsonBody(request);
+    if (!body.ok) return body.response;
+    const parsed = sessionActionSchema.safeParse(body.value);
     if (!parsed.success) {
       return errorResponse(400, 'INVALID_ACTION', 'Expected { action: "logout" }.');
     }

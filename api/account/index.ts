@@ -16,7 +16,14 @@ import {
   platformUsers,
   platformWallets,
 } from '../_lib/db/schema.js';
-import { errorResponse, jsonResponse, logApiError, logApiEvent } from '../_lib/http.js';
+import {
+  errorResponse,
+  jsonResponse,
+  logApiError,
+  logApiEvent,
+  readJsonBody,
+  rejectCrossSite,
+} from '../_lib/http.js';
 import { validateStellarAddress } from '../_lib/stellar/sponsor.js';
 
 export async function GET(request: Request): Promise<Response> {
@@ -125,19 +132,23 @@ const patchAccountSchema = z.object({
       savedDraft: z.boolean().optional(),
       exploredPq: z.boolean().optional(),
     })
+    .strict()
     .optional(),
   linkExternalAddress: z.string().trim().min(56).max(56).optional(),
   unlinkExternalWalletId: z.string().trim().min(4).max(64).optional(),
-});
+}).strict();
 
 export async function PATCH(request: Request): Promise<Response> {
   const config = getPlatformConfig();
+  const refused = rejectCrossSite(request, config.appBaseUrl);
+  if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
     if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to update your account.');
 
-    const raw = await request.json().catch(() => null);
-    const parsed = patchAccountSchema.safeParse(raw);
+    const body = await readJsonBody(request);
+    if (!body.ok) return body.response;
+    const parsed = patchAccountSchema.safeParse(body.value);
     if (!parsed.success) {
       return errorResponse(400, 'INVALID_ACCOUNT_PATCH', 'Invalid account update fields.', parsed.error.flatten());
     }
@@ -248,16 +259,19 @@ export async function PATCH(request: Request): Promise<Response> {
 
 const deleteAccountSchema = z.object({
   confirmation: z.literal('DELETE'),
-});
+}).strict();
 
 export async function DELETE(request: Request): Promise<Response> {
   const config = getPlatformConfig();
+  const refused = rejectCrossSite(request, config.appBaseUrl);
+  if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
     if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to delete your account.');
 
-    const raw = await request.json().catch(() => null);
-    const parsed = deleteAccountSchema.safeParse(raw);
+    const body = await readJsonBody(request);
+    if (!body.ok) return body.response;
+    const parsed = deleteAccountSchema.safeParse(body.value);
     if (!parsed.success) {
       return errorResponse(
         400,
@@ -277,10 +291,8 @@ export async function DELETE(request: Request): Promise<Response> {
 
     await db.delete(platformUsers).where(eq(platformUsers.id, ctx.user.id));
 
-    logApiEvent('account_deleted_and_keys_shredded', {
-      deletedUserId: ctx.user.id,
-      emailDomain: ctx.user.emailDomain,
-    });
+    // Logs outlive the account, so this line must not say whose it was.
+    logApiEvent('account_deleted_and_keys_shredded');
 
     return jsonResponse(
       {

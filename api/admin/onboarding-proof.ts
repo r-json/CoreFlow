@@ -1,5 +1,5 @@
 import { desc, eq } from 'drizzle-orm';
-import { isAdminProofAuthorized } from '../_lib/auth/session.js';
+import { getAdminProofAccess } from '../_lib/auth/session.js';
 import { explorerAccountUrl, explorerTxUrl, getPlatformConfig } from '../_lib/config.js';
 import { sha256Hex } from '../_lib/crypto/envelope.js';
 import { ensurePlatformSchema } from '../_lib/db/client.js';
@@ -8,6 +8,10 @@ import { errorResponse, jsonResponse, logApiError } from '../_lib/http.js';
 
 function csvEscape(val: unknown): string {
   const str = val === null || val === undefined ? '' : String(val);
+  // Spreadsheets run a cell that starts with one of these as a formula; the apostrophe stops that.
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return `"'${str.replace(/"/g, '""')}"`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -20,13 +24,13 @@ function csvEscape(val: unknown): string {
  * and confirmed CAP-33 sponsored on-chain signup transaction hash + Explorer link.
  *
  * Defaults to anonymized email hashes/domains (safe for Stellar PH / grant reports);
- * pass ?includeEmail=1 only for private internal audits.
+ * ?includeEmail=1 is for private internal audits and needs a signed-in admin, not the secret.
  */
 export async function GET(request: Request): Promise<Response> {
   const config = getPlatformConfig();
   try {
-    const authorized = await isAdminProofAuthorized(request, config);
-    if (!authorized) {
+    const access = await getAdminProofAccess(request, config);
+    if (!access) {
       return errorResponse(
         401,
         'ADMIN_UNAUTHORIZED',
@@ -34,10 +38,18 @@ export async function GET(request: Request): Promise<Response> {
       );
     }
 
-    const db = await ensurePlatformSchema(config.databaseUrl);
     const url = new URL(request.url);
     const format = (url.searchParams.get('format') ?? 'json').toLowerCase();
     const includeEmail = url.searchParams.get('includeEmail') === '1';
+    if (includeEmail && access !== 'admin') {
+      return errorResponse(
+        403,
+        'EMAIL_EXPORT_REQUIRES_ADMIN_SESSION',
+        'Sign in with a listed admin account to include email addresses.',
+      );
+    }
+
+    const db = await ensurePlatformSchema(config.databaseUrl);
 
     const rows = await db
       .select({

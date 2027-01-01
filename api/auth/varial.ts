@@ -3,6 +3,7 @@ import { and, eq, gt, isNull, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   onboardOrLoginVarialUser,
+  OnboardingError,
   sanitizeUserForClient,
   sanitizeWalletForClient,
 } from '../_lib/auth/onboarding.js';
@@ -11,7 +12,14 @@ import { getPlatformConfig } from '../_lib/config.js';
 import { generateId, generateOpaqueToken, verifySep53Signature } from '../_lib/crypto/envelope.js';
 import { ensurePlatformSchema } from '../_lib/db/client.js';
 import { platformAuthChallenges } from '../_lib/db/schema.js';
-import { errorResponse, jsonResponse, logApiError, logApiEvent } from '../_lib/http.js';
+import {
+  errorResponse,
+  jsonResponse,
+  logApiError,
+  logApiEvent,
+  readJsonBody,
+  rejectCrossSite,
+} from '../_lib/http.js';
 
 const CHALLENGE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
@@ -19,13 +27,13 @@ const varialRequestSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('challenge'),
     address: z.string().trim().min(56).max(56),
-  }),
+  }).strict(),
   z.object({
     action: z.literal('verify'),
     address: z.string().trim().min(56).max(56),
     challengeId: z.string().trim().min(4).max(64),
     signedMessage: z.string().trim().min(60).max(256),
-  }),
+  }).strict(),
 ]);
 
 function buildSep53ChallengeMessage(opts: {
@@ -51,9 +59,12 @@ function buildSep53ChallengeMessage(opts: {
 
 export async function POST(request: Request): Promise<Response> {
   const config = getPlatformConfig();
+  const refused = rejectCrossSite(request, config.appBaseUrl);
+  if (refused) return refused;
   try {
-    const raw = await request.json().catch(() => null);
-    const parsed = varialRequestSchema.safeParse(raw);
+    const json = await readJsonBody(request);
+    if (!json.ok) return json.response;
+    const parsed = varialRequestSchema.safeParse(json.value);
     if (!parsed.success) {
       return errorResponse(400, 'INVALID_VARIAL_AUTH_REQUEST', 'Invalid Varial authentication request.', parsed.error.flatten());
     }
@@ -160,6 +171,7 @@ export async function POST(request: Request): Promise<Response> {
       { cookies: [cookieHeader] },
     );
   } catch (err) {
+    if (err instanceof OnboardingError) return errorResponse(err.status, err.code, err.message);
     logApiError('varial_auth_failed', err);
     return errorResponse(500, 'VARIAL_AUTH_FAILED', 'Unable to complete Varial authentication.');
   }
