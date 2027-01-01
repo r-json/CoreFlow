@@ -1,3 +1,8 @@
+import { exampleProgram } from '../lib/programs';
+import { hrefFor, type Route } from '../lib/router';
+import { usePrograms } from '../programsStore';
+import { Button } from './kit';
+
 /** Shown wherever amounts appear, so practice money is never mistaken for real money. */
 export function PracticeNote() {
   return (
@@ -15,3 +20,19 @@ export const formatDate = (ms: number): string =>
 
 export const formatTime = (ms: number): string =>
   new Date(ms).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/** Adds the example program and opens it on `route`, so an empty page is one click from a full one. */
+export function TryExample({ route }: { route: Route }) {
+  const { add } = usePrograms();
+  return (
+    <Button
+      onClick={() => {
+        const program = exampleProgram();
+        add(program);
+        window.location.hash = hrefFor(route, program.id);
+      }}
+    >
+      Try an example
+    </Button>
+  );
+}

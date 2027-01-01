@@ -15,6 +15,14 @@
 | **Clerk** | Calm, trustworthy authentication modal choreography with zero abrupt jumps | Native `<dialog>` with a `0.97 → 1` entrance (`.wb-dialog`) in `SignInModal` and `OnboardingTour`. The browser keeps the keyboard inside and returns it to the button that opened the dialog. |
 | **Supabase** | Progressive disclosure between beginner defaults and byte-level depth; GPU-composited checklist progress | Smooth Guided/Pro toggle in `Compose`, plain "Step 2 of 5" and "2 of 6 done" counts in `OnboardingTour` and `OnboardingChecklist`. |
 
+### First screen and navigation
+
+- **The first screen is the toolkit.** `ClaimDemo` signs a real claim in the page and lets a visitor try to fool the contract. The scholarship app comes after it, as an example. The demo says which part is imitated: the contract's memory of used claims.
+- **Every page has one place in the sidebar** on screens 1024px and wider. Narrower screens keep the five tabs, with the developer tools in a row on top.
+- **One quiet highlight.** The current page has a soft blue background, so the blue buttons stay the strongest thing on the page.
+- **An empty page offers the example.** Programs, Confirm and Report each say what will appear there and are one click from a filled page.
+- **Less motion means no transitions at all.** A very short duration made inherited colours change one element at a time, which left dark-theme text unreadable for a moment.
+
 ---
 
 ## 2. Unified Motion Token Reference (`apps/workbench/src/lib/motion.ts`)

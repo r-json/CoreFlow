@@ -123,6 +123,14 @@
     scroll-behavior: smooth;
   }
 
+  /* Before the script sets the theme, so a dark screen does not flash white. */
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme]),
+    html:not([data-theme]) body {
+      background: #000;
+    }
+  }
+
   body {
     margin: 0;
     background: var(--bg);
@@ -728,6 +736,7 @@
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    /* Not a very short duration: inherited colours would then change one nested element at a time. */
+    transition: none !important;
   }
 }

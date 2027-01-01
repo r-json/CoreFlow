@@ -3,12 +3,14 @@ import {
   CircleCheck,
   Code2,
   GraduationCap,
+  LayoutList,
   Search,
   Settings,
   ShieldCheck,
+  Signpost,
   type LucideIcon,
 } from 'lucide-react';
-import { Fragment, useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '../auth';
 import { countOf } from '../lib/programs';
 import { hrefFor, navigate, type Route } from '../lib/router';
@@ -26,6 +28,7 @@ const PLACES: { route: Route; label: string; icon: LucideIcon }[] = [
   { route: 'account', label: 'Settings', icon: Settings },
 ];
 
+const WORKSPACE: (typeof PLACES)[number] = { route: 'workspace', label: 'Workspace', icon: LayoutList };
 const ADMIN: (typeof PLACES)[number] = { route: 'admin', label: 'Admin', icon: ShieldCheck };
 
 export const TOOLS: { route: Route; label: string; focus?: 'xray' | 'diff' }[] = [
@@ -40,19 +43,21 @@ export const TOOLS: { route: Route; label: string; focus?: 'xray' | 'diff' }[] =
   { route: 'workspace', label: 'Workspace' },
 ];
 
+const placesFor = (...routes: Route[]) => PLACES.filter((p) => routes.includes(p.route));
+
 const isTool = (route: Route) => TOOLS.some((t) => t.route === route);
 const placeOf = (route: Route): Route => (isTool(route) ? 'developers' : route);
 
+/** The tools in a row, for screens too narrow for the sidebar. */
 function DeveloperBar({ route }: { route: Route }) {
   const { inspectFocus, setInspectFocus } = useHandoff();
-  const { openTutorial } = useAuth();
   const bar = useRef<HTMLElement>(null);
   useEffect(() => {
     const active = bar.current?.querySelector<HTMLElement>('[aria-current]');
     if (bar.current && active) bar.current.scrollLeft = active.offsetLeft - 16;
   }, [route, inspectFocus]);
   return (
-    <div className="border-b border-[var(--border)] bg-[var(--surface)]">
+    <div className="border-b border-[var(--border)] bg-[var(--surface)] lg:hidden">
       <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 sm:px-8">
         <nav
           ref={bar}
@@ -78,24 +83,33 @@ function DeveloperBar({ route }: { route: Route }) {
             );
           })}
         </nav>
-        <Button look="plain" className="max-sm:hidden" onClick={() => openTutorial(0)}>
-          Tutorial
-        </Button>
       </div>
     </div>
   );
 }
 
-/** Sidebar on wide screens, tab bar on phones. The same five places in both. */
+const sidebarItem = (active: boolean) =>
+  `flex min-h-9 items-center gap-3 rounded-lg px-3 text-sm no-underline transition-colors ${
+    active
+      ? 'bg-[var(--accent-soft)] font-medium text-[var(--accent-text)]'
+      : 'text-[var(--text)] hover:bg-[var(--fill)]'
+  }`;
+
+const SidebarHeading = ({ children }: { children: ReactNode }) => (
+  <p className="mb-1 mt-5 px-3 text-xs text-[var(--text-muted)]">{children}</p>
+);
+
+/** Every page in the sidebar on wide screens. Five places in a tab bar on phones, with the tools in a row on top. */
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
   const { programs } = usePrograms();
-  const { authenticated, user, permissions, openSignInModal } = useAuth();
+  const { authenticated, user, permissions, openSignInModal, openTutorial } = useAuth();
+  const { inspectFocus, setInspectFocus } = useHandoff();
   const waiting = programs.reduce((n, p) => n + countOf(p, 'waiting'), 0);
   const place = placeOf(route);
 
   const link = (p: (typeof PLACES)[number], tab: boolean) => {
     // On phones the admin pages are reached through Settings.
-    const active = place === p.route || (tab && place === 'admin' && p.route === 'account');
+    const active = (tab ? place : route) === p.route || (tab && place === 'admin' && p.route === 'account');
     const badge = p.route === 'confirm' && waiting > 0 ? waiting : null;
     const Icon = p.icon;
     return (
@@ -108,9 +122,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
             ? `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs no-underline ${
                 active ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'
               }`
-            : `flex min-h-10 items-center gap-3 rounded-lg px-3 text-[0.9375rem] no-underline transition-colors ${
-                active ? 'bg-[var(--accent)] font-medium text-white' : 'text-[var(--text)] hover:bg-[var(--fill)]'
-              }`
+            : sidebarItem(active)
         }
       >
         <Icon className={tab ? 'h-5.5 w-5.5' : 'h-[1.125rem] w-[1.125rem]'} aria-hidden="true" />
@@ -120,7 +132,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
             className={
               tab
                 ? 'absolute left-1/2 top-1 ml-2 min-w-4.5 rounded-full bg-[#d70015] px-1 text-center text-xs font-medium leading-4.5 text-white'
-                : `text-sm tabular-nums ${active ? 'text-white' : 'text-[var(--text-muted)]'}`
+                : 'text-sm tabular-nums text-[var(--text-muted)]'
             }
           >
             {badge}
@@ -140,24 +152,46 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
         >
           <Wordmark />
         </a>
-        <nav aria-label="Main" className="grid gap-0.5">
-          {PLACES.map((p) => (
-            <Fragment key={p.route}>
-              {p.route === 'programs' ? (
-                <p className="mb-1 mt-5 px-3 text-xs text-[var(--text-muted)]">Example app</p>
-              ) : null}
-              {p.route === 'account' ? <div className="h-4" /> : null}
-              {link(p, false)}
-            </Fragment>
-          ))}
+        <nav aria-label="Main" className="-mx-1 grid min-h-0 flex-1 content-start gap-0.5 overflow-y-auto px-1 pb-4">
+          <a
+            href={hrefFor('developers')}
+            aria-current={route === 'developers' ? 'page' : undefined}
+            className={sidebarItem(route === 'developers')}
+          >
+            <Code2 className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+            Developers
+          </a>
+          {TOOLS.filter((t) => t.route !== 'developers' && t.route !== 'workspace').map((t) => {
+            const active = route === t.route && (!t.focus || t.focus === inspectFocus);
+            return (
+              <a
+                key={t.label}
+                href={hrefFor(t.route)}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => t.focus && setInspectFocus(t.focus)}
+                className={`${sidebarItem(active)} pl-[2.625rem]`}
+              >
+                {t.label}
+              </a>
+            );
+          })}
+          <SidebarHeading>Example app</SidebarHeading>
+          {placesFor('programs', 'confirm', 'report').map((p) => link(p, false))}
+          <SidebarHeading>Your account</SidebarHeading>
+          {link(WORKSPACE, false)}
+          {placesFor('account').map((p) => link(p, false))}
           {permissions.includes('overview:read') ? link(ADMIN, false) : null}
         </nav>
-        <div className="mt-auto grid gap-1">
+        <div className="grid gap-0.5 border-t border-[var(--border)] pt-3">
+          <button type="button" onClick={() => openTutorial(0)} className={`${sidebarItem(false)} cursor-pointer`}>
+            <Signpost className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
+            Tutorial
+          </button>
           <button
             type="button"
             onClick={dispatchOpenCommandPalette}
             aria-label="Open command palette"
-            className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-[0.9375rem] text-[var(--text-muted)] hover:bg-[var(--fill)]"
+            className={`${sidebarItem(false)} cursor-pointer`}
           >
             <Search className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
             Search
@@ -167,7 +201,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
             <button
               type="button"
               onClick={() => navigate('account')}
-              className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[0.9375rem] hover:bg-[var(--fill)]"
+              className={`${sidebarItem(false)} cursor-pointer text-left`}
             >
               <span
                 className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-medium text-white"
@@ -178,7 +212,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
               <span className="truncate">{user.displayName}</span>
             </button>
           ) : (
-            <Button look="secondary" onClick={openSignInModal}>
+            <Button look="secondary" className="mt-2" onClick={openSignInModal}>
               Sign in
             </Button>
           )}

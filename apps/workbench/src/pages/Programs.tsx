@@ -1,13 +1,12 @@
 import { ArrowLeft, Plus } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Button, Group, LinkButton, Row, StatusLabel, Title } from '../components/kit';
-import { formatDate, formatTime, PAGE, PracticeNote } from '../components/Practice';
+import { formatDate, formatTime, PAGE, PracticeNote, TryExample } from '../components/Practice';
 import { Field } from '../components/ui';
 import {
   canReturn,
   countOf,
   createProgram,
-  exampleProgram,
   formatUsdc,
   MAX_PEOPLE,
   parsePeople,
@@ -57,14 +56,8 @@ function NotFound() {
 }
 
 function ProgramList() {
-  const { programs, add } = usePrograms();
+  const { programs } = usePrograms();
   const sum = totals(programs);
-
-  function tryExample() {
-    const p = exampleProgram();
-    add(p);
-    open(p.id);
-  }
 
   return (
     <div className={PAGE}>
@@ -87,7 +80,7 @@ function ProgramList() {
             <li>The school, clinic or trainer confirms who qualifies.</li>
             <li>Each confirmed person is paid, once.</li>
           </ol>
-          <Button onClick={tryExample}>Try an example</Button>
+          <TryExample route="programs" />
         </section>
       ) : (
         <>
