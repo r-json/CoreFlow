@@ -195,7 +195,7 @@ export function Inspect() {
               type="button"
               onClick={tamper}
               disabled={!('bytes' in result)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 bg-[var(--bad-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--bad)] transition hover:border-rose-500/70 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--bad-bright)]/40 bg-[var(--bad-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--bad)] transition hover:border-[var(--bad-bright)]/70 disabled:opacity-50 cursor-pointer"
             >
               <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
               Flip one bit in the subject
@@ -404,7 +404,7 @@ export function Inspect() {
                   <button
                     type="button"
                     onClick={jumpToFirstDiff}
-                    className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 bg-[var(--bad-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--bad)] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--bad-bright)]/35 bg-[var(--bad-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--bad)] cursor-pointer"
                   >
                     Highlight first diff: {firstDiff.name}
                   </button>

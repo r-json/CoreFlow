@@ -57,12 +57,12 @@ describe('Enterprise UX & Motion Craft', () => {
 
     // OnboardingTour steps forward then back cleanly
     await user.click(screen.getByRole('button', { name: /^Tutorial$/i }));
-    expect(await screen.findByText(/Account & Stellar Registration/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'What CoreFlow does' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Next$/i }));
-    expect(await screen.findByText(/Select an Application Pattern/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Pick an example' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Back$/i }));
-    expect(await screen.findByText(/Account & Stellar Registration/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /^Dismiss$/i }));
+    expect(await screen.findByRole('heading', { name: 'What CoreFlow does' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Not now' }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });

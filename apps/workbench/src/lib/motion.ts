@@ -65,24 +65,6 @@ export const POPOVER_VARIANTS: Variants = {
   exit: { opacity: 0, scale: 0.97, y: -2, transition: { duration: 0.1, ease: EASE.inOut } },
 };
 
-/** Directional horizontal step slide for multi-step dialogs (OnboardingTour). */
-export const STEP_SLIDE_VARIANTS: Variants = {
-  enter: (direction: number) => ({
-    opacity: 0,
-    x: direction >= 0 ? 18 : -18,
-  }),
-  center: {
-    opacity: 1,
-    x: 0,
-    transition: { duration: DURATION.fast, ease: EASE.outExpo },
-  },
-  exit: (direction: number) => ({
-    opacity: 0,
-    x: direction >= 0 ? -18 : 18,
-    transition: { duration: DURATION.micro, ease: EASE.inOut },
-  }),
-};
-
 /** Restrained horizontal micro-shake strictly for failing cryptographic verification steps. */
 export const FAIL_MICRO_SHAKE = {
   x: [0, -3, 3, -2, 0],

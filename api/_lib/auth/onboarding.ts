@@ -32,6 +32,8 @@ import {
 } from '../stellar/sponsor.js';
 import { isSponsorshipPaused } from '../stellar/sponsorship.js';
 import {
+  setupProblemFor,
+  SIGNUP_LIMIT_MESSAGE,
   SignupRefusedError,
   SIGNUPS_PAUSED_MESSAGE,
   SignupUnconfirmedError,
@@ -91,7 +93,7 @@ export function sanitizeWalletForClient(w: PlatformWallet): SanitizedWallet {
     explorerUrl: w.explorerUrl ?? null,
     accountExplorerUrl: explorerAccountUrl(net, w.publicKey),
     sponsorPublicKey: w.sponsorPublicKey ?? null,
-    provisioningError: w.provisioningError ?? null,
+    provisioningError: setupProblemFor(w.provisioningError),
     canExportSecret: w.custodyMode === 'EMBEDDED_ENCRYPTED' && Boolean(w.encryptedSeedBlob),
     isPrimary: w.isPrimary,
     createdAt: w.createdAt.toISOString(),
@@ -226,9 +228,7 @@ export async function provisionSponsoredAccountForWallet(
     if (answer === 'TAKEN_OVER') throw new TakenOverError();
     if (answer !== 'OK') {
       logApiEvent('sponsored_signup_limit_reached', { lane, max, answer: answer ?? 'none' });
-      throw new SignupWaitError(
-        `Daily sponsored signup ceiling (${answer === 'LANE_FULL' ? laneMax : max}) reached. Please retry later.`,
-      );
+      throw new SignupWaitError(SIGNUP_LIMIT_MESSAGE);
     }
     reservation = id;
   };

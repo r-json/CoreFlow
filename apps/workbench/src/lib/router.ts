@@ -22,7 +22,7 @@ export type Route = (typeof ROUTES)[number];
 
 const parts = (hash: string) => hash.replace(/^#\/?/, '').split('?')[0]!.split('/');
 
-/** Names this site used before. The sign-in service still returns people to `#/payments`. */
+/** Names this site used before, so old links and bookmarks still open. */
 const RENAMED: Record<string, Route> = { payments: 'programs', approvals: 'confirm', activity: 'report' };
 
 /** Hash routing keeps the build a set of static files that work from any folder. */

@@ -42,7 +42,7 @@ export function CopyButton({ text, label = 'Copy', className }: { text: string; 
               transition={SPRING.snappy}
               className="inline-flex"
             >
-              <Check className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5 text-[var(--ok)]" aria-hidden="true" />
             </motion.span>
           ) : (
             <motion.span
@@ -162,7 +162,7 @@ export function Field({
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
   return (
-    <div className="grid min-w-0 gap-1.5">
+    <div className="grid min-w-0 content-start gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold text-[var(--text)]">
         {label}
       </label>
@@ -191,17 +191,17 @@ const BADGE_TEXT: Record<BadgeKind, string> = {
 };
 
 const BADGE_STYLES: Record<BadgeKind, string> = {
-  local: 'bg-emerald-500/10 text-[var(--ok)] border-emerald-500/25',
+  local: 'bg-[var(--ok-bright)]/10 text-[var(--ok)] border-[var(--ok-bright)]/25',
   recorded: 'bg-[var(--accent)]/10 text-[var(--accent-text)] border-[var(--accent)]/25',
   contract: 'bg-[var(--surface-2)] text-[var(--text-muted)] border-[var(--border)]',
-  alpha: 'bg-amber-500/10 text-[var(--warn)] border-amber-500/25',
+  alpha: 'bg-[var(--warn-bright)]/10 text-[var(--warn)] border-[var(--warn-bright)]/25',
 };
 
 const DOT_STYLES: Record<BadgeKind, string> = {
-  local: 'bg-emerald-500',
+  local: 'bg-[var(--ok-bright)]',
   recorded: 'bg-[var(--accent)]',
   contract: 'bg-neutral-400',
-  alpha: 'bg-amber-500',
+  alpha: 'bg-[var(--warn-bright)]',
 };
 
 export function Badge({ kind, children }: { kind: BadgeKind; children?: ReactNode }) {
@@ -228,9 +228,9 @@ export function Callout({
 }) {
   const styles = {
     info: 'border-[var(--border)] bg-[var(--accent-soft)] text-[var(--text)]',
-    warn: 'border-amber-500/30 bg-[var(--warn-soft)] text-[var(--text)]',
-    bad: 'border-rose-500/30 bg-[var(--bad-soft)] text-[var(--text)]',
-    ok: 'border-emerald-500/30 bg-[var(--ok-soft)] text-[var(--text)]',
+    warn: 'border-[var(--warn-bright)]/30 bg-[var(--warn-soft)] text-[var(--text)]',
+    bad: 'border-[var(--bad-bright)]/30 bg-[var(--bad-soft)] text-[var(--text)]',
+    ok: 'border-[var(--ok-bright)]/30 bg-[var(--ok-soft)] text-[var(--text)]',
   }[tone];
 
   const IconComp = tone === 'ok' ? CheckCircle2 : tone === 'bad' ? XCircle : tone === 'warn' ? AlertTriangle : Info;

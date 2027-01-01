@@ -698,6 +698,19 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .wb-dialog[open] {
+    animation: wb-dialog-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+@keyframes wb-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

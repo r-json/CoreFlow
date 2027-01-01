@@ -23,6 +23,14 @@ export function SiteFooter({ theme, onThemeChange }: { theme: Theme; onThemeChan
           <a href={hrefFor('brand')} className="text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
             Brand
           </a>
+          {[
+            ['Privacy', './privacy.html'],
+            ['Terms', './terms.html'],
+          ].map(([label, href]) => (
+            <a key={label} href={href} className="text-[var(--text-muted)] no-underline hover:text-[var(--text)]">
+              {label}
+            </a>
+          ))}
           {LINKS.map((l) => (
             <a
               key={l.label}

@@ -15,42 +15,37 @@ async function openAt(route: string) {
   return user;
 }
 
-describe('CoreFlow user onboarding, dual Google/Varial auth, guided UX & Protocol 30 Post-Quantum lab', () => {
-  it('renders clean dual Google + Varial auth funnel, sign-in modal, and interactive 5-step walkthrough', async () => {
+describe('First visit', () => {
+  it('offers Google and Varial, and a five-step tutorial', async () => {
     const user = await openAt('#/');
     await screen.findByRole('heading', { level: 1 });
     expect(document.body.textContent).not.toMatch(/Instant free Stellar address|Free Stellar Address|PAGASA/i);
 
-    // One sign-in button opens a dialog with both the Google and the Varial paths
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    const signInDialog = screen.getByRole('dialog');
-    expect(signInDialog).toBeInTheDocument();
-    expect(screen.getByText(/Sign in to CoreFlow/)).toBeInTheDocument();
-    expect(screen.getByText(/single-use SEP-53 message challenge/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Close sign in dialog/i }));
+    const signIn = screen.getByRole('dialog', { name: 'Sign in to CoreFlow' });
+    expect(within(signIn).getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
+    expect(within(signIn).getByRole('button', { name: 'Continue with Varial' })).toBeInTheDocument();
+    expect(within(signIn).getByText(/It cannot move funds/)).toBeInTheDocument();
+    await user.click(within(signIn).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    // The 5-step walkthrough lives with the developer tools
     await user.click(
       within(screen.getByRole('navigation', { name: 'Site' })).getByRole('link', { name: 'Developers' }),
     );
     await user.click(await screen.findByRole('button', { name: 'Tutorial' }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText(/Account & Stellar Registration/)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /^Next$/i }));
-    expect(screen.getByText(/Select an Application Pattern/)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /^Next$/i }));
-    expect(screen.getByText(/Sign & Verify in Guided Mode/)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /^Next$/i }));
-    expect(screen.getByRole('heading', { name: /Verify Failure Modes: Break It on Purpose/ })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /^Next$/i }));
-    expect(screen.getByText(/Data Authority & Protocol 30 Post-Quantum Lab/)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Finish Walkthrough/i }));
+    const tutorial = screen.getByRole('dialog', { name: 'Tutorial' });
+    const steps = [
+      'What CoreFlow does',
+      'Pick an example',
+      'Sign and verify a claim',
+      'Try to break it',
+      'Start building',
+    ];
+    for (const [i, title] of steps.entries()) {
+      expect(within(tutorial).getByRole('heading', { name: title })).toBeInTheDocument();
+      expect(within(tutorial).getByText(`Step ${i + 1} of 5`)).toBeInTheDocument();
+      await user.click(within(tutorial).getByRole('button', { name: i < 4 ? 'Next' : 'Finish' }));
+    }
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -58,7 +53,7 @@ describe('CoreFlow user onboarding, dual Google/Varial auth, guided UX & Protoco
     const user = await openAt('#/compose');
     await screen.findByRole('heading', { level: 1, name: 'Compose & sign' });
 
-    expect(screen.getByText(/Pre-populated with a realistic Soroban attestation pattern/)).toBeInTheDocument();
+    expect(screen.getByText(/signed with a temporary key that stays in this tab/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '1 hour' }));
     expect((screen.getByLabelText('Valid for (seconds)') as HTMLInputElement).value).toBe('3600');
 
@@ -66,22 +61,20 @@ describe('CoreFlow user onboarding, dual Google/Varial auth, guided UX & Protoco
     expect(screen.getByText(/Every Soroban smart contract on Stellar/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Pro Mode' }));
-    expect(screen.queryByText(/Pre-populated with a realistic Soroban attestation pattern/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/signed with a temporary key that stays in this tab/)).not.toBeInTheDocument();
   });
 
-  it('renders Workspace with Setup Checklist and runs live in-browser ML-DSA-65 Post-Quantum verification in Account', async () => {
+  it('leads from Workspace to the post-quantum lab, which really signs and checks', async () => {
     const user = await openAt('#/workspace');
-    await screen.findByRole('heading', { level: 1, name: /Workspace/ });
-    expect(screen.getByText(/Setup Checklist/)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /Open Interactive ML-DSA-65 Lab/i }));
+    await screen.findByRole('heading', { level: 1, name: 'Workspace' });
+    expect(screen.getByRole('heading', { name: 'First steps' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /Post-quantum lab/ }));
     await screen.findByRole('heading', { level: 1, name: 'Settings' });
-
-    await user.click(screen.getByRole('tab', { name: /Post-Quantum \(Protocol 30\)/i }));
-    await user.click(screen.getByRole('button', { name: /Generate ML-DSA-65 Keypair & Run Live Verification/i }));
-
-    expect(await screen.findByText(/PASSED \(3309 bytes/)).toBeInTheDocument();
-    expect(screen.getAllByText(/REJECTED \(PASS\)/)).toHaveLength(2);
-    expect(screen.getByText(/Public Key \(1952 B\)/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Create a key and test it' }));
+    expect(await screen.findByText('Valid signature accepted')).toBeInTheDocument();
+    expect(screen.getByText('Changed message refused')).toBeInTheDocument();
+    expect(screen.getByText('Different context refused')).toBeInTheDocument();
+    expect(screen.getByText('3,309 bytes')).toBeInTheDocument();
+    expect(screen.getByText('1,952 bytes')).toBeInTheDocument();
   });
 });

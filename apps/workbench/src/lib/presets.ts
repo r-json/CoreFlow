@@ -39,7 +39,7 @@ export const REAL_WORLD_PRESETS: RealWorldPreset[] = [
     factSummary: 'Account passed SEP-12 / KYC tier-2 screening',
     contractAction: 'Authorizes access to a permissioned Soroban vault or RWA pool without storing PII on-chain',
     story:
-      'Your compliance backend signs a short-lived KYC pass off-chain; the Soroban contract verifies it in one call without writing personal data to the ledger.',
+      'Your compliance service signs that an account passed its checks. The contract lets it in, and no personal data goes on Stellar.',
     claimTypeName: 'compliance.kyc.v1',
     subject: 'account:tier2-deposit',
     payload: '{"provider":"sep12","tier":2,"jurisdiction":"PH","status":"approved"}',
@@ -57,8 +57,7 @@ export const REAL_WORLD_PRESETS: RealWorldPreset[] = [
     actor: 'Payments backend',
     factSummary: 'Off-chain bank or card webhook confirmed settlement',
     contractAction: 'Releases escrowed USDC once and rejects duplicate submissions (1106)',
-    story:
-      'Your payments API confirms a bank or payment-rail webhook and signs a one-time receipt; the Soroban escrow releases USDC with zero backend XLM gas.',
+    story: 'Your payment service signs that a bank transfer cleared. The contract releases the held USDC once.',
     claimTypeName: 'payments.settlement.v1',
     subject: 'transfer:tx_9042',
     payload: '{"rail":"instapay","reference":"tx_9042","currency":"USDC","status":"cleared"}',
@@ -77,7 +76,7 @@ export const REAL_WORLD_PRESETS: RealWorldPreset[] = [
     factSummary: 'Server issued a time-bounded FX rate and spending cap',
     contractAction: 'Enforces exact expiry and monotonic sequence order so stale quotes cannot replay',
     story:
-      'Your pricing or risk service signs an FX quote or credit cap with a monotonic sequence nonce; the contract enforces expiry and order atomically.',
+      'Your pricing service signs a rate or a spending limit. The contract refuses it once it expires or a newer one is used.',
     claimTypeName: 'risk.policy.quote.v1',
     subject: 'desk:treasury-01',
     payload: '{"pair":"USD/PHP","rate":"56.42","maxAmount":"25000.00"}',

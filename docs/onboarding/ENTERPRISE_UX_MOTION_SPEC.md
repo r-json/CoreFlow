@@ -8,12 +8,12 @@
 
 | Enterprise Benchmark | Core Craft Principle | Concrete Implementation in CoreFlow |
 |---|---|---|
-| **Linear** | Sub-`200ms` snappy responsiveness, shared-element `layoutId` indicators, keyboard-first `⌘K` command bar, hairline `1px` chrome | Sliding `layoutId` active indicators across Workbench nav tabs, `Account` tabs, `Compose` mode/output tabs, and Hero pattern pills; global `⌘K` / `Ctrl+K` `CommandPalette` with fuzzy filtering, arrow-key active row highlight, and instant execution. |
+| **Linear** | Sub-`200ms` snappy responsiveness, shared-element `layoutId` indicators, keyboard-first `⌘K` command bar, hairline `1px` chrome | Sliding `layoutId` active indicators across Workbench nav tabs, `Compose` mode/output tabs, and Hero pattern pills; global `⌘K` / `Ctrl+K` `CommandPalette` with fuzzy filtering, arrow-key active row highlight, and instant execution. |
 | **Stripe (Docs & Dashboard)** | Synchronized live cryptographic/API sandboxes, sequential status pipelines, `tabular-nums`, calm surface hierarchy | Fast `35ms`-staggered 5-step verification pipeline cascade in `Compose` & `Verify`, targeted `180ms` horizontal micro-shake (`3px`) strictly on the failing step, and `450ms` byte-change pulse on ONLY the mutated 256-byte preimage fields in `preimage.tsx` / `Inspect`. |
 | **Vercel (Geist Design System)** | Precision easing (`cubic-bezier(0.16, 1, 0.3, 1)`), dimension-matched `0 CLS` skeletons, restrained toast notifications, modal scale-from-`0.97` | Centralized `apps/workbench/src/lib/motion.ts` tokens + CSS variables, exact-height skeleton cards during session hydration in `Workspace` & `Account`, bottom-right `aria-live="polite"` `Toast` stack, and zero-jitter `CopyButton` width locking. |
 | **Raycast** | Zero-latency keyboard discovery, crisp `<kbd>` keycap affordances, instant copy & navigation actions | `⌘K` trigger badge in `LandingNavbar` & `WorkbenchChrome`, grouped palette sections (Navigate, Load Pattern, Quick Actions), focus restoration on `Esc`. |
-| **Clerk** | Calm, trustworthy authentication modal choreography with zero abrupt jumps | `AnimatePresence` backdrop + `SPRING_SUBTLE` (`0.97 → 1`) entrance in `SignInModal`, smooth idle → verifying → error transitions without shifting modal height. |
-| **Supabase** | Progressive disclosure between beginner defaults and byte-level depth; GPU-composited checklist progress | Smooth Guided/Pro toggle in `Compose`, directional horizontal step slide in `OnboardingTour` (`Next` slides left, `Back` slides right), GPU `scaleX` progress bars in `OnboardingTour` and `OnboardingChecklist`. |
+| **Clerk** | Calm, trustworthy authentication modal choreography with zero abrupt jumps | Native `<dialog>` with a `0.97 → 1` entrance (`.wb-dialog`) in `SignInModal` and `OnboardingTour`. The browser keeps the keyboard inside and returns it to the button that opened the dialog. |
+| **Supabase** | Progressive disclosure between beginner defaults and byte-level depth; GPU-composited checklist progress | Smooth Guided/Pro toggle in `Compose`, plain "Step 2 of 5" and "2 of 6 done" counts in `OnboardingTour` and `OnboardingChecklist`. |
 
 ---
 
@@ -24,8 +24,8 @@
 | `DURATION.micro` | `0.12s` (`120ms`) | Icon morph (`Copy` → `Check`), press tactile feedback (`scale: 0.985`), hover transitions |
 | `DURATION.fast` | `0.18s` (`180ms`) | `HelpTip` popover, tab content cross-fade, toast enter/exit, failure micro-shake |
 | `DURATION.base` | `0.24s` (`240ms`) | Dialogs (`SignInModal`, `OnboardingTour`, `CommandPalette`), pipeline cascade, collapsible panels |
-| `DURATION.slow` | `0.32s` (`320ms`) | Progress bar `scaleX` fills, calm landing section viewport reveals (`y: 10 → 0` max) |
-| `EASE.outExpo` | `[0.16, 1, 0.3, 1]` | All entrances, popovers, directional step slides, route fade-rise |
+| `DURATION.slow` | `0.32s` (`320ms`) | Calm landing section viewport reveals (`y: 10 → 0` max) |
+| `EASE.outExpo` | `[0.16, 1, 0.3, 1]` | All entrances, popovers, route fade-rise |
 | `EASE.inOut` | `[0.4, 0, 0.2, 1]` | In-place state changes and exits |
 | `SPRING.snappy` | `{ stiffness: 520, damping: 38, mass: 0.7 }` | Shared-element `layoutId` active tabs, segmented controls, checkmark reveals |
 | `SPRING.subtle` | `{ stiffness: 420, damping: 34, mass: 0.8 }` | Modals (`scale: 0.97 → 1`) and toast entrances |

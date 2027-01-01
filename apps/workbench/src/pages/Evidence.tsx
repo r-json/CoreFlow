@@ -2,12 +2,11 @@ import { ExternalLink, Search, ShieldCheck } from 'lucide-react';
 import { useMemo } from 'react';
 import { Badge, Callout, PageHeader, Status } from '../components/ui';
 import { prettyJSON } from '../lib/claims';
+import { explorerContract, explorerTx } from '../components/ExplorerLink';
 import { EVIDENCE_RUNS, repoLink, type EvidenceRun } from '../lib/data';
 import { contractOf, reverifyRun, stepNamed } from '../lib/evidence';
 import { middleTruncate, unixToIso } from '../lib/format';
 import { useHandoff } from '../state';
-
-const EXPLORER = 'https://stellar.expert/explorer/testnet';
 
 const STEP_LABEL: Record<string, string> = {
   deploy: 'Deploy the contract',
@@ -48,7 +47,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
         <dd className="m-0 break-all">
           {contractId ? (
             <a
-              href={`${EXPLORER}/contract/${contractId}`}
+              href={explorerContract(contractId)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 font-mono text-[var(--accent-text)] no-underline hover:underline"
@@ -91,7 +90,7 @@ function RunCard({ run }: { run: EvidenceRun }) {
                 </th>
                 <td>
                   <a
-                    href={`${EXPLORER}/tx/${s.txHash}`}
+                    href={explorerTx(String(s.txHash))}
                     target="_blank"
                     rel="noreferrer"
                     className="mono text-xs text-[var(--accent-text)] no-underline hover:underline"

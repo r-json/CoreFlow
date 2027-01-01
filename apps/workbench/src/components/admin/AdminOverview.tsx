@@ -3,9 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth';
 import { adminFetch, type AdminOverview as Overview, type Problem } from '../../lib/adminApi';
 import { hrefFor } from '../../lib/router';
-import { Button, Group, LinkButton, Row } from '../kit';
+import { Button, Group, LinkButton, Row, Tag, type Tone } from '../kit';
 import { CopyButton } from '../ui';
-import { ConfirmDialog, LoadingRows, ProblemNotice, Tag, When, type Confirmation, type Tone } from './parts';
+import { ConfirmDialog, ProblemNotice, When, type Confirmation } from './parts';
+import { LoadingRows } from '../LoadingRows';
 
 const count = new Intl.NumberFormat();
 const Figure = ({ children }: { children: number }) => (

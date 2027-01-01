@@ -35,7 +35,7 @@ export async function GET(request: Request): Promise<Response> {
   const config = getPlatformConfig();
   try {
     const ctx = await getAuthenticatedContext(request, config);
-    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to access your account.');
+    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in to access your account.');
 
     const db = await ensurePlatformSchema(config.databaseUrl);
     const url = new URL(request.url);
@@ -148,7 +148,7 @@ export async function PATCH(request: Request): Promise<Response> {
   if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
-    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to update your account.');
+    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in to update your account.');
 
     const body = await readJsonBody(request);
     if (!body.ok) return body.response;
@@ -231,7 +231,7 @@ export async function DELETE(request: Request): Promise<Response> {
   if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
-    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to delete your account.');
+    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in to delete your account.');
 
     const body = await readJsonBody(request);
     if (!body.ok) return body.response;
@@ -263,7 +263,7 @@ export async function DELETE(request: Request): Promise<Response> {
         ok: true,
         deleted: true,
         notice:
-          'Your profile, email, saved drafts, sessions, commitment salt, and encrypted Stellar keys have been permanently erased from CoreFlow. Because Stellar is an immutable public ledger, the anonymous signup transaction remains on-chain with no link back to your personal identity.',
+          'Your profile, email, drafts, sessions and stored keys are deleted from CoreFlow. Your sign-up transaction stays on Stellar, where nothing can be removed. It shows your Stellar address, not your name or email.',
       },
       { cookies: [buildClearSessionCookie(config, request)] },
     );

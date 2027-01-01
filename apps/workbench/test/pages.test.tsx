@@ -55,14 +55,14 @@ describe('Home page', () => {
     expect(screen.getByText(/open-source toolkit for Stellar developers/)).toBeInTheDocument();
     for (const a of screen.getAllByRole('link', { name: 'Start building' }))
       expect(a).toHaveAttribute('href', '#/developers');
-    expect(screen.getByRole('heading', { name: /One example/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'See it in a scholarship fund.' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See when not to use CoreFlow' })).toBeInTheDocument();
   });
 
   it('pays the people a visitor confirms, once, and says no real money moves', async () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);
-    expect(screen.getByText(/No real money moves/)).toBeInTheDocument();
+    expect(screen.getByText(/moves no real money/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Confirm 2 and pay 300 USDC' }));
     expect(screen.getByText('Maria Santos, Paolo Reyes were each paid 150 USDC.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try to pay Maria Santos again' }));
@@ -82,8 +82,9 @@ describe('Home page', () => {
   it('states what does not work yet', async () => {
     await openAt('#/');
     await page(LANDING_TITLE);
-    expect(screen.getByText(/independent security audit, which has not been done/)).toBeInTheDocument();
-    expect(screen.getByText(/unaudited and runs on Stellar Testnet only/)).toBeInTheDocument();
+    expect(screen.getByText(/needs an independent security audit first, and none has been done/)).toBeInTheDocument();
+    // In the status section, and at the foot of every page.
+    expect(screen.getAllByText(/unaudited and runs on Stellar Testnet only/)).toHaveLength(2);
   });
 });
 

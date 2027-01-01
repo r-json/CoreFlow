@@ -178,7 +178,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'nav-compose',
         group: 'Navigate',
-        label: 'Compose & Sign',
+        label: 'Compose & sign',
         hint: '#/compose',
         keywords: 'compose sign claim create attack replay tamper',
         icon: ShieldCheck,
@@ -187,7 +187,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'nav-verify',
         group: 'Navigate',
-        label: 'Verify Claim',
+        label: 'Verify a claim',
         hint: '#/verify',
         keywords: 'verify check signature preimage contract',
         icon: Layers,
@@ -196,7 +196,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'nav-inspect',
         group: 'Navigate',
-        label: 'Inspect & 256-Byte Diff',
+        label: 'Inspect and compare bytes',
         hint: '#/inspect',
         keywords: 'inspect xray diff hex bytes 256',
         icon: Binary,
@@ -205,7 +205,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'nav-vectors',
         group: 'Navigate',
-        label: 'Test Vectors (16 Canonical)',
+        label: 'Test vectors',
         hint: '#/vectors',
         keywords: 'vectors canonical conformance parity',
         icon: CheckSquare,
@@ -214,7 +214,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'nav-errors',
         group: 'Navigate',
-        label: 'Error Codes (1101–1109)',
+        label: 'Error codes',
         hint: '#/errors',
         keywords: 'errors 1101 1103 1106 claim expired already used',
         icon: FileWarning,
@@ -223,7 +223,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'nav-evidence',
         group: 'Navigate',
-        label: 'Testnet Evidence (Offline)',
+        label: 'Testnet evidence',
         hint: '#/evidence',
         keywords: 'evidence testnet offline proof',
         icon: BookCheck,
@@ -287,7 +287,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
             {
               id: 'act-signin',
               group: 'Quick Actions' as const,
-              label: 'Sign in with Google or Varial Wallet',
+              label: 'Sign in',
               hint: 'Auth',
               keywords: 'login signin google varial sep-53 wallet',
               icon: KeyRound,
@@ -298,7 +298,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'act-walkthrough',
         group: 'Quick Actions',
-        label: 'Open Interactive Walkthrough',
+        label: 'Open tutorial',
         hint: '5 steps',
         keywords: 'tutorial walkthrough guide onboarding help',
         icon: BookOpen,
@@ -307,7 +307,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'act-mode',
         group: 'Quick Actions',
-        label: experienceMode === 'guided' ? 'Switch Compose to Pro Mode' : 'Switch Compose to Guided Mode',
+        label: experienceMode === 'guided' ? 'Show every byte in Compose' : 'Show guided Compose',
         hint: experienceMode === 'guided' ? 'Pro' : 'Guided',
         keywords: 'mode guided pro toggle beginner',
         icon: Compass,
@@ -320,7 +320,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'act-theme',
         group: 'Quick Actions',
-        label: theme === 'dark' ? 'Switch Theme to Light' : 'Switch Theme to Dark',
+        label: theme === 'dark' ? 'Use the light theme' : 'Use the dark theme',
         hint: theme === 'dark' ? 'Light' : 'Dark',
         keywords: 'theme dark light appearance',
         icon: theme === 'dark' ? Sun : Moon,
@@ -333,7 +333,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       {
         id: 'act-copy-cli',
         group: 'Quick Actions',
-        label: 'Copy CLI Scaffold Command',
+        label: 'Copy the create command',
         hint: SCAFFOLD_CMD,
         keywords: 'copy cli scaffold npx create command',
         icon: Terminal,

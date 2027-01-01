@@ -47,10 +47,9 @@ test('confirming it is you keeps the keyboard in the dialog and gives it back af
     return route.fulfill({ json: { ok: true, drafts: [] } });
   });
 
-  await page.goto('/#/account');
-  await page.getByRole('tab', { name: 'Stellar Identity & Keys' }).click();
+  await page.goto('/#/account/stellar');
   await page.getByRole('checkbox').check();
-  const reveal = page.getByRole('button', { name: 'Reveal My Secret Key' });
+  const reveal = page.getByRole('button', { name: 'Show secret key' });
   await reveal.dblclick();
 
   const dialog = page.getByRole('dialog', { name: 'Confirm it’s you' });

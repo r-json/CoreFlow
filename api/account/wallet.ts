@@ -55,7 +55,7 @@ export async function POST(request: Request): Promise<Response> {
   if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
-    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to manage wallet security.');
+    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in to manage wallet security.');
 
     const json = await readJsonBody(request);
     if (!json.ok) return json.response;

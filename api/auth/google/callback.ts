@@ -3,6 +3,7 @@ import { requestIdOf } from '../../_lib/audit.js';
 import {
   consumeGisNonce,
   exchangeGoogleCodeForIdentity,
+  pageAfterSignIn,
   parseAndVerifyGisNonce,
   parseAndVerifyOAuthState,
   verifyGoogleIdToken,
@@ -122,9 +123,7 @@ export async function POST(request: Request): Promise<Response> {
       txHash: primaryWallet.signupTxHash,
     });
 
-    const requestedReturn = parsed.data.returnTo;
-    const safeReturn = requestedReturn && requestedReturn.startsWith('/#/') ? requestedReturn : '/#/payments';
-    const redirectTo = isNewUser ? '/#/payments?welcome=1' : safeReturn;
+    const redirectTo = pageAfterSignIn(parsed.data.returnTo, isNewUser);
 
     return jsonResponse(
       {
@@ -192,7 +191,7 @@ export async function GET(request: Request): Promise<Response> {
       txHash: primaryWallet.signupTxHash,
     });
 
-    const destination = isNewUser ? '/#/payments?welcome=1' : verifiedState.returnTo || '/#/payments';
+    const destination = pageAfterSignIn(verifiedState.returnTo, isNewUser);
     return redirectResponse(`${config.appBaseUrl}${destination}`, [clearStateCookie, cookieHeader]);
   } catch (err) {
     logApiError('google_oauth_callback_failed', err);

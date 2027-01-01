@@ -2,8 +2,8 @@ import { useAuth } from '../auth';
 import { AdminAccounts } from '../components/admin/AdminAccounts';
 import { AdminLog } from '../components/admin/AdminLog';
 import { AdminOverview } from '../components/admin/AdminOverview';
-import { LoadingRows, Tag } from '../components/admin/parts';
-import { Button, LinkButton, Title } from '../components/kit';
+import { LoadingRows } from '../components/LoadingRows';
+import { Button, LinkButton, PageNav, Tag, Title } from '../components/kit';
 import { hrefFor, useSubpath } from '../lib/router';
 
 const PAGES = [
@@ -55,22 +55,7 @@ export default function Admin() {
   const Page = current.page;
   return (
     <div className={frame}>
-      <nav aria-label="Admin pages" className="-mx-1 flex gap-1 overflow-x-auto px-1">
-        {PAGES.map((p) => (
-          <a
-            key={p.path}
-            href={hrefFor('admin', p.path)}
-            aria-current={p === current ? 'page' : undefined}
-            className={`inline-flex min-h-10 shrink-0 items-center rounded-full px-3.5 text-sm no-underline transition-colors ${
-              p === current
-                ? 'bg-[var(--fill)] font-medium text-[var(--text)]'
-                : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-            }`}
-          >
-            {p.label}
-          </a>
-        ))}
-      </nav>
+      <PageNav label="Admin pages" route="admin" pages={PAGES} current={current.path} />
       <Title
         lede={current.lede}
         actions={

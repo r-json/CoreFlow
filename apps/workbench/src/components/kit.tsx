@@ -1,6 +1,7 @@
 import { ChevronRight, type LucideIcon } from 'lucide-react';
-import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import type { PersonStatus } from '../lib/programs';
+import { hrefFor, type Route } from '../lib/router';
 
 /** Shared controls: capsule buttons, grouped lists and status labels. */
 type Look = 'primary' | 'secondary' | 'plain' | 'danger';
@@ -71,7 +72,7 @@ export function Group({ title, note, children }: { title?: ReactNode; note?: Rea
 
 const TILE: Record<string, string> = {
   blue: 'bg-[#007aff]',
-  green: 'bg-[#248a3d]',
+  green: 'bg-[#1f7a35]',
   orange: 'bg-[#c65102]',
   purple: 'bg-[#8944ab]',
   gray: 'bg-[#6c6c70]',
@@ -137,5 +138,70 @@ export function StatusLabel({ status }: { status: PersonStatus }) {
     <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>
       {text}
     </span>
+  );
+}
+
+const TONES = {
+  neutral: 'bg-[var(--fill)] text-[var(--text)]',
+  ok: 'bg-[var(--ok-soft)] text-[var(--ok)]',
+  warn: 'bg-[var(--warn-soft)] text-[var(--warn)]',
+  bad: 'bg-[var(--bad-soft)] text-[var(--bad)]',
+};
+export type Tone = keyof typeof TONES;
+
+/** A state in words. The colour only repeats what the words say. */
+export function Tag({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+  return (
+    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${TONES[tone]}`}>
+      {children}
+    </span>
+  );
+}
+
+/** What each set-up state of a Stellar account is called, everywhere. */
+export const SETUP: Record<'PENDING' | 'SUBMITTED' | 'CONFIRMED' | 'FAILED_RETRYABLE' | 'EXTERNAL', [string, Tone]> = {
+  CONFIRMED: ['On Stellar', 'ok'],
+  PENDING: ['Not set up yet', 'warn'],
+  SUBMITTED: ['Setting up', 'neutral'],
+  FAILED_RETRYABLE: ['Set-up not finished', 'warn'],
+  EXTERNAL: ['Own wallet', 'neutral'],
+};
+
+/** Links between the parts of one page. Each part has its own address. */
+export function PageNav({
+  label,
+  route,
+  pages,
+  current,
+}: {
+  label: string;
+  route: Route;
+  pages: { path: string; label: string }[];
+  current: string;
+}) {
+  const nav = useRef<HTMLElement>(null);
+  // On a narrow screen the row scrolls sideways. Keep the current page in view.
+  useLayoutEffect(() => {
+    const link = nav.current?.querySelector('[aria-current]');
+    if (!nav.current || !link) return;
+    nav.current.scrollLeft += link.getBoundingClientRect().left - nav.current.getBoundingClientRect().left - 16;
+  }, [current]);
+  return (
+    <nav ref={nav} aria-label={label} className="-mx-1 flex gap-1 overflow-x-auto px-1">
+      {pages.map((p) => (
+        <a
+          key={p.path}
+          href={hrefFor(route, p.path)}
+          aria-current={p.path === current ? 'page' : undefined}
+          className={`inline-flex min-h-10 shrink-0 items-center rounded-full px-3.5 text-sm no-underline transition-colors ${
+            p.path === current
+              ? 'bg-[var(--fill)] font-medium text-[var(--text)]'
+              : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+          }`}
+        >
+          {p.label}
+        </a>
+      ))}
+    </nav>
   );
 }

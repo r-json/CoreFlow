@@ -6,42 +6,11 @@ import { Callout } from '../ui';
 
 export const ROLE_NAMES: Record<AdminRole, string> = { USER: 'User', AUDITOR: 'Auditor', ADMIN: 'Admin' };
 
-const TONES = {
-  neutral: 'bg-[var(--fill)] text-[var(--text)]',
-  ok: 'bg-[var(--ok-soft)] text-[var(--ok)]',
-  warn: 'bg-[var(--warn-soft)] text-[var(--warn)]',
-  bad: 'bg-[var(--bad-soft)] text-[var(--bad)]',
-};
-export type Tone = keyof typeof TONES;
-
-/** A state in words. The colour only repeats what the words say. */
-export function Tag({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
-  return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${TONES[tone]}`}>
-      {children}
-    </span>
-  );
-}
-
 const DATE_TIME = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
 
 export function When({ iso, dateOnly = false }: { iso: string; dateOnly?: boolean }) {
   return <time dateTime={iso}>{(dateOnly ? DATE : DATE_TIME).format(new Date(iso))}</time>;
-}
-
-/** Keeps the page the same height while the first answer is on its way. */
-export function LoadingRows({ label, rows }: { label: string; rows: number }) {
-  return (
-    <div role="status" className="overflow-hidden rounded-2xl bg-[var(--surface)]">
-      <span className="visually-hidden">{label}</span>
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="group-row flex min-h-16 items-center px-4" aria-hidden="true">
-          <div className="wb-skeleton h-4" style={{ width: `${60 - (i % 3) * 12}%` }} />
-        </div>
-      ))}
-    </div>
-  );
 }
 
 export function ProblemNotice({ problem, onRetry }: { problem: Problem; onRetry: () => void }) {

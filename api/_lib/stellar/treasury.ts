@@ -24,11 +24,13 @@ export class SignupRefusedError extends Error {
   override name = 'SignupRefusedError';
 }
 
+const UNCONFIRMED_MESSAGE = 'Stellar has not confirmed this account yet. Please try again in a minute.';
+
 /** The transaction was sent, and it is not known yet whether it landed. Keep it, never replace it. */
 export class SignupUnconfirmedError extends SignupWaitError {
   override name = 'SignupUnconfirmedError';
   constructor() {
-    super('Stellar has not confirmed this account yet. Please try again in a minute.');
+    super(UNCONFIRMED_MESSAGE);
   }
 }
 
@@ -93,7 +95,7 @@ export async function withTreasuryLock<T>(config: PlatformConfig, work: () => Pr
       .returning();
     if (got) break;
     if (performance.now() > giveUpAt) {
-      throw new SignupWaitError('Many accounts are being set up right now. Please try again in a minute.');
+      throw new SignupWaitError(SIGNUPS_BUSY_MESSAGE);
     }
     await new Promise((r) => setTimeout(r, 250 + Math.random() * 250));
   }
@@ -107,8 +109,18 @@ export async function withTreasuryLock<T>(config: PlatformConfig, work: () => Pr
   }
 }
 
+const SIGNUPS_BUSY_MESSAGE = 'Many accounts are being set up right now. Please try again in a minute.';
+export const SIGNUP_LIMIT_MESSAGE =
+  'CoreFlow has set up as many new Stellar accounts as it can today. You can keep using CoreFlow and try again tomorrow.';
 export const SIGNUPS_PAUSED_MESSAGE =
   'New Stellar accounts are paused for now. You can keep using CoreFlow and try again later.';
+
+/** What the account owner reads when set-up did not finish. Anything we did not write for them stays with the admins. */
+export function setupProblemFor(reason: string | null): string | null {
+  const ours = [UNCONFIRMED_MESSAGE, SIGNUPS_BUSY_MESSAGE, SIGNUP_LIMIT_MESSAGE, SIGNUPS_PAUSED_MESSAGE];
+  if (!reason || ours.includes(reason)) return reason;
+  return 'We could not finish setting up your Stellar account. Nothing was lost. Please try again in a few minutes.';
+}
 
 export type TreasuryState = 'ok' | 'low' | 'paused';
 
