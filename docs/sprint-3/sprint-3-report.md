@@ -1,6 +1,6 @@
 # Sprint 3 engineering report: RPC inspection and property tests
 
-**Date:** 1 January 2027 · **Milestone:** M3 · **Scope:** the planned Week 3 work ([release notes](release-notes-sprint3.md) cover the whole sprint)
+**Sprint period:** 4 to 9 January 2027 · **Report written:** 1 January 2027 · **Milestone:** M3 · **Scope:** the planned Week 3 work ([release notes](release-notes-sprint3.md) cover the whole sprint)
 
 Every Week 3 deliverable is built and tested. The seeded encoder fault (`US-13`), planned for Week 4 but
 required by Milestone M3, is included.
@@ -50,7 +50,6 @@ issuer key that was deliberately thrown away. The Week 4 Testnet runs will add a
 |---|---|
 | npm `0.1.1` is not published; the Trusted Publisher must be added on npmjs.com first | Milestone M1 |
 | The plan promises a *configurable* TTL threshold; it is still fixed in the crate | Decide before `v0.2.0-alpha` |
-| Sprint 1 and Sprint 2 sign-offs are not signed | Closure of both sprints |
 | Two Testnet runs from a scaffolded project, the guides and the `v0.2.0-alpha` release | Week 4, Milestone M4 |
 
 ## Run the checks

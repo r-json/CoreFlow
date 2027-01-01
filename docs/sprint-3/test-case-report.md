@@ -11,11 +11,11 @@ $$\text{Pass Rate} = \frac{\text{Passed Test Cases}}{\text{Executed Test Cases}}
 | Metric | Result | Notes |
 | --- | --- | --- |
 | Designed test cases | 25 | |
-| Executed | 23 | |
-| Passed | 23 | |
+| Executed | 24 | |
+| Passed | 24 | |
 | Failed | 0 | |
-| Not run | 2 | A complete Google and Varial sign-in on the live site. Both need the owner |
-| **Test Pass Rate (passed / executed)** | **100.00% (`23 / 23 × 100`)** | The 2 cases that were not run are not counted as passed |
+| Not run | 1 | A complete Varial sign-in on the live site. It needs the owner's wallet |
+| **Test Pass Rate (passed / executed)** | **100.00% (`24 / 24 × 100`)** | The case that was not run is not counted as passed |
 
 ### Automated tests behind these cases
 
@@ -58,7 +58,7 @@ $$\text{Pass Rate} = \frac{\text{Passed Test Cases}}{\text{Executed Test Cases}}
 | **TC-S3-021** | Browser | Visitors can try to fool the contract (PL-06) | Reuse, change, redirect and delay a claim | Each is refused with its own error | As expected, also by keyboard | **PASS** |
 | **TC-S3-022** | Live site | Content policy does not break the site (PL-07) | Open 19 addresses and Google's sign-in window | No policy message, no error | 0 messages, 0 errors, window opens | **PASS** |
 | **TC-S3-023** | Live site | Admin addresses are closed to visitors (PL-04) | Call them without signing in | 401 | 401 | **PASS** |
-| **TC-S3-024** | Live site | Complete Google sign-in, as admin | Needs the owner's account | Admin page opens | Not run | **PENDING** |
+| **TC-S3-024** | Live site | Complete Google sign-in, as admin | The owner signs in on coreflow.asia | Admin page opens | Opens, confirmed by the owner on 2 January 2027 | **PASS** |
 | **TC-S3-025** | Live site | Complete Varial sign-in | Needs the owner's wallet | Workspace opens | Not run | **PENDING** |
 
 ---
