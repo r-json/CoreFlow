@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { Keypair, Networks, TransactionBuilder, type Transaction } from '@stellar/stellar-sdk';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onboardOrLoginGoogleUser, onboardOrLoginVarialUser } from '../_lib/auth/onboarding.js';
 import { assertNetworkSponsorAllowed, getPlatformConfig } from '../_lib/config.js';
@@ -226,6 +227,38 @@ describe('Sponsor treasury', () => {
     it('takes over from a server that stopped while holding the lock', async () => {
       await db.insert(platformLocks).values({ name: 'sponsor:testnet', holder: 'gone', expiresAt: new Date(Date.now() - 1) });
       expect((await google(undefined, counting().transport)).primaryWallet.provisioningStatus).toBe('CONFIRMED');
+    });
+  });
+
+  describe('what reaches the ledger', () => {
+    it('is a salted hash, never a name or an email', async () => {
+      const email = `private-person${++n}@example.com`;
+      const { primaryWallet } = await google(email);
+      const tx = TransactionBuilder.fromXDR(horizon.received[0]!, Networks.TESTNET) as Transaction;
+      expect(tx.memo.type).toBe('hash');
+      expect(Buffer.from(tx.memo.value as Buffer).toString('hex')).toBe(primaryWallet.commitmentHash);
+      expect(Buffer.from(horizon.received[0]!, 'base64').toString('latin1')).not.toMatch(/private-person|example\.com/);
+    });
+  });
+
+  describe('after Stellar resets Testnet', () => {
+    it('gives people their address back with the command in the runbook', async () => {
+      const email = `reset${++n}@example.com`;
+      const before = (await google(email)).primaryWallet;
+      const external = (await google()).primaryWallet;
+      await db.update(platformWallets).set({ provisioningStatus: 'EXTERNAL' }).where(eq(platformWallets.id, external.id));
+
+      const runbook = readFileSync(new URL('../../docs/onboarding/ADMIN_RUNBOOK.md', import.meta.url), 'utf8');
+      const command = /```sql\n([\s\S]+?)```/.exec(runbook)![1]!;
+      await db.execute(sql.raw(command));
+      horizon.ledger.clear();
+
+      const after = (await google(email)).primaryWallet;
+      expect(after.provisioningStatus).toBe('CONFIRMED');
+      expect(after.publicKey).toBe(before.publicKey);
+      expect(after.signupTxHash).not.toBe(before.signupTxHash);
+      const [untouched] = await db.select().from(platformWallets).where(eq(platformWallets.id, external.id));
+      expect(untouched!.provisioningStatus).toBe('EXTERNAL');
     });
   });
 
