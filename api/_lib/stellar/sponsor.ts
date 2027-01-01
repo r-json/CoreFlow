@@ -1,4 +1,4 @@
-import { Asset, Horizon, Keypair, Memo, Operation, StrKey, TransactionBuilder } from '@stellar/stellar-sdk';
+import { Asset, Keypair, Networks, Operation, StrKey, TransactionBuilder } from '@stellar/stellar-sdk';
 import { eq } from 'drizzle-orm';
 import { assertNetworkSponsorAllowed, explorerTxUrl, type PlatformConfig } from '../config.js';
 import {
@@ -8,11 +8,18 @@ import {
 import { openWalletSeed } from '../crypto/wallet-key.js';
 import { ensurePlatformSchema } from '../db/client.js';
 import { platformSystemConfig } from '../db/schema.js';
+import {
+  formatHorizonError,
+  horizonServer,
+  isNotFoundError,
+  settleTransaction,
+  submitFromTreasury,
+} from './treasury.js';
 
-const TESTNET_SPONSOR_CONFIG_KEY = 'testnet_sponsor_v1';
-const TESTNET_SPONSOR_AAD = 'system:testnet_sponsor_v1';
+export const TESTNET_SPONSOR_CONFIG_KEY = 'testnet_sponsor_v1';
+export const TESTNET_SPONSOR_AAD = 'system:testnet_sponsor_v1';
 
-interface StoredSponsorRecord {
+export interface StoredSponsorRecord {
   publicKey: string;
   encryptedSeedBlob: EncryptedSeedBlob;
   createdAt: string;
@@ -106,8 +113,7 @@ export async function resolveEffectiveSponsorSecret(
       opts.checkTestnetAccountExists ??
       (async (pub: string) => {
         try {
-          const server = new Horizon.Server(config.stellarHorizonUrl);
-          await server.loadAccount(pub);
+          await horizonServer(config).loadAccount(pub);
           return true;
         } catch (err) {
           if (isNotFoundError(err)) return false;
@@ -126,11 +132,14 @@ export async function resolveEffectiveSponsorSecret(
 export interface SponsorProvisionInput {
   userKeypair: Keypair;
   commitmentHashHex: string;
+  /** Must store the signed transaction. It is sent only after this resolves. */
+  onSigned?: (xdr: string) => Promise<void>;
 }
 
 export interface WalletRegistrationInput {
   userPublicKey: string;
   commitmentHashHex: string;
+  onSigned?: (xdr: string) => Promise<void>;
 }
 
 export interface SponsorProvisionResult {
@@ -145,6 +154,8 @@ export interface SponsorProvisionResult {
 export interface SponsorTransport {
   submitSponsoredCreateAccount(input: SponsorProvisionInput, config: PlatformConfig): Promise<SponsorProvisionResult>;
   submitWalletRegistrationTx(input: WalletRegistrationInput, config: PlatformConfig): Promise<SponsorProvisionResult>;
+  /** Finds out what became of a saved transaction. Null means it never landed and never will. */
+  settle?(xdr: string, config: PlatformConfig): Promise<SponsorProvisionResult | null>;
   /** Finds a signup transaction that already landed for this wallet, so a retry does not repeat it. */
   findExistingRegistration?(
     input: WalletRegistrationInput,
@@ -174,31 +185,19 @@ export function findRegistrationInHistory<T extends HistoryTransaction>(
   );
 }
 
-function isBadSequenceError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const anyErr = err as { response?: { data?: { extras?: { result_codes?: { transaction?: string } } } }; message?: string };
-  const txCode = anyErr.response?.data?.extras?.result_codes?.transaction;
-  if (txCode === 'tx_bad_seq') return true;
-  return typeof anyErr.message === 'string' && anyErr.message.includes('tx_bad_seq');
-}
-
-function isNotFoundError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const anyErr = err as { response?: { status?: number }; status?: number };
-  return anyErr.response?.status === 404 || anyErr.status === 404;
-}
-
-function formatHorizonError(err: unknown): string {
-  if (err && typeof err === 'object') {
-    const anyErr = err as { response?: { data?: { title?: string; extras?: { result_codes?: unknown } } }; message?: string };
-    const codes = anyErr.response?.data?.extras?.result_codes;
-    if (codes) {
-      return `Stellar Horizon rejected transaction: ${JSON.stringify(codes)}`;
-    }
-    if (anyErr.message) return anyErr.message;
-  }
-  return String(err);
-}
+const landedResult = (
+  tx: { hash: string; ledger: number },
+  sponsorPublicKey: string,
+  registrationMode: SponsorProvisionResult['registrationMode'],
+  config: PlatformConfig,
+): SponsorProvisionResult => ({
+  txHash: tx.hash,
+  ledger: tx.ledger,
+  explorerUrl: explorerTxUrl(config.stellarNetwork, tx.hash),
+  sponsorPublicKey,
+  network: config.stellarNetwork,
+  registrationMode,
+});
 
 /**
  * Default live Stellar Horizon Sponsor Transport.
@@ -209,201 +208,79 @@ function formatHorizonError(err: unknown): string {
  *   Varial account, or sponsor-anchored commitment on Mainnet if unfunded so bots cannot drain XLM).
  */
 export const liveHorizonSponsorTransport: SponsorTransport = {
+  async settle(xdr, config) {
+    const landed = await settleTransaction(xdr, config);
+    if (!landed) return null;
+    const tx = TransactionBuilder.fromXDR(xdr, config.stellarNetworkPassphrase);
+    const source = 'source' in tx ? tx.source : tx.feeSource;
+    return landedResult(landed, source, 'RECOVERED_EXISTING_TX', config);
+  },
+
   async findExistingRegistration(input, config) {
     const sponsorPublicKey = Keypair.fromSecret(config.stellarSponsorSecret).publicKey();
-    const server = new Horizon.Server(config.stellarHorizonUrl);
     try {
-      const page = await server.transactions().forAccount(input.userPublicKey).order('desc').limit(200).call();
+      const page = await horizonServer(config).transactions().forAccount(input.userPublicKey).order('desc').limit(200).call();
       const tx = findRegistrationInHistory(page.records, input.commitmentHashHex, sponsorPublicKey);
-      if (!tx) return null;
-      return {
-        txHash: tx.hash,
-        ledger: tx.ledger_attr,
-        explorerUrl: explorerTxUrl(config.stellarNetwork, tx.hash),
-        sponsorPublicKey,
-        network: config.stellarNetwork,
-        registrationMode: 'RECOVERED_EXISTING_TX',
-      };
+      return tx
+        ? landedResult({ hash: tx.hash, ledger: tx.ledger_attr }, sponsorPublicKey, 'RECOVERED_EXISTING_TX', config)
+        : null;
     } catch (err) {
       if (isNotFoundError(err)) return null; // The account does not exist yet.
       throw new Error(formatHorizonError(err));
     }
   },
 
-  async submitSponsoredCreateAccount(
-    input: SponsorProvisionInput,
-    config: PlatformConfig,
-  ): Promise<SponsorProvisionResult> {
-    assertNetworkSponsorAllowed(config);
-
-    if (!config.stellarSponsorSecret || !StrKey.isValidEd25519SecretSeed(config.stellarSponsorSecret)) {
-      throw new Error('STELLAR_SPONSOR_SECRET is missing or not a valid Stellar S... secret seed.');
-    }
-    if (!/^[0-9a-fA-F]{64}$/.test(input.commitmentHashHex)) {
-      throw new Error('commitmentHashHex must be a 32-byte (64-char) hex SHA-256 digest.');
-    }
-
-    const sponsorKeypair = Keypair.fromSecret(config.stellarSponsorSecret);
-    const server = new Horizon.Server(config.stellarHorizonUrl);
-
-    let lastError: unknown;
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        const sponsorAccount = await server.loadAccount(sponsorKeypair.publicKey());
-        const baseFee = await server.fetchBaseFee();
-        const perOpFee = Math.max(baseFee, 500);
-
-        const tx = new TransactionBuilder(sponsorAccount, {
-          fee: String(perOpFee),
-          networkPassphrase: config.stellarNetworkPassphrase,
-        })
-          .addOperation(
-            Operation.beginSponsoringFutureReserves({
-              sponsoredId: input.userKeypair.publicKey(),
-            }),
-          )
-          .addOperation(
-            Operation.createAccount({
-              destination: input.userKeypair.publicKey(),
-              startingBalance: '0',
-            }),
-          )
-          .addOperation(
-            Operation.endSponsoringFutureReserves({
-              source: input.userKeypair.publicKey(),
-            }),
-          )
-          .addMemo(Memo.hash(input.commitmentHashHex))
-          .setTimeout(60)
-          .build();
-
-        tx.sign(sponsorKeypair, input.userKeypair);
-
-        const submitted = await server.submitTransaction(tx);
-        const txHash = submitted.hash;
-        const ledger = typeof submitted.ledger === 'number' ? submitted.ledger : Number(submitted.ledger ?? 0);
-
-        return {
-          txHash,
-          ledger,
-          explorerUrl: explorerTxUrl(config.stellarNetwork, txHash),
-          sponsorPublicKey: sponsorKeypair.publicKey(),
-          network: config.stellarNetwork,
-          registrationMode: 'CAP33_SPONSORED_CREATE',
-        };
-      } catch (err) {
-        lastError = err;
-        if (isBadSequenceError(err) && attempt < 3) {
-          continue;
-        }
-        throw new Error(formatHorizonError(err));
-      }
-    }
-
-    throw new Error(formatHorizonError(lastError));
+  async submitSponsoredCreateAccount(input, config) {
+    const user = input.userKeypair.publicKey();
+    const sent = await submitFromTreasury(
+      {
+        ...input,
+        coSigner: input.userKeypair,
+        addOperations: (builder) =>
+          builder
+            .addOperation(Operation.beginSponsoringFutureReserves({ sponsoredId: user }))
+            .addOperation(Operation.createAccount({ destination: user, startingBalance: '0' }))
+            .addOperation(Operation.endSponsoringFutureReserves({ source: user })),
+      },
+      config,
+    );
+    return landedResult(sent, sent.sponsorPublicKey, 'CAP33_SPONSORED_CREATE', config);
   },
 
-  async submitWalletRegistrationTx(
-    input: WalletRegistrationInput,
-    config: PlatformConfig,
-  ): Promise<SponsorProvisionResult> {
-    assertNetworkSponsorAllowed(config);
-
-    if (!config.stellarSponsorSecret || !StrKey.isValidEd25519SecretSeed(config.stellarSponsorSecret)) {
-      throw new Error('STELLAR_SPONSOR_SECRET is missing or not a valid Stellar S... secret seed.');
-    }
+  async submitWalletRegistrationTx(input, config) {
     if (!StrKey.isValidEd25519PublicKey(input.userPublicKey)) {
       throw new Error('userPublicKey must be a valid Stellar G... public key.');
     }
-    if (!/^[0-9a-fA-F]{64}$/.test(input.commitmentHashHex)) {
-      throw new Error('commitmentHashHex must be a 32-byte (64-char) hex SHA-256 digest.');
-    }
-
-    const sponsorKeypair = Keypair.fromSecret(config.stellarSponsorSecret);
-    const server = new Horizon.Server(config.stellarHorizonUrl);
-
-    // Check whether the Varial user's G... account already exists on the configured network
-    let accountExists = false;
+    let accountExists = true;
     try {
-      await server.loadAccount(input.userPublicKey);
-      accountExists = true;
+      await horizonServer(config).loadAccount(input.userPublicKey);
     } catch (err) {
-      if (isNotFoundError(err)) {
-        accountExists = false;
-      } else {
-        throw new Error(formatHorizonError(err));
-      }
+      if (!isNotFoundError(err)) throw new Error(formatHorizonError(err));
+      accountExists = false;
     }
 
-    let lastError: unknown;
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        const sponsorAccount = await server.loadAccount(sponsorKeypair.publicKey());
-        const baseFee = await server.fetchBaseFee();
-        const perOpFee = Math.max(baseFee, 500);
-
-        const builder = new TransactionBuilder(sponsorAccount, {
-          fee: String(perOpFee),
-          networkPassphrase: config.stellarNetworkPassphrase,
-        });
-
-        let registrationMode: SponsorProvisionResult['registrationMode'];
-        if (accountExists) {
-          // 1 stroop marker directly links Sponsor Treasury -> User's Varial G... account + Memo.hash
+    const activate = !accountExists && config.stellarNetworkPassphrase === Networks.TESTNET;
+    const sent = await submitFromTreasury(
+      {
+        ...input,
+        addOperations: (builder, sponsorPublicKey) =>
           builder.addOperation(
-            Operation.payment({
-              destination: input.userPublicKey,
-              asset: Asset.native(),
-              amount: '0.0000001',
-            }),
-          );
-          registrationMode = 'VARIAL_REGISTRATION_PAYMENT';
-        } else if (config.stellarNetwork === 'testnet') {
-          // Activate fresh Testnet Varial account cleanly with minimum 1 XLM + Memo.hash proof
-          builder.addOperation(
-            Operation.createAccount({
-              destination: input.userPublicKey,
-              startingBalance: '1',
-            }),
-          );
-          registrationMode = 'VARIAL_TESTNET_ACTIVATE';
-        } else {
-          // Mainnet anti-drain guard: never gift 1 XLM to arbitrary unfunded accounts; anchor commitment on-chain
-          builder.addOperation(
-            Operation.payment({
-              destination: sponsorKeypair.publicKey(),
-              asset: Asset.native(),
-              amount: '0.0000001',
-            }),
-          );
-          registrationMode = 'VARIAL_COMMITMENT_ANCHOR';
-        }
-
-        const tx = builder.addMemo(Memo.hash(input.commitmentHashHex)).setTimeout(60).build();
-        tx.sign(sponsorKeypair);
-
-        const submitted = await server.submitTransaction(tx);
-        const txHash = submitted.hash;
-        const ledger = typeof submitted.ledger === 'number' ? submitted.ledger : Number(submitted.ledger ?? 0);
-
-        return {
-          txHash,
-          ledger,
-          explorerUrl: explorerTxUrl(config.stellarNetwork, txHash),
-          sponsorPublicKey: sponsorKeypair.publicKey(),
-          network: config.stellarNetwork,
-          registrationMode,
-        };
-      } catch (err) {
-        lastError = err;
-        if (isBadSequenceError(err) && attempt < 3) {
-          continue;
-        }
-        throw new Error(formatHorizonError(err));
-      }
-    }
-
-    throw new Error(formatHorizonError(lastError));
+            activate
+              ? // A fresh Testnet account starts with the 1 XLM it needs to exist.
+                Operation.createAccount({ destination: input.userPublicKey, startingBalance: '1' })
+              : // One stroop links the treasury to the account. On Mainnet an account that does not exist
+                // gets nothing, so bots cannot drain the treasury: the record goes to the treasury itself.
+                Operation.payment({
+                  destination: accountExists ? input.userPublicKey : sponsorPublicKey,
+                  asset: Asset.native(),
+                  amount: '0.0000001',
+                }),
+          ),
+      },
+      config,
+    );
+    const mode = accountExists ? 'VARIAL_REGISTRATION_PAYMENT' : activate ? 'VARIAL_TESTNET_ACTIVATE' : 'VARIAL_COMMITMENT_ANCHOR';
+    return landedResult(sent, sent.sponsorPublicKey, mode, config);
   },
 };
 

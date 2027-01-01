@@ -125,6 +125,12 @@ export const platformWallets = pgTable(
     provisioningError: text('provisioning_error'),
     keyVersion: text('key_version'),
     encryptedSeedBlob: jsonb('encrypted_seed_blob').$type<EncryptedSeedBlob | null>(),
+    /** The request that is setting this account up. A later request replaces it and takes over. */
+    signupAttempt: text('signup_attempt'),
+    /** This sign-up's place in the daily limit, until it is confirmed. */
+    signupReservation: text('signup_reservation'),
+    /** The signed sign-up transaction while it is not known whether it landed. */
+    signupEnvelopeXdr: text('signup_envelope_xdr'),
     isPrimary: boolean('is_primary').notNull().default(true),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -222,7 +228,7 @@ export const platformSystemConfig = pgTable('platform_system_config', {
 });
 
 /**
- * One row per sponsored signup, kept after the account is deleted so that deleting accounts
+ * One row per place taken in the daily limit, kept after the account is deleted so that deleting accounts
  * cannot reset the daily ceiling. It deliberately holds nothing that points to a person.
  */
 export const platformSponsoredSignups = pgTable(
@@ -230,6 +236,7 @@ export const platformSponsoredSignups = pgTable(
   {
     id: text('id').primaryKey(),
     network: text('network').notNull(),
+    lane: text('lane').$type<'google' | 'varial'>().notNull().default('google'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('platform_sponsored_signups_created_at_idx').on(t.createdAt)],
@@ -256,3 +263,10 @@ export const platformRateLimits = pgTable(
     index('platform_rate_limits_window_idx').on(t.windowStart),
   ],
 );
+
+/** Work that only one server may do at a time. A lock expires, so a stopped server cannot block others for long. */
+export const platformLocks = pgTable('platform_locks', {
+  name: text('name').primaryKey(),
+  holder: text('holder').notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+});

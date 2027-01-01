@@ -67,6 +67,18 @@ function deriveTestnetHex32(seedMaterial: string, info: string): string {
   return Buffer.from(derived).toString('hex');
 }
 
+const DEFAULT_SPONSOR_FLOOR_XLM = 25;
+
+/** Keys that cannot be read are left out. The key check then reports the wallets nothing opens. */
+function parseKeys(raw: string): string[] {
+  const entries = raw.split(',').map((k) => k.trim()).filter(Boolean);
+  const keys = entries.filter((k) => /^[0-9a-fA-F]{64}$/.test(k));
+  if (keys.length < entries.length) {
+    console.error(`[CoreFlow] WALLET_ENCRYPTION_KEYS_PREVIOUS: ${entries.length - keys.length} unreadable entries ignored`);
+  }
+  return keys;
+}
+
 export interface PlatformConfig {
   databaseUrl: string;
   appBaseUrl: string;
@@ -77,6 +89,9 @@ export interface PlatformConfig {
   walletEncryptionKey: string;
   /** Derived Testnet key that older wallets may be encrypted under; empty when it is not needed. */
   walletFallbackKey: string;
+  /** Earlier dedicated keys, kept until every wallet has moved to the current one. */
+  walletPreviousKeys: string[];
+  walletKeySource: 'dedicated' | 'derived' | 'none';
   walletEncryptionKeyVersion: string;
   stellarNetwork: StellarNetwork;
   allowMainnet: boolean;
@@ -85,6 +100,8 @@ export interface PlatformConfig {
   stellarHorizonUrl: string;
   stellarNetworkPassphrase: string;
   maxDailySponsoredSignups: number;
+  /** Spendable XLM at which new sponsored accounts pause. Alerts start at twice this. */
+  sponsorFloorXlm: number;
   adminProofSecret: string;
   adminProofEmails: string[];
   devAuthMode: boolean;
@@ -108,6 +125,8 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
 
   const maxDailyRaw = Number.parseInt(env.MAX_DAILY_SPONSORED_SIGNUPS ?? '200', 10);
   const maxDailySponsoredSignups = Number.isFinite(maxDailyRaw) && maxDailyRaw > 0 ? maxDailyRaw : 200;
+
+  const floorRaw = env.SPONSOR_BALANCE_FLOOR_XLM?.trim() ?? '';
 
   const adminProofEmails = (env.ADMIN_PROOF_EMAILS ?? '')
     .split(',')
@@ -153,6 +172,7 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
   const explicitWalletKey = env.WALLET_ENCRYPTION_KEY?.trim() ?? '';
   const walletEncryptionKey = explicitWalletKey || derivedWalletKey;
   const walletFallbackKey = explicitWalletKey ? derivedWalletKey : '';
+  const walletPreviousKeys = parseKeys(env.WALLET_ENCRYPTION_KEYS_PREVIOUS ?? '');
 
   const googleClientId = env.GOOGLE_CLIENT_ID?.trim() || DEFAULT_PUBLIC_GOOGLE_CLIENT_ID;
   const googleClientSecret = env.GOOGLE_CLIENT_SECRET?.trim() ?? '';
@@ -175,6 +195,8 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
     sessionSecret,
     walletEncryptionKey,
     walletFallbackKey,
+    walletPreviousKeys,
+    walletKeySource: explicitWalletKey ? 'dedicated' : derivedWalletKey ? 'derived' : 'none',
     walletEncryptionKeyVersion: env.WALLET_ENCRYPTION_KEY_VERSION?.trim() || 'v1',
     stellarNetwork,
     allowMainnet,
@@ -183,6 +205,7 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
     stellarHorizonUrl,
     stellarNetworkPassphrase,
     maxDailySponsoredSignups,
+    sponsorFloorXlm: /^\d{1,7}$/.test(floorRaw) ? Number(floorRaw) : DEFAULT_SPONSOR_FLOOR_XLM,
     adminProofSecret: env.ADMIN_PROOF_SECRET?.trim() ?? '',
     adminProofEmails,
     devAuthMode,
@@ -192,11 +215,17 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
   };
 }
 
+/** Mainnet needs a deliberate switch and its own keys. Nothing is derived there, so each must be set. */
 export function assertNetworkSponsorAllowed(config: PlatformConfig): void {
-  if (config.stellarNetwork === 'mainnet' && !config.allowMainnet) {
-    throw new Error(
-      'Mainnet sponsoring refused: set COREFLOW_ALLOW_MAINNET=1 explicitly alongside STELLAR_NETWORK=mainnet.',
-    );
+  if (config.stellarNetwork !== 'mainnet') return;
+  const missing = [
+    !config.allowMainnet && 'COREFLOW_ALLOW_MAINNET=1',
+    !config.sessionSecret && 'SESSION_SECRET',
+    !config.walletEncryptionKey && 'WALLET_ENCRYPTION_KEY',
+    !config.stellarSponsorSecret && 'STELLAR_SPONSOR_SECRET',
+  ].filter(Boolean);
+  if (missing.length > 0) {
+    throw new Error(`Mainnet refused: set ${missing.join(', ')} explicitly alongside STELLAR_NETWORK=mainnet.`);
   }
 }
 

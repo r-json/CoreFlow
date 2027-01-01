@@ -11,6 +11,8 @@
   "scripts": {
     "dev": "tsx _scripts/dev-server.ts",
     "db:migrate": "tsx _scripts/migrate.ts",
+    "keys:check": "tsx _scripts/rewrap-keys.ts",
+    "keys:move": "tsx _scripts/rewrap-keys.ts --move",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --config _vitest.config.ts",
     "test:live-sponsor": "tsx _scripts/live-testnet-sponsor-proof.ts"

@@ -319,10 +319,48 @@ const FRESH_SIGN_IN_AND_RATE_LIMITS: string[] = [
   `CREATE INDEX IF NOT EXISTS platform_rate_limits_window_idx ON platform_rate_limits (window_start)`,
 ];
 
+const SPONSOR_TREASURY: string[] = [
+  `ALTER TABLE platform_sponsored_signups ADD COLUMN IF NOT EXISTS lane TEXT NOT NULL DEFAULT 'google'`,
+  `ALTER TABLE platform_wallets ADD COLUMN IF NOT EXISTS signup_attempt TEXT`,
+  `ALTER TABLE platform_wallets ADD COLUMN IF NOT EXISTS signup_reservation TEXT`,
+  `ALTER TABLE platform_wallets ADD COLUMN IF NOT EXISTS signup_envelope_xdr TEXT`,
+  `CREATE TABLE IF NOT EXISTS platform_locks (
+    name TEXT PRIMARY KEY,
+    holder TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL
+  )`,
+  // Counting and taking the place happen together, so simultaneous sign-ups cannot pass the limit.
+  `CREATE OR REPLACE FUNCTION platform_reserve_signup(
+    p_wallet TEXT, p_attempt TEXT, p_id TEXT, p_network TEXT, p_lane TEXT, p_max INTEGER, p_lane_max INTEGER
+  ) RETURNS TEXT LANGUAGE plpgsql AS $fn$
+  DECLARE
+    used INTEGER;
+    used_in_lane INTEGER;
+  BEGIN
+    PERFORM pg_advisory_xact_lock(hashtext('coreflow_signup_limit_v1'));
+    SELECT count(*), count(*) FILTER (WHERE lane = p_lane) INTO used, used_in_lane
+      FROM platform_sponsored_signups
+      WHERE network = p_network AND created_at >= NOW() - INTERVAL '24 hours';
+    IF used >= p_max THEN
+      RETURN 'FULL';
+    ELSIF used_in_lane >= p_lane_max THEN
+      RETURN 'LANE_FULL';
+    END IF;
+    UPDATE platform_wallets SET signup_reservation = p_id WHERE id = p_wallet AND signup_attempt = p_attempt;
+    IF NOT FOUND THEN
+      RETURN 'TAKEN_OVER';
+    END IF;
+    INSERT INTO platform_sponsored_signups (id, network, lane) VALUES (p_id, p_network, p_lane);
+    RETURN 'OK';
+  END
+  $fn$`,
+];
+
 export const PLATFORM_MIGRATIONS: PlatformMigration[] = [
   { id: 1, name: 'baseline', statements: BASELINE },
   { id: 2, name: 'roles_and_security_log', statements: ROLES_AND_SECURITY_LOG },
   { id: 3, name: 'fresh_sign_in_and_rate_limits', statements: FRESH_SIGN_IN_AND_RATE_LIMITS },
+  { id: 4, name: 'sponsor_treasury', statements: SPONSOR_TREASURY },
 ];
 
 export function migrationChecksum(migration: PlatformMigration): string {
