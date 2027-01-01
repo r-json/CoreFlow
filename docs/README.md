@@ -20,6 +20,10 @@ This repository holds two things, documented separately:
 | [onboarding/BENCHMARK_AND_UX_SPEC.md](onboarding/BENCHMARK_AND_UX_SPEC.md) | Deep onboarding benchmark research (Linear, Vercel, Stripe, Supabase, Clerk, Crossmint, Privy) & CoreFlow UX funnel spec. |
 | [onboarding/POST_QUANTUM_READINESS.md](onboarding/POST_QUANTUM_READINESS.md) | Stellar Protocol 30 (CAP-87 ML-DSA) post-quantum readiness blueprint grounded in `stellar-post-quantum`. |
 | [onboarding/ARCHITECTURE_AND_SETUP.md](onboarding/ARCHITECTURE_AND_SETUP.md) | Platform onboarding API (`api/`), Neon/Postgres Drizzle schema, CAP-33 Sponsor Relayer, and setup guide. |
+| [onboarding/THREAT_MODEL.md](onboarding/THREAT_MODEL.md) | What could go wrong on the platform, what stops it, and the tests that prove it. |
+| [onboarding/ADMIN_RUNBOOK.md](onboarding/ADMIN_RUNBOOK.md) | Weekly checks, incident steps, key changes, backups and Testnet resets. |
+| [onboarding/LAUNCH_CHECKLIST.md](onboarding/LAUNCH_CHECKLIST.md) | What must be done before opening to the public, and before Mainnet. |
+| [adr/README.md](adr/README.md) | Architecture decision records for the platform, and the Stellar sources behind them. |
 | [onboarding/ENTERPRISE_UX_MOTION_SPEC.md](onboarding/ENTERPRISE_UX_MOTION_SPEC.md) | Enterprise UX & motion craft specification (Linear, Stripe, Vercel Geist, Raycast, Clerk, Supabase) and token system. |
 | [evidence/testnet-onboarding-sponsor-proof.json](evidence/testnet-onboarding-sponsor-proof.json) | Live Stellar Testnet CAP-33 sponsored account + `Memo.hash` signup proof & ML-DSA-65 verification evidence. |
 | [../packages/sdk](../packages/sdk), [../packages/attest](../packages/attest), [../packages/test-vectors](../packages/test-vectors), [../packages/cli](../packages/cli) | Package documentation. |

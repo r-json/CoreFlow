@@ -4,6 +4,13 @@
 
 ---
 
+Related documents:
+
+- [Decision records](../adr/README.md): what was decided, why, and how to undo it
+- [Threat model](THREAT_MODEL.md): what could go wrong and what stops it
+- [Admin runbook](ADMIN_RUNBOOK.md): weekly checks and what to do in an incident
+- [Launch checklist](LAUNCH_CHECKLIST.md): what must be done before opening to the public, and before Mainnet
+
 ## 1. Repository Isolation Map
 
 | Path | Role | Scope Rule |
@@ -122,7 +129,7 @@ All `/api/admin/*` addresses are one function, `api/admin/[resource].ts`.
 - **Balance floor.** New accounts pause when the spendable balance reaches `SPONSOR_BALANCE_FLOOR_XLM`, and the status turns `low` at twice that. Spendable means after the reserves the treasury must keep: each sponsored account holds 1 XLM. Sign-in still works while sign-ups are paused, and the account is set up on a later retry.
 - **Pause switch.** An admin can also pause new sponsored accounts by hand. Transactions that were already sent are still followed up, and a sign-up that took its place just before the pause still finishes. `/api/health?check=sponsor` reports `paused` for both kinds of pause, and may be up to 15 minutes behind.
 
-**Changing the wallet key:**
+### Changing the wallet key
 
 1. Move the current `WALLET_ENCRYPTION_KEY` value to `WALLET_ENCRYPTION_KEYS_PREVIOUS`. Set a new `WALLET_ENCRYPTION_KEY`, then redeploy. If no key was set before, leave the previous list empty and keep the older secret it was derived from unchanged.
 2. Run `npm --prefix api run keys:check` with the production settings. It prints counts, never keys.

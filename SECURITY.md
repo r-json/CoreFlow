@@ -10,6 +10,10 @@ The CoreFlow packages (`packages/attest`, `packages/sdk`,
 `packages/test-vectors`) and `examples/marketplace-hold` are in scope, as are
 the claim format specification and the security model in `docs/kit/`.
 
+The site and its service (`apps/workbench`, `api`) are also in scope, on Stellar
+Testnet only. See [docs/onboarding/THREAT_MODEL.md](docs/onboarding/THREAT_MODEL.md).
+Please test with your own accounts, and do not flood the service.
+
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through GitHub's private vulnerability
