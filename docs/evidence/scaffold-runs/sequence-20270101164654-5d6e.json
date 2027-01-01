@@ -1,0 +1,86 @@
+{
+  "project": "demo",
+  "replayMode": "sequence",
+  "claimType": "coreflow.demo.v1",
+  "runId": "20270101164654-5d6e",
+  "startedAt": "2027-01-01T16:46:54.285Z",
+  "finishedAt": "2027-01-01T16:47:40.580Z",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "wasm": {
+    "path": "demo.wasm",
+    "bytes": 12145,
+    "sha256": "0c7f8b19c657281d615b8a60c060aa0e97392968be0c2b75507b7037562d8ecd"
+  },
+  "contractId": "CAVHKBVRKLWHIV63PHIROAYUH7I7HKUE3CB57FMTRMFDZJLPKXGLSD72",
+  "adminAddress": "GCBP3FCUDLSIS75RZBT6UKV7DS5H67X4QQ67F7LFKRM3JP5ZJ6Q7JKVN",
+  "relayerAddress": "GBJ35MAJX7KRDSKY3E5HMR4PFRU5LI42OWP4VWOGYVJDZJIPHNBAHS2Z",
+  "issuerPublicKeyHex": "e1be4f17b447883bf2f9ae0bf6ebe88a4934471062cd5b0c22e46cde3b84bc9f",
+  "subjectLabel": "subject:20270101164654-5d6e",
+  "subjectHex": "d550cd909c62cbecfc83a66f7e8b33f657e072d71a12fc69901679e7470190ab",
+  "transactions": {
+    "deploy": "04c5ddcf25a00c538c025faacca8901dafe8457551b845aabbbb21640d28d113",
+    "addIssuer": "578efa8c64e9c969af363237a7c519f149e8db21927932bde58f3e97342293b8",
+    "setSubject": "ab8854e9690af2502f861de4c491be64db985f94a531063b8edc98044f28eb8f",
+    "act": "c4b192f45a0ca2bb52fdc67977aa2c511c879f138a53078976d20d75a1c9bdf7"
+  },
+  "claim": {
+    "issuer": "e1be4f17b447883bf2f9ae0bf6ebe88a4934471062cd5b0c22e46cde3b84bc9f",
+    "claim_type": "8e43c6d556cb0e037be42b409d516da26b3ab0fe7db98afb63d0de1e3fd6f568",
+    "subject": "d550cd909c62cbecfc83a66f7e8b33f657e072d71a12fc69901679e7470190ab",
+    "payload_hash": "caf1a334eaa0796886b90f09979072aaf96b44df8b8165b3f6e65a3680266ef3",
+    "payload_encoding": 0,
+    "replay_mode": 0,
+    "nonce": 0,
+    "claim_id": "0000000000000000000000000000000000000000000000000000000000000000",
+    "issued_at": 1798822054,
+    "expires_at": 1798822954
+  },
+  "signatureHex": "7fd1fe1ab392f1371f47721a53c3cb372fdd0b920ee5db2901c900282a70e7c6d43adfa52ed8a10a372a628117a00e132e1714c4002bbf644f7278595b384604",
+  "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd47263976282c24356144de65d5e41edd0480f33d0ca19b65ae524fb74e7ebb7618be1be4f17b447883bf2f9ae0bf6ebe88a4934471062cd5b0c22e46cde3b84bc9f8e43c6d556cb0e037be42b409d516da26b3ab0fe7db98afb63d0de1e3fd6f568d550cd909c62cbecfc83a66f7e8b33f657e072d71a12fc69901679e7470190abcaf1a334eaa0796886b90f09979072aaf96b44df8b8165b3f6e65a3680266ef3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b37d8a6000000006b37dc2a",
+  "replaySimulation": {
+    "submitted": false,
+    "expectedErrorCode": 1105,
+    "expectedErrorName": "NonceMismatch",
+    "observedErrorCode": 1105
+  },
+  "source": {
+    "repository": "https://github.com/r-json/CoreFlow",
+    "commit": "b472c1afbaa842805960aab3338e438676a186bc",
+    "uncommittedPackageChanges": false,
+    "freshClone": false,
+    "wasmFrom": "built in this run"
+  },
+  "state": {
+    "ok": true,
+    "exitCode": 0,
+    "network": "testnet",
+    "contractId": "CAVHKBVRKLWHIV63PHIROAYUH7I7HKUE3CB57FMTRMFDZJLPKXGLSD72",
+    "latestLedger": 6559679,
+    "issuer": {
+      "publicKey": "e1be4f17b447883bf2f9ae0bf6ebe88a4934471062cd5b0c22e46cde3b84bc9f",
+      "registered": true,
+      "entry": {
+        "kind": "CfaIssuer",
+        "durability": "persistent",
+        "ledgerKey": "AAAABgAAAAEqdQaxUux0V9t50RcDFD/R86qE2IPflZOLCjylb1XMuQAAABAAAAABAAAAAgAAAA8AAAAJQ2ZhSXNzdWVyAAAAAAAADQAAACDhvk8XtEeIO/L5rgv26+iKSTRHEGLNWwwi5GzeO4S8nwAAAAE=",
+        "latestLedger": 6559679,
+        "status": "live",
+        "liveUntilLedgerSeq": 8114876,
+        "lastModifiedLedgerSeq": 6559676
+      }
+    },
+    "sequence": {
+      "nextNonce": "1",
+      "entry": {
+        "kind": "CfaSeq",
+        "durability": "persistent",
+        "ledgerKey": "AAAABgAAAAEqdQaxUux0V9t50RcDFD/R86qE2IPflZOLCjylb1XMuQAAABAAAAABAAAAAgAAAA8AAAAGQ2ZhU2VxAAAAAAANAAAAIF+Curz9Y29fezChp8ZuFt7ir7ucren7fg6SoEOpvPglAAAAAQ==",
+        "latestLedger": 6559679,
+        "status": "live",
+        "liveUntilLedgerSeq": 8114879,
+        "lastModifiedLedgerSeq": 6559679
+      }
+    }
+  }
+}

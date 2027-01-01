@@ -134,7 +134,12 @@ async function call(url: URL, method: string, params: Json | undefined, options:
     );
   }
   const { result, error } = (body ?? {}) as { result?: unknown; error?: { message?: unknown } };
-  if (error) throw new RpcError('RpcRejected', `${url.host} rejected ${method}: ${String(error.message ?? 'no reason')}`);
+  if (error) {
+    const reason = String(error.message ?? 'no reason');
+    // A busy server says so in an ordinary error. The request itself is fine.
+    if (/queue full|retry later/i.test(reason)) throw new RpcError('RpcUnavailable', `${url.host} is busy: ${reason}`);
+    throw new RpcError('RpcRejected', `${url.host} rejected ${method}: ${reason}`);
+  }
   if (typeof result !== 'object' || result === null) throw unexpected(method, 'no result');
   return result as Json;
 }

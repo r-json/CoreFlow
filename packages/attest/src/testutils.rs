@@ -135,5 +135,16 @@ pub fn used_ttl(env: &Env, issuer: &BytesN<32>, claim_id: &BytesN<32>) -> Option
         .then(|| env.storage().persistent().get_ttl(&key))
 }
 
+/// Remaining rent (ledgers) of a sequence scope's counter, or `None` if absent.
+/// Call inside the verifying contract's context.
+pub fn sequence_ttl(
+    env: &Env,
+    issuer: &BytesN<32>,
+    claim_type: &BytesN<32>,
+    subject: &BytesN<32>,
+) -> Option<u32> {
+    crate::replay::nonce_ttl(env, issuer, claim_type, subject)
+}
+
 /// Rent granted to a freshly written entry, in ledgers.
 pub const FRESH_TTL: u32 = crate::storage::PERSISTENT_TTL_EXTEND;

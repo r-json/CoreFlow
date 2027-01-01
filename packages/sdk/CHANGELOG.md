@@ -10,6 +10,7 @@ All notable changes to this package are documented here. The format follows
 
 - `@coreflow/sdk/rpc`: read-only Testnet inspection with `readIssuerStatus`, `readNextNonce`, `isClaimUsed` and `simulateAct`, the ledger-key helpers behind them, and `RpcError`. Mainnet is refused.
 - 10,000-claim property tests with `fast-check`, byte equality with `coreflow-attest` on a shared corpus, and `npm run fault`, which proves that the suite catches seeded encoder bugs.
+- A busy RPC server ("queue full; retry later") is reported as `RpcUnavailable`, not `RpcRejected`.
 - The mutation check covers the Mainnet refusals, the archived state and `restorePreamble` (13 checks).
 
 ## [0.1.1] - 2026-12-23

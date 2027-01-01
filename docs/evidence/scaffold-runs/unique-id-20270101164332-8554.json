@@ -1,0 +1,87 @@
+{
+  "project": "demo",
+  "replayMode": "unique-id",
+  "claimType": "coreflow.demo.v1",
+  "runId": "20270101164332-8554",
+  "startedAt": "2027-01-01T16:43:32.971Z",
+  "finishedAt": "2027-01-01T16:44:15.098Z",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "wasm": {
+    "path": "demo.wasm",
+    "bytes": 12106,
+    "sha256": "68f046846c3bfdbda656863dfa044a522b6f0263db6873eebea3db53ab3c3039"
+  },
+  "contractId": "CDFWU6LQYXYOQDJS6IX7SQG7HJT6GP2BLBW6OBWHO5TMGZNTAVUDLZI3",
+  "adminAddress": "GDO2EWD6V6VD75M2XIVWLTFXYKL6667X3YRBQBPXA3UL4MGBRZGB6LD6",
+  "relayerAddress": "GCHUGKYQUEUDQJLIC22LCZBWFQMKLH2XQ4LTCRPAUKNALZQMRC4PVKTD",
+  "issuerPublicKeyHex": "2a697f014a59799b0983d0eaa7115c7839dda21d23239e033928ecf08fcf4ccc",
+  "subjectLabel": "subject:20270101164332-8554",
+  "subjectHex": "57440affdfef123ff6b62f8ff0d3f8d41dff38f1dcadd46c65cdc340a677bb6f",
+  "transactions": {
+    "deploy": "ac286ffcb88c355f8c8518b7c4248510cd3dbc03c49cc7bcd39004b593b3f49e",
+    "addIssuer": "a8eea749bcfeb0098f51b831d74e4e3bf7a888c9b91649f33a9930d5b1306b56",
+    "setSubject": "575d69fd5e2ec5cdcd24ef429e54d93fa255412dcb4c1c84659fc4f3344b6544",
+    "act": "d4565f8e7a8afb2cddb8416b517bae79499a2faa18d256dcc4b12529d605f3fc"
+  },
+  "claim": {
+    "issuer": "2a697f014a59799b0983d0eaa7115c7839dda21d23239e033928ecf08fcf4ccc",
+    "claim_type": "8e43c6d556cb0e037be42b409d516da26b3ab0fe7db98afb63d0de1e3fd6f568",
+    "subject": "57440affdfef123ff6b62f8ff0d3f8d41dff38f1dcadd46c65cdc340a677bb6f",
+    "payload_hash": "193124a69847d9d2c142d7028844d8633bfa7b0ef646b4dcd5bdc64674cb2950",
+    "payload_encoding": 0,
+    "replay_mode": 1,
+    "nonce": 0,
+    "claim_id": "d976f191703cf423556049c81bc044129c8574c9986fd2c79e0c07629dd6b79c",
+    "issued_at": 1798821845,
+    "expires_at": 1798822745
+  },
+  "signatureHex": "94d51b075a0607cb80ad5f04092734d5515f51a2539813012a2c90db6aae6c0affc271fd7bbb1989e56e09b5ec3774cb360f07730bbddd26bfff00197a57a30a",
+  "preimageHex": "4346434c0001cee0302d59844d32bdca915c8203dd44b33fbb7edc19051ea37abedf28ecd472bfb3349164a8abeb8d2092073baf9c459d17593ed9a9b4426b5c3e31857aac6b2a697f014a59799b0983d0eaa7115c7839dda21d23239e033928ecf08fcf4ccc8e43c6d556cb0e037be42b409d516da26b3ab0fe7db98afb63d0de1e3fd6f56857440affdfef123ff6b62f8ff0d3f8d41dff38f1dcadd46c65cdc340a677bb6f193124a69847d9d2c142d7028844d8633bfa7b0ef646b4dcd5bdc64674cb295000010000000000000000d976f191703cf423556049c81bc044129c8574c9986fd2c79e0c07629dd6b79c000000006b37d7d5000000006b37db59",
+  "replaySimulation": {
+    "submitted": false,
+    "expectedErrorCode": 1106,
+    "expectedErrorName": "ClaimAlreadyUsed",
+    "observedErrorCode": 1106
+  },
+  "source": {
+    "repository": "https://github.com/r-json/CoreFlow",
+    "commit": "4171ab90eca2869c420a3fe46a60ad15934ac1ec",
+    "uncommittedPackageChanges": false,
+    "freshClone": true,
+    "wasmFrom": "built in this run"
+  },
+  "state": {
+    "ok": true,
+    "exitCode": 0,
+    "network": "testnet",
+    "contractId": "CDFWU6LQYXYOQDJS6IX7SQG7HJT6GP2BLBW6OBWHO5TMGZNTAVUDLZI3",
+    "latestLedger": 6559638,
+    "issuer": {
+      "publicKey": "2a697f014a59799b0983d0eaa7115c7839dda21d23239e033928ecf08fcf4ccc",
+      "registered": true,
+      "entry": {
+        "kind": "CfaIssuer",
+        "durability": "persistent",
+        "ledgerKey": "AAAABgAAAAHLanlwxfDoDTLyL/lA3zpn4z9BWG3nBsd3ZsNlswVoNQAAABAAAAABAAAAAgAAAA8AAAAJQ2ZhSXNzdWVyAAAAAAAADQAAACAqaX8BSll5mwmD0OqnEVx4Od2iHSMjngM5KOzwj89MzAAAAAE=",
+        "latestLedger": 6559638,
+        "status": "live",
+        "liveUntilLedgerSeq": 8114835,
+        "lastModifiedLedgerSeq": 6559635
+      }
+    },
+    "uniqueId": {
+      "claimId": "d976f191703cf423556049c81bc044129c8574c9986fd2c79e0c07629dd6b79c",
+      "used": true,
+      "entry": {
+        "kind": "CfaUsed",
+        "durability": "persistent",
+        "ledgerKey": "AAAABgAAAAHLanlwxfDoDTLyL/lA3zpn4z9BWG3nBsd3ZsNlswVoNQAAABAAAAABAAAAAwAAAA8AAAAHQ2ZhVXNlZAAAAAANAAAAICppfwFKWXmbCYPQ6qcRXHg53aIdIyOeAzko7PCPz0zMAAAADQAAACDZdvGRcDz0I1VgScgbwEQSnIV0yZhv0seeDAdinda3nAAAAAE=",
+        "latestLedger": 6559638,
+        "status": "live",
+        "liveUntilLedgerSeq": 8114838,
+        "lastModifiedLedgerSeq": 6559638
+      }
+    }
+  }
+}

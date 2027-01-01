@@ -208,16 +208,33 @@ the signature off-chain first with `@coreflow/sdk`.
 
 ## Storage and rent
 
-Registry and replay entries are written to **persistent** storage with their
-rent extended to 90 days when fewer than 30 days remain, which includes the
-first write. (Where a network starts entries with more than 30 days, they keep
-that.) Entries whose rent lapses are archived, not deleted: they keep their
+Registry and replay entries are written to **persistent** storage. Every write
+extends the entry's rent to 90 days, or to the network's maximum if that is
+lower, once the rent left is at or below a threshold. The threshold is 30 days
+unless the host chooses another. That includes the first write, except on a
+network that starts entries with more rent than the threshold. Entries whose rent lapses are archived, not deleted: they keep their
 value and are restored when a transaction uses them, so replay state cannot
 silently reset. The registry entry is only extended when it is written: a host
 that expects long gaps between registry changes should extend the TTL of its
 issuer entries itself.
 
-Storage keys carry a `Cfa` prefix (`CfaIssuer`, `CfaSeq`, `CfaUsed`) so they do
+To change the threshold, call `rent::set_threshold` with a number of ledgers,
+from a function that authorizes your admin first:
+
+```rust
+pub fn set_rent_threshold(env: Env, ledgers: u32) -> Result<(), ContractError> {
+    Self::require_admin(&env);
+    rent::set_threshold(&env, ledgers).map_err(|_| ContractError::InvalidRentThreshold)
+}
+```
+
+It accepts 8 to 90 days (`rent::MIN_THRESHOLD` to `rent::MAX_THRESHOLD`).
+Testnet starts new entries with 7 days, so a lower threshold would leave them to
+be archived after a week. `InvalidRentThreshold` stands for an error code of your
+own, below 1101. The setting applies from each entry's next write and is kept in
+your contract's instance storage.
+
+Storage keys carry a `Cfa` prefix (`CfaIssuer`, `CfaSeq`, `CfaUsed`, `CfaRent`) so they do
 not collide with the host contract's own keys.
 
 ## Development

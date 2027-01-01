@@ -28,6 +28,8 @@ Always use the scoped name. The unscoped `coreflow` package on npm is an unrelat
 
 ## Commands
 
+Run any command with `--help` to see its options. The [command-line guide](../../docs/kit/cli.md) has worked examples.
+
 | Command | Purpose |
 | --- | --- |
 | `coreflow sign` | Build and sign a 256-byte wire-v1 claim using an issuer key loaded strictly from `--key-env` or `--key-file` (never CLI arguments). |

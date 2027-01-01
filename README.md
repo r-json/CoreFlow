@@ -235,7 +235,7 @@ The API code is in [`api`](api). Read the [decision records](docs/adr/README.md)
 | [`apps/workbench`](apps/workbench) | React/Vite site and claim tools (`coreflow.asia`) with 136 unit/page tests and 47 Playwright E2E tests | Live & CI-verified |
 | [`api`](api) | Testnet onboarding API: Google and Varial sign-in, sponsored accounts, saved drafts, account export and deletion, roles, and the Admin Console's data | Live & CI-verified (192 tests) |
 | [`examples/marketplace-hold`](examples/marketplace-hold) | Complete delivery-gated payment hold contract + Testnet E2E harness + archived Horizon evidence | CI-verified (`24` contract tests, `12/12` mutants killed) |
-| [`docs/kit`](docs/kit) | [Claim format spec](docs/kit/claim-format.md) · [Security model](docs/kit/security-model.md) · [Key rotation runbook](docs/kit/key-rotation.md) · [When not to use this](docs/kit/when-not-to-use.md) · [Releasing](docs/kit/releasing.md) | Normative |
+| [`docs/kit`](docs/kit) | **Guides:** [Getting started](docs/kit/getting-started.md) · [Commands](docs/kit/cli.md) · [Reading a contract](docs/kit/rpc.md) · [Encoding](docs/kit/encoding.md) · [Replays](docs/kit/replay.md) · [Troubleshooting](docs/kit/troubleshooting.md). **Reference:** [Claim format spec](docs/kit/claim-format.md) · [Security model](docs/kit/security-model.md) · [Key rotation runbook](docs/kit/key-rotation.md) · [When not to use this](docs/kit/when-not-to-use.md) · [Releasing](docs/kit/releasing.md) | Guide commands run in CI |
 
 ---
 
@@ -340,6 +340,7 @@ CoreFlow is built by [Arjay Rosel](https://github.com/r-json), a computer scienc
 | **Live Testnet onboarding (PRs #22–#24, audited in #26)** | [PR #26](https://github.com/r-json/CoreFlow/pull/26) fixed 11 sign-up and recovery bugs · [Sponsored sign-up transaction](https://stellar.expert/explorer/testnet/tx/34cf674c44a217336031aecbb4facf6e6fc185fe0173e954662d661037923e5f) from development testing |
 | **Testnet inspection and property tests (PR #30)** | [PR #30](https://github.com/r-json/CoreFlow/pull/30) · 16 recorded Testnet answers and 10,000 generated claims per language on every CI run |
 | **Launch readiness (PRs #32–#42)** | [Release notes](docs/sprint-3/release-notes-sprint3.md) · [threat model](docs/onboarding/THREAT_MODEL.md) |
+| **Three Testnet runs from a generated project** | [Records](docs/evidence/scaffold-runs) · [archived transactions](docs/evidence/testnet-archive/scaffold) · [summary](docs/kit/evidence.md#runs-from-a-generated-project). One run is from a fresh public clone |
 | **Sprint 3 closure documents** | [Closure pack (PDF)](docs/sprint-3/CoreFlow-Sprint-3-Closure-Pack.pdf) · [test cases and defect log](docs/sprint-3/test-case-report.md) |
 | **Sprint 2 closure documents** | [Closure pack (PDF)](docs/sprint-2/CoreFlow-Sprint-2-Closure-Pack.pdf) · [test cases and defect log](docs/sprint-2/test-case-report.md) |
 | **Earlier reference application** | Preserved frozen in this repository ([`docs/README.md`](docs/README.md)) |
@@ -359,7 +360,7 @@ CoreFlow is built by [Arjay Rosel](https://github.com/r-json), a computer scienc
   - Testnet onboarding with Google and Varial sign-in, sponsored accounts, and a guided workspace
   - Roles, security log, rate limits and an Admin Console for the Testnet platform
 - **In Progress (`v0.2.0-alpha` — see [roadmap](docs/kit/roadmap.md)):**
-  - Full 4-package `v0.2.0-alpha` trusted publishing release (`coreflow-attest`, `@coreflow/sdk`, `@coreflow/test-vectors`, `@coreflow/cli`) with SEP-55 Testnet deployment evidence
+  - Full 4-package `v0.2.0-alpha` trusted publishing release (`coreflow-attest`, `@coreflow/sdk`, `@coreflow/test-vectors`, `@coreflow/cli`) with SEP-55 Testnet deployment evidence. The guides and three Testnet runs are done; the attested deployment and the release remain
 - **Later (Post-`0.2`):**
   - Threshold claims (`k`-of-`n` issuers), XDR payload helpers, registry timelock & marker pruning, and an external security audit prior to any `1.0` / Mainnet guidance
 

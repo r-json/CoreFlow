@@ -34,9 +34,9 @@ features, stays Testnet-only, and the kit stays labelled unaudited.
 ## Design notes
 
 - **TTL.** Issuer and replay entries are persistent. Every write extends an
-  entry's TTL when fewer than a set threshold of ledgers remain. The
-  threshold (30 days) and extension (90 days) are fixed in the crate today;
-  making them configurable is still open before `v0.2.0-alpha`. Claim expiry always comes from the signed `expires_at`,
+  entry to 90 days, or to the network's maximum if lower, once its TTL is at or
+  below a threshold. The host contract can set the threshold from 8 to 90 days;
+  the default is 30. Claim expiry always comes from the signed `expires_at`,
   never from a TTL.
 - **Archival.** An archived persistent entry is never read as absent, so
   archival affects liveness, not replay safety. Since Protocol 23, simulation

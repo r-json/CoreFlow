@@ -16,7 +16,7 @@ trap 'rm -rf "$WORK"' EXIT
 # The full 10,000 run in `cargo test`.
 export COREFLOW_PROPERTY_RUNS="${COREFLOW_PROPERTY_RUNS:-200}"
 
-SOURCES=(src/verify.rs src/replay.rs src/registry.rs src/storage.rs)
+SOURCES=(src/verify.rs src/replay.rs src/registry.rs src/storage.rs src/rent.rs)
 
 copy_crate() {
   local dest="$1"

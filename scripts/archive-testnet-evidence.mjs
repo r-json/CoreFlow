@@ -19,7 +19,7 @@
  *        node scripts/archive-testnet-evidence.mjs --out <dir> --from-evidence <e2e.json>...
  *
  * --from-evidence reads the transaction hashes from end-to-end evidence files
- * (each step's `txHash`, labelled `<runId>:<step name>`) instead of
+ * (each step's transaction hash, labelled `<runId>:<step name>`) instead of
  * all_50_hashes.txt.
  */
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -72,7 +72,9 @@ function fromHashList(path) {
 function fromEvidence(paths) {
   return paths.flatMap((path) => {
     const run = JSON.parse(readFileSync(path, 'utf8'));
-    return run.steps
+    // A scaffolded project records `transactions: { step: hash }`, the example contract `steps: [...]`.
+    const steps = run.steps ?? Object.entries(run.transactions).map(([name, txHash]) => ({ name, txHash }));
+    return steps
       .filter((step) => typeof step.txHash === 'string')
       .map((step) => {
         if (!/^[0-9a-f]{64}$/.test(step.txHash)) throw new Error(`malformed txHash in ${path}: ${step.txHash}`);

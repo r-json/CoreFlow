@@ -64,7 +64,7 @@ cases, and `property-encoding` with 10,000 cases per language.
 2. **TTL threshold.** The SOW says entries are extended below a *configurable* threshold, up to the
    network maximum. `coreflow-attest` fixed it at 1 day (30 days since 1 January 2027), extending to 90 days. Decide before the
    Week 4 release whether to add the setting or correct the wording. `state` reads the actual TTL either
-   way.
+   way. **Settled on 2 January 2027:** the setting was added (`coreflow_attest::rent`, 8 to 90 days, default 30).
 
 The coreflow.asia sign-in and account features added in Sprint 2 are extra work outside the SOW
 deliverables. The Sprint 2 pack counts them separately, as a 14-point expansion.
