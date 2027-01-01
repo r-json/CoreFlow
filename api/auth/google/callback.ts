@@ -1,15 +1,17 @@
 import { z } from 'zod';
 import { requestIdOf } from '../../_lib/audit.js';
 import {
+  consumeGisNonce,
   exchangeGoogleCodeForIdentity,
   parseAndVerifyGisNonce,
   parseAndVerifyOAuthState,
   verifyGoogleIdToken,
 } from '../../_lib/auth/google.js';
 import { onboardOrLoginGoogleUser, OnboardingError, type VerifiedGoogleIdentity } from '../../_lib/auth/onboarding.js';
-import { createUserSession } from '../../_lib/auth/session.js';
+import { createUserSession, getAuthenticatedContext, refreshSession } from '../../_lib/auth/session.js';
 import { getPlatformConfig } from '../../_lib/config.js';
 import {
+  clientNetwork,
   errorResponse,
   GIS_NONCE_COOKIE_NAME,
   isSecureOrigin,
@@ -23,10 +25,13 @@ import {
   rejectCrossSite,
   serializeCookie,
 } from '../../_lib/http.js';
+import { overLimit, rejectOverLimit } from '../../_lib/rate-limit.js';
 
 const gisCallbackSchema = z.object({
   credential: z.string().min(20),
   returnTo: z.string().optional(),
+  /** Confirms it is still the signed-in person, without changing who is signed in. */
+  purpose: z.literal('step_up').optional(),
 }).strict();
 
 /**
@@ -50,10 +55,20 @@ export async function POST(request: Request): Promise<Response> {
     return errorResponse(503, 'GOOGLE_OAUTH_NOT_CONFIGURED', 'Google Sign-In is not configured on this server.');
   }
 
-  const fail = (status: number, code: string, message: string) =>
-    jsonResponse({ ok: false, error: { code, message } }, { status, cookies: [clearNonceCookie] });
+  const fail = (status: number, code: string, message: string, retryAfter?: number) =>
+    jsonResponse(
+      { ok: false, error: { code, message } },
+      {
+        status,
+        cookies: [clearNonceCookie],
+        ...(retryAfter ? { headers: { 'Retry-After': String(retryAfter) } } : {}),
+      },
+    );
 
   try {
+    const limited = await rejectOverLimit('sign_in', clientNetwork(request), config);
+    if (limited) return limited;
+
     const body = await readJsonBody(request);
     if (!body.ok) return body.response;
     const parsed = gisCallbackSchema.safeParse(body.value);
@@ -76,11 +91,27 @@ export async function POST(request: Request): Promise<Response> {
       logApiError('google_gis_token_rejected', err);
       return fail(401, 'GOOGLE_SIGNIN_FAILED', 'Google Sign-In could not be verified. Please try again.');
     }
+    if (!(await consumeGisNonce(verifiedNonce, config))) {
+      return fail(401, 'INVALID_GIS_NONCE', 'This sign-in was already used. Please try signing in again.');
+    }
+
+    if (parsed.data.purpose === 'step_up') {
+      const ctx = await getAuthenticatedContext(request, config);
+      if (!ctx) return fail(401, 'UNAUTHENTICATED', 'Your session ended. Please sign in again.');
+      if (ctx.user.googleSub !== identity.googleSub) {
+        return fail(403, 'DIFFERENT_ACCOUNT', 'That is a different Google account. Use the one you signed in with.');
+      }
+      const refreshed = await refreshSession(ctx.session, request, config);
+      if (!refreshed) return fail(401, 'UNAUTHENTICATED', 'Your session ended. Please sign in again.');
+      return jsonResponse({ ok: true }, { cookies: [clearNonceCookie, refreshed] });
+    }
+
     const { user, primaryWallet, isNewUser } = await onboardOrLoginGoogleUser(
       identity,
       config,
       undefined,
       requestIdOf(request),
+      clientNetwork(request),
     );
     const { cookieHeader } = await createUserSession(user.id, request, config);
 
@@ -109,7 +140,7 @@ export async function POST(request: Request): Promise<Response> {
     );
   } catch (err) {
     logApiError('google_gis_callback_failed', err);
-    if (err instanceof OnboardingError) return fail(err.status, err.code, err.message);
+    if (err instanceof OnboardingError) return fail(err.status, err.code, err.message, err.retryAfter);
     return fail(500, 'SIGNIN_UNAVAILABLE', 'Something went wrong on our side. Please try signing in again shortly.');
   }
 }
@@ -141,12 +172,16 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   try {
-    const identity = await exchangeGoogleCodeForIdentity(code, verifiedState.codeVerifier, config);
+    if ((await overLimit('sign_in', clientNetwork(request), config)) !== null) {
+      return redirectResponse(`${config.appBaseUrl}/#/?authError=rate_limited`, [clearStateCookie]);
+    }
+    const identity = await exchangeGoogleCodeForIdentity(code, verifiedState, config);
     const { user, primaryWallet, isNewUser } = await onboardOrLoginGoogleUser(
       identity,
       config,
       undefined,
       requestIdOf(request),
+      clientNetwork(request),
     );
     const { cookieHeader } = await createUserSession(user.id, request, config);
 

@@ -1,4 +1,4 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, count, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { recordAuditEvent } from '../_lib/auth/onboarding.js';
 import { getAuthenticatedContext } from '../_lib/auth/session.js';
@@ -12,7 +12,9 @@ import {
   type PlatformClaimDraft,
 } from '../_lib/db/schema.js';
 import { errorResponse, jsonResponse, logApiError, readJsonBody, rejectCrossSite } from '../_lib/http.js';
+import { rejectOverLimit } from '../_lib/rate-limit.js';
 
+const MAX_DRAFTS = 100;
 /** A 4,000-character payload can take six bytes per character once escaped as JSON. */
 const MAX_DRAFT_BODY_BYTES = 64 * 1024;
 
@@ -84,7 +86,22 @@ export async function POST(request: Request): Promise<Response> {
       return errorResponse(400, 'INVALID_DRAFT', 'Invalid draft payload.', parsed.error.flatten());
     }
 
+    const limited = await rejectOverLimit('save_draft', ctx.user.id, config);
+    if (limited) return limited;
+
     const db = await ensurePlatformSchema(config.databaseUrl);
+    const [stored] = await db
+      .select({ total: count() })
+      .from(platformClaimDrafts)
+      .where(eq(platformClaimDrafts.userId, ctx.user.id));
+    if ((stored?.total ?? 0) >= MAX_DRAFTS) {
+      return errorResponse(
+        409,
+        'DRAFT_LIMIT_REACHED',
+        `You have ${MAX_DRAFTS} saved drafts, which is the most an account can keep. Delete one to save another.`,
+      );
+    }
+
     const [created] = await db
       .insert(platformClaimDrafts)
       .values({

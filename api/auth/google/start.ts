@@ -2,7 +2,9 @@ import { createGisNonceChallenge, createGoogleOAuthStart } from '../../_lib/auth
 import { onboardOrLoginGoogleUser, OnboardingError } from '../../_lib/auth/onboarding.js';
 import { createUserSession } from '../../_lib/auth/session.js';
 import { getPlatformConfig } from '../../_lib/config.js';
+import { overLimit, rejectOverLimit } from '../../_lib/rate-limit.js';
 import {
+  clientNetwork,
   errorResponse,
   GIS_NONCE_COOKIE_NAME,
   isSecureOrigin,
@@ -47,6 +49,8 @@ export async function GET(request: Request): Promise<Response> {
       if (config.googleAuthMode === 'disabled') {
         return errorResponse(503, 'GOOGLE_OAUTH_NOT_CONFIGURED', 'Google Sign-In is not configured on this server.');
       }
+      const limited = await rejectOverLimit('challenge', clientNetwork(request), config);
+      if (limited) return limited;
       const { clientId, nonce, signedNonceCookie } = createGisNonceChallenge(config);
       const nonceCookie = serializeCookie(GIS_NONCE_COOKIE_NAME, signedNonceCookie, {
         httpOnly: true,
@@ -76,6 +80,10 @@ export async function GET(request: Request): Promise<Response> {
         'GOOGLE_OAUTH_NOT_CONFIGURED',
         'Google Sign-In is not configured on this server yet.',
       );
+    }
+
+    if ((await overLimit('challenge', clientNetwork(request), config)) !== null) {
+      return redirectResponse(`${config.appBaseUrl}/#/?authError=rate_limited`);
     }
 
     const { authUrl, signedStateCookie } = createGoogleOAuthStart(config, returnTo);

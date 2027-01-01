@@ -135,8 +135,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     expect(sesJson.wallets[0]?.encryptedSeedBlob).toBeUndefined();
     expect(sesJson.wallets[0]?.canExportSecret).toBe(true);
 
-    // 4. Edit profile & link external Freighter/Varial wallet
-    const externalG = Keypair.random().publicKey();
+    // 4. Edit profile (linking an address needs its signature: see step-up.test.ts)
     const patchRes = await accountRoute.PATCH(
       new Request('http://localhost:5173/api/account', {
         method: 'PATCH',
@@ -146,7 +145,6 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
           experienceMode: 'pro',
           tutorialStep: 5,
           tutorialCompleted: true,
-          linkExternalAddress: externalG,
         }),
       }),
     );
@@ -157,7 +155,6 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     };
     expect(patchJson.user.displayName).toBe('Alice S. (PH Builder)');
     expect(patchJson.user.experienceMode).toBe('pro');
-    expect(patchJson.wallets.some((w) => w.publicKey === externalG)).toBe(true);
 
     // 5. Drafts CRUD (Create, List, Edit, Delete)
     const createDraftRes = await draftsRoute.POST(
@@ -266,6 +263,12 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     expect(exportJson.wallets[0]?.encryptedSeedBlob).toBeUndefined();
 
     // 10. Full Account Deletion & Cryptographic Key Shredding
+    const deleteRequest = () =>
+      new Request('http://localhost:5173/api/account', {
+        method: 'DELETE',
+        headers: { cookie: cookiePair, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
+        body: JSON.stringify({ confirmation: 'DELETE' }),
+      });
     const badDelete = await accountRoute.DELETE(
       new Request('http://localhost:5173/api/account', {
         method: 'DELETE',
@@ -275,13 +278,13 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     );
     expect(badDelete.status).toBe(400);
 
-    const delRes = await accountRoute.DELETE(
-      new Request('http://localhost:5173/api/account', {
-        method: 'DELETE',
-        headers: { cookie: cookiePair, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
-        body: JSON.stringify({ confirmation: 'DELETE' }),
-      }),
-    );
+    // The key export above used up this sign-in, so deleting asks for another one.
+    const tooSoon = await accountRoute.DELETE(deleteRequest());
+    expect(tooSoon.status).toBe(403);
+    const db = await ensurePlatformSchema(process.env.DATABASE_URL!);
+    await db.update(schema.platformSessions).set({ stepUpAt: new Date() });
+
+    const delRes = await accountRoute.DELETE(deleteRequest());
     expect(delRes.status).toBe(200);
 
     // Session must now be completely invalid
@@ -306,6 +309,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
       }),
     );
     expect(chRes.status).toBe(200);
+    const challengeCookie = chRes.headers.getSetCookie()[0]!.split(';')[0]!;
     const chJson = (await chRes.json()) as { challengeId: string; message: string };
     expect(chJson.message).toContain('SEP-53');
     expect(chJson.message).toContain(varialKp.publicKey());
@@ -314,7 +318,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const badSigRes = await varialRoute.POST(
       new Request('http://localhost:5173/api/auth/varial', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
+        headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin', cookie: challengeCookie },
         body: JSON.stringify({
           action: 'verify',
           address: varialKp.publicKey(),
@@ -324,12 +328,13 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
       }),
     );
     expect(badSigRes.status).toBe(401);
+    expect(await badSigRes.text()).toContain('INVALID_SEP53_SIGNATURE');
 
     // 3. Replay of consumed challenge must fail even with genuine signature
     const replayRes = await varialRoute.POST(
       new Request('http://localhost:5173/api/auth/varial', {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
+        headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin', cookie: challengeCookie },
         body: JSON.stringify({
           action: 'verify',
           address: varialKp.publicKey(),

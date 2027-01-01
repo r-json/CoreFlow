@@ -49,7 +49,7 @@ export async function GET(request: Request): Promise<Response> {
       .from(platformClaimDrafts)
       .where(eq(platformClaimDrafts.userId, ctx.user.id));
 
-    const sessions = await listActiveSessions(ctx.user.id, ctx.session.id, config);
+    const sessions = await listActiveSessions(ctx.user, ctx.session.id, config);
 
     return jsonResponse({
       ok: true,

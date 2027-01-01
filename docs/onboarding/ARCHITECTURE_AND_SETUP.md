@@ -24,10 +24,10 @@
 | `/api/health` | `GET` | Platform status, active Stellar network (`testnet`/`mainnet`), Google OAuth, Varial SEP-53 & Sponsor readiness flags, `pqReady: true`. |
 | `/api/auth/google/start` | `GET` | Starts Google OAuth 2.0 Authorization Code + PKCE flow (`state` + `code_verifier` signed in `HttpOnly` cookie). Supports demo sign-in on a developer's own computer only, when `COREFLOW_DEV_AUTH_MODE=1`. |
 | `/api/auth/google/callback` | `GET` | Validates PKCE + exchanges Google code → verifies email → idempotently creates user, AES-256-GCM encrypted Stellar `G...` keypair, and submits CAP-33 sponsored account + signup commitment tx → sets `HttpOnly; Secure; SameSite=Lax` cookie → redirects to `/#/workspace?welcome=1` (new) or `/#/workspace` (returning). |
-| `/api/auth/varial` | `POST` | Self-custodial Varial Wallet (`@stellar/varial-sdk`) authentication: `{ action: "challenge", publicKey }` issues a single-use, domain-bound, 5-minute expiring SEP-53 message challenge; `{ action: "verify", challengeId, publicKey, signatureBase64 }` consumes the challenge atomically, verifies the Ed25519 SEP-53 signature, logs a Stellar registration tx (`Memo.hash`) on first signup, and sets an `HttpOnly` session cookie. |
+| `/api/auth/varial` | `POST` | Self-custodial Varial Wallet (`@stellar/varial-sdk`) authentication: `{ action: "challenge", address, purpose? }` issues a single-use, domain-bound, 5-minute expiring SEP-53 message challenge that works only in the browser that asked for it; `{ action: "verify", challengeId, address, signedMessage }` consumes the challenge atomically and verifies the Ed25519 SEP-53 signature. `purpose` is `login` (default), `step_up` (confirm a sensitive action) or `link_address` (add a second address to the signed-in account). Sign-in logs a Stellar registration tx (`Memo.hash`) on first signup, and sets an `HttpOnly` session cookie. |
 | `/api/auth/session` | `GET`, `POST` | `GET`: returns authenticated user profile, wallets, signup proof receipt, active sessions, and draft count. `POST`: `{ action: "logout" }` revokes current session and clears cookie. `GET` also returns `role` and `permissions`, which only decide what the site shows. |
-| `/api/account` | `GET`, `PATCH`, `DELETE` | `GET ?export=1`: full JSON data portability export. `PATCH`: update display name, handle, bio, `experienceMode` (`guided`/`pro`), `preferredPreset`, tutorial/checklist progress, or link optional external `G...`/`C...` wallet. `DELETE`: requires `{ confirmation: "DELETE" }`, hard-deletes user/sessions/drafts/activity history and **cryptographically shreds** encrypted wallet keys & signup salt. |
-| `/api/account/wallet` | `POST` | Authenticated wallet & security actions: `export_secret` (explicit confirmation required → returns decrypted `S...` seed for Varial/Freighter import + logs audit event), `retry_sponsor` (idempotently retries CAP-33 provisioning if pending/failed), `register_pq_preview` (persists client-generated Protocol 30 ML-DSA-65 public key hash + context + lifecycle stage without touching server custody), `revoke_other_sessions`. |
+| `/api/account` | `GET`, `PATCH`, `DELETE` | `GET ?export=1`: full JSON data portability export. `PATCH`: update display name, handle, bio, `experienceMode` (`guided`/`pro`), `preferredPreset`, tutorial/checklist progress, or remove a linked wallet. `DELETE`: requires `{ confirmation: "DELETE" }` and a fresh sign-in, hard-deletes user/sessions/drafts/activity history and **cryptographically shreds** encrypted wallet keys & signup salt. |
+| `/api/account/wallet` | `POST` | Authenticated wallet & security actions: `export_secret` (explicit confirmation and a fresh sign-in required → returns decrypted `S...` seed for Varial/Freighter import + logs audit event), `retry_sponsor` (idempotently retries CAP-33 provisioning if pending/failed), `register_pq_preview` (persists client-generated Protocol 30 ML-DSA-65 public key hash + context + lifecycle stage without touching server custody), `revoke_other_sessions`. |
 | `/api/drafts` | `GET`, `POST`, `PATCH`, `DELETE` | Full CRUD for saved claim drafts scoped strictly to `session.userId`. |
 | `/api/admin/onboarding-proof` | `GET` | Founder/auditor proof export (`?format=json\|csv`, optional `?includeEmail=1` for private internal audit, signed-in admins only; default exports anonymized user ID, email domain, Stellar `G...` address, confirmed `signupTxHash`, ledger, network, and Stellar Expert URL). Gated by `Authorization: Bearer $ADMIN_PROOF_SECRET` or a signed-in `AUDITOR` or `ADMIN`. Every export is recorded in the security log. |
 
@@ -51,6 +51,30 @@
 - Suspending an account ends its sessions and refuses new sign-ins (`403 ACCOUNT_SUSPENDED`).
 - Nobody, admins included, can export another person's key.
 
+**Sessions and fresh sign-in** (`api/_lib/auth/session.ts`):
+
+- Sessions end after 14 days, or after 7 days without use. Admin sessions end after 12 hours.
+- Exporting a key, deleting an account, revealing emails, changing roles or status and pausing sponsorship need a sign-in from the last 10 minutes. Otherwise the answer is `403 FRESH_SIGN_IN_REQUIRED` and the site asks the person to sign in again.
+- Signing in again must be the same Google account or wallet. It replaces the session token and does not extend the session. Each key export uses up the fresh sign-in.
+- Google shows that the person completed its sign-in just now. It does not promise that they typed their password again, because they may still be signed in to Google in that browser.
+
+**Rate limits** (`api/_lib/rate-limit.ts`, defaults in `LIMITS` in `api/_lib/config.ts`):
+
+| Limit name | Default | Counted per |
+|---|---|---|
+| `challenge` (start a sign-in) | 10 per minute | Network |
+| `sign_in` (finish a sign-in) | 10 per minute | Network |
+| `new_account` | 10 per hour | Network |
+| `retry_sponsorship` | 3 per 10 minutes | Account |
+| `export_key` | 3 per hour | Account |
+| `save_draft` | 60 per hour, 100 stored | Account |
+| `reveal_email` | 20 per hour | Account |
+| `refused_sign_in_log` | 1 log entry per hour | Account |
+
+- Over the limit gets `429 RATE_LIMITED` with `Retry-After`. Counts are kept in the database under a keyed hash, never an IP address or user ID.
+- Periods are fixed, so up to twice the limit can pass around the moment one period ends and the next begins.
+- **Before a workshop or a class**, raise `new_account`: people on one Wi-Fi share a network. For example `RATE_LIMITS=new_account=100/3600,sign_in=100/60,challenge=100/60`.
+
 **Security log** (`platform_security_events`, written through `api/_lib/audit.ts`):
 
 - It records the first admin, role and status changes, key exports, account erasures, proof exports and refused sign-ins of suspended accounts.
@@ -65,7 +89,7 @@
 Never commit real values. Copy `.env.workbench.example` to `.env.local` for local dev or configure in Vercel Project Settings:
 
 - `DATABASE_URL` — Neon Postgres pooled URL (via `vercel integration add neon`) or local Postgres URL (`postgresql://...`).
-- `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — Google Cloud OAuth 2.0 Web Client credentials (Authorized redirect URI: `https://coreflow.asia/api/auth/google/callback` and `http://localhost:5173/api/auth/google/callback`).
+- `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — Google Cloud OAuth 2.0 Web Client credentials (Authorized redirect URI: `https://coreflow.asia/api/auth/google/callback` and `http://localhost:5173/api/auth/google/callback`; Authorized JavaScript origins: `https://coreflow.asia` and `http://localhost:5173`). Both sign-in modes need the origins: with a client secret, sign-in uses the redirect, but confirming a sensitive action always uses Google's popup button.
 - `APP_BASE_URL` — Public origin (`https://coreflow.asia` in production; `http://localhost:5173` locally).
 - `SESSION_SECRET` — 32+ byte hex secret for signing OAuth state cookies and session integrity.
 - `WALLET_ENCRYPTION_KEY` — 64 hex chars (32-byte AES-256-GCM KEK) for envelope-encrypting embedded Stellar seeds (`WALLET_ENCRYPTION_KEY_VERSION=v1`). If it is unset on Testnet, the key is derived from another server secret (`AUTH_SECRET`, `ORACLE_SECRET_KEY`, `CRON_SECRET` or `DATABASE_URL`, in that order). Setting it later is safe: older wallets are still opened with the derived key, so keep that older secret unchanged.
@@ -75,6 +99,8 @@ Never commit real values. Copy `.env.workbench.example` to `.env.local` for loca
 - `MAX_DAILY_SPONSORED_SIGNUPS` — Daily sponsor budget guardrail (default `200`). Counted in `platform_sponsored_signups`, which keeps no user data and is not reduced by account deletion.
 - `ADMIN_PROOF_EMAILS` — Comma-separated Google accounts that may become the first admin. There is no default. Once an active admin exists, roles in the database decide and this list does nothing.
 - `ADMIN_PROOF_SECRET` — Optional bearer secret for the same export without email addresses. No other secret is accepted in its place.
+- `RATE_LIMITS` — Optional. Replaces single limits as `name=count/seconds`, separated by commas (periods up to 86400 seconds). Entries it cannot read are ignored and the default stays.
+- `RATE_LIMIT_MODE` — Optional. `record` counts and logs but refuses nobody. Use it only to get people back in if a limit is wrong.
 - `COREFLOW_DEV_AUTH_MODE` — Optional `1` for local development/E2E testing without Google Cloud credentials (works only when `APP_BASE_URL` is `localhost`, `127.0.0.1` or `[::1]`; refused on every Vercel deployment, previews included, and when `NODE_ENV === 'production'`).
 
 ---

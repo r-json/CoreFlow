@@ -15,9 +15,10 @@ import {
   User,
   UserCheck,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth, type ExperienceMode, type ScenarioPreset } from '../auth';
 import { HelpTip } from '../components/HelpTip';
+import { Button } from '../components/kit';
 import { useToast } from '../components/Toast';
 import { Callout, CopyButton, Field, PageHeader } from '../components/ui';
 import { DURATION, EASE, SPRING } from '../lib/motion';
@@ -48,6 +49,7 @@ export function Account() {
     updateAccount,
     deleteAccount,
     exportSecretKey,
+    linkVarialWallet,
     retrySponsor,
     registerPqPreview,
     revokeOtherSessions,
@@ -65,7 +67,7 @@ export function Account() {
   const [profileMsg, setProfileMsg] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null);
 
   // External wallet linking & secret export state
-  const [externalAddr, setExternalAddr] = useState('');
+  const [linking, setLinking] = useState(false);
   const [walletMsg, setWalletMsg] = useState<{ kind: 'ok' | 'bad'; text: string } | null>(null);
   const [exportedSecret, setExportedSecret] = useState<{
     publicKey: string;
@@ -111,32 +113,47 @@ export function Account() {
     toast({ title: res.ok ? 'Profile saved' : 'Profile update failed', description: msg, tone: res.ok ? 'ok' : 'bad' });
   }
 
-  async function handleLinkExternal(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleLinkExternal() {
     setWalletMsg(null);
-    const res = await updateAccount({ linkExternalAddress: externalAddr.trim() });
+    setLinking(true);
+    const res = await linkVarialWallet();
+    setLinking(false);
     if (res.ok) {
-      setExternalAddr('');
-      setWalletMsg({ kind: 'ok', text: 'External Stellar address linked to your profile.' });
-      toast({ title: 'External address linked' });
+      const text = res.alreadyLinked ? 'That address is already on your account.' : 'Address linked to your account.';
+      setWalletMsg({ kind: 'ok', text });
+      toast({ title: text });
     } else {
-      const err = res.error ?? 'Invalid Stellar address.';
+      const err = res.error ?? 'Could not link this address.';
       setWalletMsg({ kind: 'bad', text: err });
       toast({ title: 'Could not link address', description: err, tone: 'bad' });
+    }
+  }
+
+  // One at a time, so a double click cannot use up the fresh sign-in and then ask for another. The
+  // buttons stay enabled because a disabled one cannot take focus back from the dialog.
+  const working = useRef(false);
+  async function once<T>(run: () => Promise<T>): Promise<T | null> {
+    if (working.current) return null;
+    working.current = true;
+    try {
+      return await run();
+    } finally {
+      working.current = false;
     }
   }
 
   async function handleExportSecret() {
     if (!confirmExportChecked) return;
     setWalletMsg(null);
-    const res = await exportSecretKey();
+    const res = await once(exportSecretKey);
+    if (!res) return;
     if (res.ok && res.secretKey && res.publicKey) {
       setExportedSecret({
         publicKey: res.publicKey,
         secretKey: res.secretKey,
         warning: res.warning ?? 'Keep your secret key private.',
       });
-    } else {
+    } else if (!res.cancelled) {
       setWalletMsg({ kind: 'bad', text: res.error ?? 'Secret export failed.' });
     }
   }
@@ -177,12 +194,13 @@ export function Account() {
       setDeleteErr('Type DELETE in all caps to confirm permanent erasure.');
       return;
     }
-    const res = await deleteAccount();
+    const res = await once(deleteAccount);
+    if (!res) return;
     if (res.ok) {
       const notice = res.notice ?? 'Your CoreFlow account and keys have been permanently deleted.';
       setDeletedNotice(notice);
       toast({ title: 'Account deleted & keys shredded', tone: 'info' });
-    } else {
+    } else if (!res.cancelled) {
       setDeleteErr(res.error ?? 'Unable to delete account.');
     }
   }
@@ -578,37 +596,25 @@ export function Account() {
 
                     {/* Optional External Wallet Link */}
                     <div className="wb-card grid gap-4">
-                      <h3 className="text-sm font-bold text-[var(--text)]">
-                        Link an External Wallet (Optional — Freighter, Varial, or Soroban `C...` Smart Account)
-                      </h3>
-                      <form onSubmit={(e) => void handleLinkExternal(e)} className="flex flex-wrap items-end gap-2">
-                        <div className="min-w-[260px] flex-1">
-                          <Field
-                            label="External Stellar G... or Soroban C... address"
-                            hint="Public address only — CoreFlow never asks for your external secret key."
-                          >
-                            {({ id }) => (
-                              <input
-                                id={id}
-                                type="text"
-                                className="wb-input mono"
-                                value={externalAddr}
-                                onChange={(e) => setExternalAddr(e.target.value)}
-                                placeholder="G... or C..."
-                              />
-                            )}
-                          </Field>
-                        </div>
-                        <button
-                          type="submit"
-                          className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
-                        >
-                          <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Link Address
-                        </button>
-                      </form>
+                      <div>
+                        <h3 className="text-sm font-bold text-[var(--text)]">Link another wallet (optional)</h3>
+                        <p className="mt-1 text-xs text-[var(--text-muted)]">
+                          Sign a message in Varial to show the address is yours. We save the public address only, and
+                          signing cannot move funds.
+                        </p>
+                      </div>
+                      <div>
+                        <Button disabled={linking} onClick={() => void handleLinkExternal()}>
+                          <Link2 className="h-4 w-4" aria-hidden="true" />
+                          {linking ? 'Waiting for Varial…' : 'Link with Varial'}
+                        </Button>
+                      </div>
                       {walletMsg ? (
-                        <Callout tone={walletMsg.kind === 'ok' ? 'ok' : 'bad'} title={walletMsg.text}>
+                        <Callout
+                          role={walletMsg.kind === 'ok' ? 'status' : 'alert'}
+                          tone={walletMsg.kind === 'ok' ? 'ok' : 'bad'}
+                          title={walletMsg.text}
+                        >
                           <span />
                         </Callout>
                       ) : null}
@@ -619,8 +625,10 @@ export function Account() {
                               key={w.id}
                               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-xs"
                             >
-                              <div>
-                                <span className="font-mono font-semibold text-[var(--text)]">{w.publicKey}</span>
+                              <div className="min-w-0">
+                                <span className="break-all font-mono font-semibold text-[var(--text)]">
+                                  {w.publicKey}
+                                </span>
                                 <span className="ml-2 rounded bg-[var(--surface)] px-1.5 py-0.5 font-mono text-xs text-[var(--text-muted)]">
                                   {w.accountType}
                                 </span>
@@ -628,7 +636,8 @@ export function Account() {
                               <button
                                 type="button"
                                 onClick={() => void updateAccount({ unlinkExternalWalletId: w.id })}
-                                className="text-xs font-semibold text-[var(--bad)] hover:underline cursor-pointer"
+                                aria-label={`Remove wallet ${w.publicKey.slice(0, 4)}…${w.publicKey.slice(-4)}`}
+                                className="min-h-10 px-2 text-xs font-semibold text-[var(--bad)] hover:underline cursor-pointer"
                               >
                                 Remove
                               </button>

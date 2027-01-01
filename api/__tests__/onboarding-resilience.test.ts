@@ -19,7 +19,6 @@ vi.mock('../_lib/auth/google.js', async (importOriginal) => ({
   },
 }));
 
-import * as accountRoute from '../account/index.js';
 import * as googleCallback from '../auth/google/callback.js';
 import * as varialRoute from '../auth/varial.js';
 import { createGisNonceChallenge } from '../_lib/auth/google.js';
@@ -28,7 +27,6 @@ import {
   onboardOrLoginVarialUser,
   provisionSponsoredAccountForWallet,
 } from '../_lib/auth/onboarding.js';
-import { createUserSession } from '../_lib/auth/session.js';
 import { getPlatformConfig, type PlatformConfig } from '../_lib/config.js';
 import { encryptSeedEnvelope, sha256Hex } from '../_lib/crypto/envelope.js';
 import { openWalletSeed } from '../_lib/crypto/wallet-key.js';
@@ -302,30 +300,7 @@ describe('Onboarding resilience: retries, races, partial signups and error hygie
     expect(res.status).toBe(200);
     const left = await db.select().from(schema.platformAuthChallenges);
     expect(left.map((c) => c.id)).not.toContain('chg_expired');
-    expect(left).toHaveLength(1);
-  });
-
-  it('does not claim a linked contract has a post-quantum signer nobody checked', async () => {
-    const { transport } = transportOf(async (commitment) => confirmed(commitment));
-    const { user } = await onboardOrLoginGoogleUser(identity(), config, transport);
-    const { cookieHeader } = await createUserSession(user.id, new Request(ORIGIN), config);
-    const contract = 'CBZZ4ATLYUNXXGQHIBYRJK7ZONFWXI5RDOYMXQGDPAHR6HGHFKKL7H6K';
-    const res = await accountRoute.PATCH(
-      new Request(`${ORIGIN}/api/account`, {
-        method: 'PATCH',
-        headers: {
-          cookie: cookieHeader.split(';')[0]!,
-          'content-type': 'application/json',
-          'sec-fetch-site': 'same-origin',
-        },
-        body: JSON.stringify({ linkExternalAddress: contract }),
-      }),
-    );
-    const { wallets } = (await res.json()) as { wallets: Array<Record<string, unknown>> };
-    expect(wallets.find((w) => w.publicKey === contract)).toMatchObject({
-      accountType: 'SOROBAN_SMART_C',
-      pqLifecycleState: 'CLASSIC_ONLY',
-    });
+    expect(left.filter((c) => c.purpose === 'login')).toHaveLength(1);
   });
 
   it('recognises only a sponsor-sourced transaction carrying the exact commitment', () => {

@@ -307,9 +307,22 @@ const ROLES_AND_SECURITY_LOG: string[] = [
   $fn$`,
 ];
 
+const FRESH_SIGN_IN_AND_RATE_LIMITS: string[] = [
+  `ALTER TABLE platform_sessions ADD COLUMN IF NOT EXISTS step_up_at TIMESTAMPTZ`,
+  `ALTER TABLE platform_auth_challenges ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'login'`,
+  `CREATE TABLE IF NOT EXISTS platform_rate_limits (
+    bucket TEXT NOT NULL,
+    window_start TIMESTAMPTZ NOT NULL,
+    hits INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (bucket, window_start)
+  )`,
+  `CREATE INDEX IF NOT EXISTS platform_rate_limits_window_idx ON platform_rate_limits (window_start)`,
+];
+
 export const PLATFORM_MIGRATIONS: PlatformMigration[] = [
   { id: 1, name: 'baseline', statements: BASELINE },
   { id: 2, name: 'roles_and_security_log', statements: ROLES_AND_SECURITY_LOG },
+  { id: 3, name: 'fresh_sign_in_and_rate_limits', statements: FRESH_SIGN_IN_AND_RATE_LIMITS },
 ];
 
 export function migrationChecksum(migration: PlatformMigration): string {

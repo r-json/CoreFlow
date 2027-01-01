@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, isNull, ne } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, ne, type SQL } from 'drizzle-orm';
 import type { PlatformConfig } from '../config.js';
 import {
   generateId,
@@ -13,6 +13,7 @@ import {
   type PlatformUser,
 } from '../db/schema.js';
 import {
+  errorResponse,
   extractIpPrefix,
   isSecureOrigin,
   parseCookies,
@@ -20,7 +21,24 @@ import {
   SESSION_COOKIE_NAME,
 } from '../http.js';
 
+const HOUR_MS = 60 * 60 * 1000;
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 14; // 14 days
+const SESSION_IDLE_MS = 7 * 24 * HOUR_MS;
+const ADMIN_SESSION_MS = 12 * HOUR_MS;
+const FRESH_SIGN_IN_MS = 10 * 60 * 1000;
+
+const ago = (ms: number) => new Date(Date.now() - ms);
+
+/** Not signed out, not past its end date, and used in the last 7 days. */
+const isLive = (): SQL | undefined =>
+  and(
+    isNull(platformSessions.revokedAt),
+    gt(platformSessions.expiresAt, new Date()),
+    gt(platformSessions.lastSeenAt, ago(SESSION_IDLE_MS)),
+  );
+
+const adminSessionEnded = (role: PlatformUser['role'], session: PlatformSession) =>
+  role === 'ADMIN' && session.createdAt <= ago(ADMIN_SESSION_MS);
 
 export interface AuthenticatedContext {
   user: PlatformUser;
@@ -50,6 +68,7 @@ export async function createUserSession(
       userAgent: (request.headers.get('user-agent') ?? 'unknown').slice(0, 240),
       ipPrefix: extractIpPrefix(request),
       expiresAt,
+      stepUpAt: new Date(),
     })
     .returning();
 
@@ -57,16 +76,63 @@ export async function createUserSession(
     throw new Error('Failed to create user session.');
   }
 
-  const cookieHeader = serializeCookie(SESSION_COOKIE_NAME, rawToken, {
+  return { session, cookieHeader: buildSessionCookie(rawToken, session, request, config) };
+}
+
+function buildSessionCookie(
+  rawToken: string,
+  session: PlatformSession,
+  request: Request,
+  config: PlatformConfig,
+): string {
+  return serializeCookie(SESSION_COOKIE_NAME, rawToken, {
     httpOnly: true,
     secure: isSecureOrigin(config.appBaseUrl, request),
     sameSite: 'Lax',
     path: '/',
-    maxAge: SESSION_TTL_SECONDS,
+    maxAge: (session.expiresAt.getTime() - Date.now()) / 1000,
   });
-
-  return { session, cookieHeader };
 }
+
+/**
+ * Marks this session as freshly signed in, under a new token so a copy of the old one stops
+ * working. It does not extend the session. Call it only after checking that the same person signed
+ * in again. Returns null if the session ended or changed in the meantime.
+ */
+export async function refreshSession(
+  current: PlatformSession,
+  request: Request,
+  config: PlatformConfig,
+): Promise<string | null> {
+  const db = await ensurePlatformSchema(config.databaseUrl);
+  const rawToken = generateOpaqueToken(32);
+  const [session] = await db
+    .update(platformSessions)
+    .set({ tokenHash: hashSessionToken(rawToken, config.sessionSecret), stepUpAt: new Date() })
+    .where(
+      and(eq(platformSessions.id, current.id), eq(platformSessions.tokenHash, current.tokenHash), isLive()),
+    )
+    .returning();
+  return session ? buildSessionCookie(rawToken, session, request, config) : null;
+}
+
+export function isFreshSignIn(session: PlatformSession): boolean {
+  return session.stepUpAt !== null && session.stepUpAt > ago(FRESH_SIGN_IN_MS);
+}
+
+/** Uses up the fresh sign-in, so it allows one action. False if there is none left to use. */
+export async function consumeFreshSignIn(session: PlatformSession, config: PlatformConfig): Promise<boolean> {
+  const db = await ensurePlatformSchema(config.databaseUrl);
+  const used = await db
+    .update(platformSessions)
+    .set({ stepUpAt: null })
+    .where(and(eq(platformSessions.id, session.id), gt(platformSessions.stepUpAt, ago(FRESH_SIGN_IN_MS)), isLive()))
+    .returning();
+  return used.length > 0;
+}
+
+export const freshSignInRequired = (): Response =>
+  errorResponse(403, 'FRESH_SIGN_IN_REQUIRED', 'Please confirm it is you by signing in again.');
 
 export function buildClearSessionCookie(config: PlatformConfig, request?: Request): string {
   return serializeCookie(SESSION_COOKIE_NAME, '', {
@@ -101,15 +167,14 @@ export async function getAuthenticatedContext(
     .where(
       and(
         eq(platformSessions.tokenHash, tokenHash),
-        isNull(platformSessions.revokedAt),
-        gt(platformSessions.expiresAt, now),
+        isLive(),
         eq(platformUsers.status, 'ACTIVE'),
       ),
     )
     .limit(1);
 
   const row = rows[0];
-  if (!row) return null;
+  if (!row || adminSessionEnded(row.user.role, row.session)) return null;
 
   // Touch last_seen_at asynchronously / best-effort
   await db
@@ -148,22 +213,17 @@ export async function revokeOtherSessions(
   return revoked.length;
 }
 
-export async function listActiveSessions(userId: string, currentSessionId: string, config: PlatformConfig) {
+export async function listActiveSessions(user: PlatformUser, currentSessionId: string, config: PlatformConfig) {
   const db = await ensurePlatformSchema(config.databaseUrl);
-  const now = new Date();
   const rows = await db
     .select()
     .from(platformSessions)
     .where(
-      and(
-        eq(platformSessions.userId, userId),
-        isNull(platformSessions.revokedAt),
-        gt(platformSessions.expiresAt, now),
-      ),
+      and(eq(platformSessions.userId, user.id), isLive()),
     )
     .orderBy(desc(platformSessions.lastSeenAt));
 
-  return rows.map((s) => ({
+  return rows.filter((s) => !adminSessionEnded(user.role, s)).map((s) => ({
     id: s.id,
     userAgent: s.userAgent ?? 'Browser',
     ipPrefix: s.ipPrefix ?? 'unknown',

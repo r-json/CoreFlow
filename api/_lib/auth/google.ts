@@ -1,12 +1,16 @@
 import crypto from 'node:crypto';
+import { lt } from 'drizzle-orm';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import type { PlatformConfig } from '../config.js';
 import {
   generateOpaqueToken,
   pkceCodeChallenge,
+  sha256Hex,
   signPayload,
   verifySignedPayload,
 } from '../crypto/envelope.js';
+import { ensurePlatformSchema } from '../db/client.js';
+import { platformAuthChallenges } from '../db/schema.js';
 import type { VerifiedGoogleIdentity } from './onboarding.js';
 
 const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -18,9 +22,14 @@ const googleJwks = createRemoteJWKSet(GOOGLE_JWKS_URL);
 export interface OAuthStateCookie {
   state: string;
   codeVerifier: string;
+  nonce: string;
   returnTo: string;
   issuedAt: number;
 }
+
+const GIS_NONCE_TTL_MS = 15 * 60 * 1000;
+/** Longer than a code can be accepted, allowing for slow requests and servers whose clocks differ. */
+const KEEP_USED_NONCE_MS = GIS_NONCE_TTL_MS + 60 * 60 * 1000;
 
 export interface GisNonceCookie {
   nonce: string;
@@ -52,9 +61,33 @@ export function parseAndVerifyGisNonce(
   if (!signedCookie || !config.sessionSecret) return null;
   const parsed = verifySignedPayload<GisNonceCookie>(signedCookie, config.sessionSecret);
   if (!parsed || typeof parsed.nonce !== 'string' || !parsed.nonce) return null;
-  // Expire GIS nonce after 15 minutes
-  if (Date.now() - parsed.issuedAt > 15 * 60 * 1000) return null;
+  if (Date.now() - parsed.issuedAt > GIS_NONCE_TTL_MS) return null;
   return parsed;
+}
+
+/**
+ * Accepts each one-time code once. Clearing the cookie is not enough, because whoever copied it can
+ * send it again.
+ */
+export async function consumeGisNonce(cookie: GisNonceCookie, config: PlatformConfig): Promise<boolean> {
+  const db = await ensurePlatformSchema(config.databaseUrl);
+  const now = new Date();
+  const hash = sha256Hex(cookie.nonce);
+  await db.delete(platformAuthChallenges).where(lt(platformAuthChallenges.expiresAt, now));
+  const inserted = await db
+    .insert(platformAuthChallenges)
+    .values({
+      id: `gis_${hash}`,
+      stellarAddress: '',
+      nonce: hash,
+      message: '',
+      purpose: 'google_nonce',
+      expiresAt: new Date(cookie.issuedAt + KEEP_USED_NONCE_MS),
+      consumedAt: now,
+    })
+    .onConflictDoNothing()
+    .returning();
+  return inserted.length > 0;
 }
 
 export async function verifyGoogleIdToken(
@@ -118,12 +151,14 @@ export function createGoogleOAuthStart(config: PlatformConfig, returnTo = '/#/pa
 
   const state = generateOpaqueToken(24);
   const codeVerifier = generateOpaqueToken(32);
+  const nonce = generateOpaqueToken(24);
   const codeChallenge = pkceCodeChallenge(codeVerifier);
 
   const safeReturnTo = returnTo.startsWith('/#/') ? returnTo : '/#/payments';
   const payload: OAuthStateCookie = {
     state,
     codeVerifier,
+    nonce,
     returnTo: safeReturnTo,
     issuedAt: Date.now(),
   };
@@ -136,6 +171,7 @@ export function createGoogleOAuthStart(config: PlatformConfig, returnTo = '/#/pa
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('scope', 'openid email profile');
   url.searchParams.set('state', state);
+  url.searchParams.set('nonce', nonce);
   url.searchParams.set('code_challenge', codeChallenge);
   url.searchParams.set('code_challenge_method', 'S256');
   url.searchParams.set('prompt', 'select_account');
@@ -151,7 +187,7 @@ export function parseAndVerifyOAuthState(
   if (!signedCookie || !returnedState || !config.sessionSecret) return null;
   const parsed = verifySignedPayload<OAuthStateCookie>(signedCookie, config.sessionSecret);
   if (!parsed) return null;
-  if (parsed.state !== returnedState) return null;
+  if (parsed.state !== returnedState || !parsed.nonce) return null;
   // Expire OAuth state after 10 minutes
   if (Date.now() - parsed.issuedAt > 10 * 60 * 1000) return null;
   return parsed;
@@ -159,7 +195,7 @@ export function parseAndVerifyOAuthState(
 
 export async function exchangeGoogleCodeForIdentity(
   code: string,
-  codeVerifier: string,
+  { codeVerifier, nonce }: Pick<OAuthStateCookie, 'codeVerifier' | 'nonce'>,
   config: PlatformConfig,
 ): Promise<VerifiedGoogleIdentity> {
   if (!config.googleClientId || !config.googleClientSecret) {
@@ -191,5 +227,5 @@ export async function exchangeGoogleCodeForIdentity(
     throw new Error('Google OAuth response did not include an id_token.');
   }
 
-  return verifyGoogleIdToken(tokens.id_token, config);
+  return verifyGoogleIdToken(tokens.id_token, config, { expectedNonce: nonce });
 }

@@ -6,6 +6,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { SiteNav } from './components/landing/SiteNav';
 import { OnboardingTour } from './components/OnboardingTour';
 import { SignInModal } from './components/SignInModal';
+import { StepUpDialog } from './components/StepUpDialog';
 import { SiteFooter, type Theme } from './components/SiteFooter';
 import { ToastProvider } from './components/Toast';
 import { PAGE_REVEAL } from './lib/motion';
@@ -129,6 +130,7 @@ export function App() {
 
               <OnboardingTour />
               <SignInModal />
+              <StepUpDialog />
               <CommandPalette theme={theme} onThemeChange={setTheme} />
             </div>
           </ProgramsProvider>

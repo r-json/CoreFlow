@@ -13,6 +13,40 @@ export type GoogleAuthMode = 'pkce' | 'gis' | 'disabled';
 export const DEFAULT_PUBLIC_GOOGLE_CLIENT_ID =
   '573775814914-gjgeov29itc7dm1773bov72tni5oouq7.apps.googleusercontent.com';
 
+export interface RateLimit {
+  max: number;
+  seconds: number;
+}
+
+/** How often each thing may be done. RATE_LIMITS overrides single entries, e.g. `new_account=50/3600`. */
+export const LIMITS = {
+  // Per network. People behind one office, school or mobile carrier can share a network.
+  challenge: { max: 10, seconds: 60 },
+  sign_in: { max: 10, seconds: 60 },
+  new_account: { max: 10, seconds: 3600 },
+  // Per account.
+  retry_sponsorship: { max: 3, seconds: 600 },
+  export_key: { max: 3, seconds: 3600 },
+  save_draft: { max: 60, seconds: 3600 },
+  reveal_email: { max: 20, seconds: 3600 },
+  refused_sign_in_log: { max: 1, seconds: 3600 },
+} as const satisfies Record<string, RateLimit>;
+
+export type LimitName = keyof typeof LIMITS;
+
+/** Entries that cannot be read are left out, so the built-in limit stays in force. */
+function parseRateLimits(raw: string): Partial<Record<LimitName, RateLimit>> {
+  const out: Partial<Record<LimitName, RateLimit>> = {};
+  for (const entry of raw.split(',')) {
+    const [, name = '', max, seconds] = /^\s*(\w+)=(\d{1,6})\/(\d{1,5})\s*$/.exec(entry) ?? [];
+    const limit = { max: Number(max), seconds: Number(seconds) };
+    if (Object.hasOwn(LIMITS, name) && limit.max > 0 && limit.seconds > 0 && limit.seconds <= 86_400) {
+      out[name as LimitName] = limit;
+    }
+  }
+  return out;
+}
+
 /** True only when the site itself is served from this computer. */
 function isLoopbackUrl(url: string): boolean {
   try {
@@ -55,6 +89,9 @@ export interface PlatformConfig {
   adminProofEmails: string[];
   devAuthMode: boolean;
   isProduction: boolean;
+  rateLimits: Partial<Record<LimitName, RateLimit>>;
+  /** False when RATE_LIMIT_MODE=record: limits are counted and logged, but nobody is refused. */
+  enforceRateLimits: boolean;
 }
 
 export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): PlatformConfig {
@@ -150,6 +187,8 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
     adminProofEmails,
     devAuthMode,
     isProduction,
+    rateLimits: parseRateLimits(env.RATE_LIMITS ?? ''),
+    enforceRateLimits: env.RATE_LIMIT_MODE?.trim() !== 'record',
   };
 }
 
