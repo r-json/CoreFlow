@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as accountRoute from '../account/index.js';
 import * as walletRoute from '../account/wallet.js';
-import * as adminProofRoute from '../admin/onboarding-proof.js';
+import * as adminProofRoute from '../admin/[resource].js';
 import * as sessionRoute from '../auth/session.js';
 import * as varialRoute from '../auth/varial.js';
 import * as draftsRoute from '../drafts/index.js';

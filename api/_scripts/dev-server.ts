@@ -7,7 +7,7 @@ import * as sessionRoute from '../auth/session.js';
 import * as accountRoute from '../account/index.js';
 import * as walletRoute from '../account/wallet.js';
 import * as draftsRoute from '../drafts/index.js';
-import * as adminProofRoute from '../admin/onboarding-proof.js';
+import * as adminRoute from '../admin/[resource].js';
 
 type HandlerModule = Partial<Record<'GET' | 'POST' | 'PATCH' | 'DELETE' | 'PUT', (req: Request) => Promise<Response>>>;
 
@@ -20,7 +20,6 @@ const ROUTES: Record<string, HandlerModule> = {
   '/api/account': accountRoute,
   '/api/account/wallet': walletRoute,
   '/api/drafts': draftsRoute,
-  '/api/admin/onboarding-proof': adminProofRoute,
 };
 
 async function readBody(req: http.IncomingMessage): Promise<Buffer | undefined> {
@@ -39,7 +38,7 @@ const server = http.createServer(async (req, res) => {
     const rawUrl = req.url ?? '/';
     const parsed = new URL(rawUrl, `http://127.0.0.1:${port}`);
     const pathname = parsed.pathname.replace(/\/+$/, '') || '/';
-    const mod = ROUTES[pathname];
+    const mod: HandlerModule | undefined = pathname.startsWith('/api/admin/') ? adminRoute : ROUTES[pathname];
     const method = (req.method ?? 'GET').toUpperCase() as keyof HandlerModule;
 
     if (!mod || !mod[method]) {

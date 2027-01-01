@@ -107,6 +107,9 @@ export async function withTreasuryLock<T>(config: PlatformConfig, work: () => Pr
   }
 }
 
+export const SIGNUPS_PAUSED_MESSAGE =
+  'New Stellar accounts are paused for now. You can keep using CoreFlow and try again later.';
+
 export type TreasuryState = 'ok' | 'low' | 'paused';
 
 const STROOPS = 10_000_000n;
@@ -136,6 +139,31 @@ export async function readTreasuryStatus(config: PlatformConfig): Promise<Treasu
   const db = await ensurePlatformSchema(config.databaseUrl);
   const [row] = await db.select().from(platformSystemConfig).where(eq(platformSystemConfig.key, statusKey(config)));
   return (row?.valueJson as unknown as TreasuryStatus | undefined) ?? null;
+}
+
+/** A balance older than this is read again when someone opens the admin overview. */
+const STATUS_MAX_AGE_MS = 5 * 60 * 1000;
+
+/** The treasury's state, read from Stellar if the saved one is old. Falls back to the saved one. */
+export async function refreshTreasuryStatus(
+  publicKey: string | null,
+  config: PlatformConfig,
+): Promise<TreasuryStatus | null> {
+  const saved = await readTreasuryStatus(config);
+  if (!publicKey || (saved && Date.now() - Date.parse(saved.checkedAt) < STATUS_MAX_AGE_MS)) return saved;
+  try {
+    const server = horizonServer(config);
+    const read = Promise.all([server.loadAccount(publicKey), server.ledgers().order('desc').limit(1).call()]);
+    const [account, ledgers] = await Promise.race([
+      read,
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Stellar took too long to answer.')), 4_000).unref()),
+    ]);
+    await checkBalance(account, ledgers.records[0]!.base_reserve_in_stroops, config);
+    return await readTreasuryStatus(config);
+  } catch (err) {
+    logApiError('treasury_refresh_failed', err);
+    return saved;
+  }
 }
 
 async function checkBalance(
@@ -281,7 +309,7 @@ export async function submitFromTreasury(
       const newest = (await server.ledgers().order('desc').limit(1).call()).records[0];
       if (!newest) throw new Error('Stellar Horizon returned no ledgers.');
       if ((await checkBalance(account, newest.base_reserve_in_stroops, config)) === 'paused') {
-        throw new SignupWaitError('New Stellar accounts are paused for now. You can keep using CoreFlow and try again later.');
+        throw new SignupWaitError(SIGNUPS_PAUSED_MESSAGE);
       }
       const builder = new TransactionBuilder(account, {
         fee: String(Math.max(newest.base_fee_in_stroops, 500)),

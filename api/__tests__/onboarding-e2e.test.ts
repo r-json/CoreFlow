@@ -16,7 +16,7 @@ import * as varialRoute from '../auth/varial.js';
 import * as accountRoute from '../account/index.js';
 import * as walletRoute from '../account/wallet.js';
 import * as draftsRoute from '../drafts/index.js';
-import * as adminProofRoute from '../admin/onboarding-proof.js';
+import * as adminProofRoute from '../admin/[resource].js';
 
 describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & proof lifecycle', () => {
   const kek = randomBytes(32).toString('hex');

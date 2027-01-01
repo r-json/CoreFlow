@@ -2,7 +2,7 @@ import { asc, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as accountRoute from '../account/index.js';
 import * as walletRoute from '../account/wallet.js';
-import * as adminProofRoute from '../admin/onboarding-proof.js';
+import * as adminProofRoute from '../admin/[resource].js';
 import { recordSecurityEvent, requestIdOf, verifySecurityLog } from '../_lib/audit.js';
 import { getPlatformConfig } from '../_lib/config.js';
 import type { PlatformDb } from '../_lib/db/client.js';

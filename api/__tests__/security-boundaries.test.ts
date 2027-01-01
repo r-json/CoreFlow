@@ -6,7 +6,7 @@ import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as accountRoute from '../account/index.js';
 import * as walletRoute from '../account/wallet.js';
-import * as adminProofRoute from '../admin/onboarding-proof.js';
+import * as adminProofRoute from '../admin/[resource].js';
 import * as googleCallback from '../auth/google/callback.js';
 import * as googleStart from '../auth/google/start.js';
 import * as sessionRoute from '../auth/session.js';
