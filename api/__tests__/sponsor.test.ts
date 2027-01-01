@@ -13,7 +13,13 @@ describe('Stellar sponsor network guardrails & address validation', () => {
     expect(blockedMainnet.stellarNetwork).toBe('mainnet');
     expect(() => assertNetworkSponsorAllowed(blockedMainnet)).toThrow(/COREFLOW_ALLOW_MAINNET=1/);
 
-    const allowedMainnet = getPlatformConfig({ STELLAR_NETWORK: 'mainnet', COREFLOW_ALLOW_MAINNET: '1' });
+    const allowedMainnet = getPlatformConfig({
+      STELLAR_NETWORK: 'mainnet',
+      COREFLOW_ALLOW_MAINNET: '1',
+      SESSION_SECRET: 'a'.repeat(64),
+      WALLET_ENCRYPTION_KEY: 'b'.repeat(64),
+      STELLAR_SPONSOR_SECRET: Keypair.random().secret(),
+    });
     expect(() => assertNetworkSponsorAllowed(allowedMainnet)).not.toThrow();
   });
 

@@ -139,7 +139,7 @@ describe('Onboarding resilience: retries, races, partial signups and error hygie
 
     // The record that outlives the account must not identify its owner.
     const [row] = await db.select().from(schema.platformSponsoredSignups);
-    expect(Object.keys(row!).sort()).toEqual(['createdAt', 'id', 'network']);
+    expect(Object.keys(row!).sort()).toEqual(['createdAt', 'id', 'lane', 'network']);
   });
 
   it('still opens wallets created under the derived key after WALLET_ENCRYPTION_KEY is set', () => {

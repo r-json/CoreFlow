@@ -57,7 +57,7 @@ describe('Versioned database changes', () => {
       { id: 'usr_old2', email: 'old2@example.com', role: 'USER', status: 'ACTIVE', signupCommitmentSalt: 'salt2' },
     ]);
     expect(users[0]!.auditRef).not.toBe(users[1]!.auditRef);
-    expect((await pglite.query('SELECT * FROM platform_wallets')).rows).toEqual(before);
+    expect((await pglite.query('SELECT * FROM platform_wallets')).rows).toMatchObject(before);
     expect((await pglite.query('SELECT * FROM platform_audit_events')).rows).toHaveLength(1);
   });
 

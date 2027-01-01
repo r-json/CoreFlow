@@ -71,28 +71,6 @@ export async function ensurePlatformSchema(databaseUrl: string): Promise<Platfor
   return holder.db;
 }
 
-/**
- * Serializes Stellar Sponsor Treasury submissions on TCP PostgreSQL via advisory lock,
- * while remaining compatible with stateless Neon HTTP connections (paired with tx_bad_seq retry).
- */
-export async function withSponsorSerialization<T>(databaseUrl: string, fn: () => Promise<T>): Promise<T> {
-  const holder = getDb(databaseUrl);
-  if (holder.isNeonHttp || !holder.pool) {
-    return fn();
-  }
-  const client = await holder.pool.connect();
-  try {
-    await client.query(`SELECT pg_advisory_lock(hashtext('coreflow_stellar_sponsor_v1'))`);
-    return await fn();
-  } finally {
-    try {
-      await client.query(`SELECT pg_advisory_unlock(hashtext('coreflow_stellar_sponsor_v1'))`);
-    } finally {
-      client.release();
-    }
-  }
-}
-
 export async function closeDb(): Promise<void> {
   if (cached?.pool) {
     await cached.pool.end();

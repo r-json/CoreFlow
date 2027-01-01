@@ -1,9 +1,21 @@
 import { getPlatformConfig } from './_lib/config.js';
 import { jsonResponse, logApiError } from './_lib/http.js';
+import { readTreasuryStatus } from './_lib/stellar/treasury.js';
 
-export async function GET(): Promise<Response> {
+/**
+ * `?check=sponsor` adds the treasury's state at the last sign-up, for an uptime monitor to watch. The
+ * reply is kept at Vercel's edge for 15 minutes, so a busy monitor does not keep the database awake.
+ */
+export async function GET(request?: Request): Promise<Response> {
   try {
     const config = getPlatformConfig();
+    if (request && new URL(request.url).searchParams.get('check') === 'sponsor') {
+      const status = config.databaseUrl ? await readTreasuryStatus(config) : null;
+      return jsonResponse(
+        { ok: true, network: config.stellarNetwork, sponsorStatus: status?.state ?? 'unknown', checkedAt: status?.checkedAt ?? null },
+        { headers: { 'Cache-Control': 'public, max-age=0, s-maxage=900' } },
+      );
+    }
     return jsonResponse({
       ok: true,
       service: 'coreflow-platform-api',

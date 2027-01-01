@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { Keypair, StrKey } from '@stellar/stellar-sdk';
-import { and, count, eq, gte, inArray, lt, ne, or } from 'drizzle-orm';
+import { and, eq, inArray, lt, ne, or, sql } from 'drizzle-orm';
 import { recordSecurityEvent } from '../audit.js';
-import { explorerAccountUrl, type PlatformConfig } from '../config.js';
+import { assertNetworkSponsorAllowed, explorerAccountUrl, type PlatformConfig } from '../config.js';
 import {
   computeSignupCommitment,
   encryptSeedEnvelope,
@@ -11,7 +11,7 @@ import {
   sha256Hex,
 } from '../crypto/envelope.js';
 import { openWalletSeed } from '../crypto/wallet-key.js';
-import { ensurePlatformSchema, withSponsorSerialization } from '../db/client.js';
+import { ensurePlatformSchema } from '../db/client.js';
 import {
   DEFAULT_CHECKLIST,
   platformAuditEvents,
@@ -27,8 +27,10 @@ import {
   keypairFromRawSeed,
   liveHorizonSponsorTransport,
   resolveEffectiveSponsorSecret,
+  type SponsorProvisionResult,
   type SponsorTransport,
 } from '../stellar/sponsor.js';
+import { SignupRefusedError, SignupUnconfirmedError, SignupWaitError, withTreasuryLock } from '../stellar/treasury.js';
 import { bootstrapAdmin } from './access.js';
 
 export interface VerifiedGoogleIdentity {
@@ -127,36 +129,40 @@ export async function recordAuditEvent(
   });
 }
 
-/**
- * How long a SUBMITTED wallet is left to the request that claimed it. Signup transactions expire
- * after 60 seconds, so past this window the earlier attempt has either landed or never will.
- */
+/** How long a SUBMITTED wallet is left to the request that claimed it. */
 const SUBMISSION_LEASE_MS = 2 * 60 * 1000;
 
+/** Another request took over this wallet, so this one must not send anything. */
+class TakenOverError extends Error {}
+
 /**
- * Idempotently logs the on-chain Stellar signup transaction for a user's primary wallet:
- * - Google (`EMBEDDED_ENCRYPTED`): CAP-33 sponsored `createAccount(0 XLM)` + `Memo.hash`.
- * - Varial (`VARIAL_SELF_CUSTODY`): Sponsor registration tx (1 stroop marker / Testnet activate) + `Memo.hash`.
- * Guarantees every single new account (Google or Varial) has an immutable Stellar transaction proof.
+ * Creates or registers the user's primary wallet on Stellar, with one sponsored transaction that
+ * carries `Memo.hash(commitment)`. Safe to call again at any time, from several servers at once:
+ *
+ * 1. Claim the wallet. Only the newest claim may write to it.
+ * 2. Settle what an earlier attempt sent. Nothing new is built while that could still land.
+ * 3. Take a place in the daily limit.
+ * 4. Save the signed transaction, then send it, one at a time across all servers.
+ *
+ * A place is given back only when its transaction certainly did not land.
  */
 export async function provisionSponsoredAccountForWallet(
   wallet: PlatformWallet,
   config: PlatformConfig,
   transport: SponsorTransport = liveHorizonSponsorTransport,
 ): Promise<PlatformWallet> {
-  if (wallet.provisioningStatus === 'CONFIRMED' && wallet.signupTxHash) {
-    return wallet;
-  }
-  if (!wallet.commitmentHash) {
-    throw new Error('Wallet is missing signup commitment hash.');
-  }
+  if (wallet.provisioningStatus === 'CONFIRMED' && wallet.signupTxHash) return wallet;
+  const commitmentHashHex = wallet.commitmentHash;
+  if (!commitmentHashHex) throw new Error('Wallet is missing signup commitment hash.');
 
   const db = await ensurePlatformSchema(config.databaseUrl);
+  const current = async () =>
+    (await db.select().from(platformWallets).where(eq(platformWallets.id, wallet.id)).limit(1))[0] ?? wallet;
 
-  // Claim the wallet atomically so that parallel sign-ins or retries submit only one transaction.
+  const attempt = generateId('sat');
   const [claimed] = await db
     .update(platformWallets)
-    .set({ provisioningStatus: 'SUBMITTED', provisioningError: null, updatedAt: new Date() })
+    .set({ provisioningStatus: 'SUBMITTED', provisioningError: null, signupAttempt: attempt, updatedAt: new Date() })
     .where(
       and(
         eq(platformWallets.id, wallet.id),
@@ -170,96 +176,90 @@ export async function provisionSponsoredAccountForWallet(
       ),
     )
     .returning();
-  if (!claimed) {
-    const [current] = await db.select().from(platformWallets).where(eq(platformWallets.id, wallet.id)).limit(1);
-    return current ?? wallet;
-  }
+  if (!claimed) return current();
 
-  // Guard daily sponsor ceiling (rolling 24h window). Counted separately from wallets, which
-  // disappear when an account is deleted.
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const [daily] = await db
-    .select({ total: count() })
-    .from(platformSponsoredSignups)
-    .where(
-      and(
-        eq(platformSponsoredSignups.network, config.stellarNetwork),
-        gte(platformSponsoredSignups.createdAt, since),
-      ),
-    );
-  if ((daily?.total ?? 0) >= config.maxDailySponsoredSignups) {
-    const [updated] = await db
+  const mine = and(eq(platformWallets.id, wallet.id), eq(platformWallets.signupAttempt, attempt));
+  let reservation = claimed.signupReservation;
+
+  const saveSigned = async (signupEnvelopeXdr: string | null) => {
+    const saved = await db
       .update(platformWallets)
-      .set({
-        provisioningStatus: 'FAILED_RETRYABLE',
-        provisioningError: `Daily sponsored signup ceiling (${config.maxDailySponsoredSignups}) reached. Please retry later.`,
-        updatedAt: new Date(),
-      })
-      .where(eq(platformWallets.id, wallet.id))
+      .set({ signupEnvelopeXdr, updatedAt: new Date() })
+      .where(mine)
       .returning();
-    return updated ?? wallet;
-  }
+    if (saved.length === 0) throw new TakenOverError();
+  };
+  /** Only after the transaction is known to be dead, or was never signed. */
+  const giveBackPlace = async () => {
+    const [released] = await db
+      .update(platformWallets)
+      .set({ signupEnvelopeXdr: null, signupReservation: null })
+      .where(mine)
+      .returning();
+    if (!released) throw new TakenOverError();
+    if (reservation) await db.delete(platformSponsoredSignups).where(eq(platformSponsoredSignups.id, reservation));
+    reservation = null;
+  };
+  const lane = wallet.custodyMode === 'VARIAL_SELF_CUSTODY' ? 'varial' : 'google';
+  const takePlace = async () => {
+    const id = generateId('sps');
+    const max = config.maxDailySponsoredSignups;
+    const laneMax = lane === 'varial' ? Math.ceil(max / 2) : max;
+    const { rows } = await db.execute<{ answer: string }>(
+      sql`SELECT platform_reserve_signup(${wallet.id}, ${attempt}, ${id}, ${config.stellarNetwork}, ${lane}, ${max}::int, ${laneMax}::int) AS answer`,
+    );
+    const answer = rows[0]?.answer;
+    if (answer === 'TAKEN_OVER') throw new TakenOverError();
+    if (answer !== 'OK') {
+      logApiEvent('sponsored_signup_limit_reached', { lane, max, answer: answer ?? 'none' });
+      throw new SignupWaitError(
+        `Daily sponsored signup ceiling (${answer === 'LANE_FULL' ? laneMax : max}) reached. Please retry later.`,
+      );
+    }
+    reservation = id;
+  };
 
   try {
-    const effectiveSponsorSecret =
+    const sponsorSecret =
       transport === liveHorizonSponsorTransport
         ? await resolveEffectiveSponsorSecret(config)
         : config.stellarSponsorSecret;
-    const effectiveConfig: PlatformConfig =
-      effectiveSponsorSecret !== config.stellarSponsorSecret
-        ? { ...config, stellarSponsorSecret: effectiveSponsorSecret }
-        : config;
+    const live: PlatformConfig = { ...config, stellarSponsorSecret: sponsorSecret };
 
-    // An earlier attempt can have landed even though its response never reached us.
-    const recovered =
-      wallet.provisioningStatus === 'PENDING'
-        ? null
-        : await transport.findExistingRegistration?.(
-            { userPublicKey: wallet.publicKey, commitmentHashHex: wallet.commitmentHash },
-            effectiveConfig,
-          );
-
-    let result;
-    if (recovered) {
-      result = recovered;
-    } else if (wallet.custodyMode === 'EMBEDDED_ENCRYPTED') {
-      if (!wallet.encryptedSeedBlob) {
-        throw new Error('Managed embedded wallet is missing encrypted seed blob.');
-      }
-      const aad = `${wallet.userId}:${wallet.publicKey}`;
-      const rawSeed = openWalletSeed(wallet.encryptedSeedBlob, aad, config);
-      const userKeypair = keypairFromRawSeed(rawSeed);
-      rawSeed.fill(0);
-
-      if (userKeypair.publicKey() !== wallet.publicKey) {
-        throw new Error('Decrypted keypair public key mismatch.');
-      }
-
-      result = await withSponsorSerialization(config.databaseUrl, () =>
-        transport.submitSponsoredCreateAccount(
-          {
-            userKeypair,
-            commitmentHashHex: wallet.commitmentHash!,
-          },
-          effectiveConfig,
-        ),
-      );
-    } else if (wallet.custodyMode === 'VARIAL_SELF_CUSTODY') {
-      result = await withSponsorSerialization(config.databaseUrl, () =>
-        transport.submitWalletRegistrationTx(
-          {
-            userPublicKey: wallet.publicKey,
-            commitmentHashHex: wallet.commitmentHash!,
-          },
-          effectiveConfig,
-        ),
-      );
-    } else {
-      throw new Error(`Unsupported custody mode for on-chain signup provisioning: ${wallet.custodyMode}`);
+    let result: SponsorProvisionResult | null = null;
+    if (claimed.signupEnvelopeXdr) {
+      if (!transport.settle) throw new SignupUnconfirmedError();
+      result = await transport.settle(claimed.signupEnvelopeXdr, live);
+    } else if (wallet.provisioningStatus !== 'PENDING') {
+      // Attempts from before signed transactions were saved.
+      result =
+        (await transport.findExistingRegistration?.({ userPublicKey: wallet.publicKey, commitmentHashHex }, live)) ?? null;
     }
 
-    await db.insert(platformSponsoredSignups).values({ id: generateId('sps'), network: result.network });
+    if (result && !reservation) {
+      await db.insert(platformSponsoredSignups).values({ id: generateId('sps'), network: result.network, lane });
+    } else if (!result) {
+      if (reservation || claimed.signupEnvelopeXdr) await giveBackPlace();
+      await takePlace();
+      result = await withTreasuryLock(config, () => {
+        if (wallet.custodyMode === 'VARIAL_SELF_CUSTODY') {
+          return transport.submitWalletRegistrationTx(
+            { userPublicKey: wallet.publicKey, commitmentHashHex, onSigned: saveSigned },
+            live,
+          );
+        }
+        if (wallet.custodyMode !== 'EMBEDDED_ENCRYPTED' || !wallet.encryptedSeedBlob) {
+          throw new Error(`Cannot set up a wallet with custody mode ${wallet.custodyMode} on Stellar.`);
+        }
+        const rawSeed = openWalletSeed(wallet.encryptedSeedBlob, `${wallet.userId}:${wallet.publicKey}`, config);
+        const userKeypair = keypairFromRawSeed(rawSeed);
+        rawSeed.fill(0);
+        if (userKeypair.publicKey() !== wallet.publicKey) throw new Error('Decrypted keypair public key mismatch.');
+        return transport.submitSponsoredCreateAccount({ userKeypair, commitmentHashHex, onSigned: saveSigned }, live);
+      });
+    }
 
+    // It is on the ledger, so this is true whichever request found out.
     const [confirmed] = await db
       .update(platformWallets)
       .set({
@@ -270,50 +270,46 @@ export async function provisionSponsoredAccountForWallet(
         sponsorPublicKey: result.sponsorPublicKey,
         network: result.network,
         provisioningError: null,
+        signupAttempt: null,
+        signupReservation: null,
+        signupEnvelopeXdr: null,
         updatedAt: new Date(),
       })
-      .where(eq(platformWallets.id, wallet.id))
+      .where(and(eq(platformWallets.id, wallet.id), ne(platformWallets.provisioningStatus, 'CONFIRMED')))
       .returning();
+    if (!confirmed) return current();
 
-    await recordAuditEvent(
-      wallet.userId,
-      'STELLAR_SIGNUP_TX_CONFIRMED',
-      {
-        publicKey: wallet.publicKey,
-        custodyMode: wallet.custodyMode,
-        registrationMode: result.registrationMode,
-        txHash: result.txHash,
-        ledger: result.ledger,
-        network: result.network,
-      },
-      config,
-    );
-
-    logApiEvent('stellar_signup_tx_confirmed', {
-      userId: wallet.userId,
+    const details = {
       publicKey: wallet.publicKey,
       registrationMode: result.registrationMode,
       txHash: result.txHash,
       ledger: result.ledger,
       network: result.network,
-    });
-
-    return confirmed ?? wallet;
+    };
+    await recordAuditEvent(
+      wallet.userId,
+      'STELLAR_SIGNUP_TX_CONFIRMED',
+      { ...details, custodyMode: wallet.custodyMode },
+      config,
+    );
+    logApiEvent('stellar_signup_tx_confirmed', { userId: wallet.userId, ...details });
+    return confirmed;
   } catch (err) {
+    if (err instanceof TakenOverError) return current();
     const reason = redactDbParams(err instanceof Error ? err.message : String(err));
     logApiError('stellar_signup_tx_failed', err, { userId: wallet.userId, publicKey: wallet.publicKey });
-
+    try {
+      // Any other failure with a saved transaction leaves it in place, for the next attempt to settle.
+      if (err instanceof SignupRefusedError || !(await current()).signupEnvelopeXdr) await giveBackPlace();
+    } catch (cleanup) {
+      if (!(cleanup instanceof TakenOverError)) logApiError('signup_place_release_failed', cleanup);
+    }
     const [failed] = await db
       .update(platformWallets)
-      .set({
-        provisioningStatus: 'FAILED_RETRYABLE',
-        provisioningError: reason.slice(0, 500),
-        updatedAt: new Date(),
-      })
-      .where(and(eq(platformWallets.id, wallet.id), ne(platformWallets.provisioningStatus, 'CONFIRMED')))
+      .set({ provisioningStatus: 'FAILED_RETRYABLE', provisioningError: reason.slice(0, 500), updatedAt: new Date() })
+      .where(mine)
       .returning();
-
-    return failed ?? wallet;
+    return failed ?? current();
   }
 }
 
@@ -478,6 +474,7 @@ export async function onboardOrLoginGoogleUser(
   requestId: string = randomUUID(),
   network?: string,
 ): Promise<{ user: PlatformUser; primaryWallet: PlatformWallet; isNewUser: boolean }> {
+  assertNetworkSponsorAllowed(config);
   const db = await ensurePlatformSchema(config.databaseUrl);
   const findUser = async () => {
     const rows = await db
@@ -551,6 +548,7 @@ export async function onboardOrLoginVarialUser(
   requestId: string = randomUUID(),
   network?: string,
 ): Promise<{ user: PlatformUser; primaryWallet: PlatformWallet; isNewUser: boolean }> {
+  assertNetworkSponsorAllowed(config);
   const normalizedAddr = stellarPublicKey.trim();
   if (!StrKey.isValidEd25519PublicKey(normalizedAddr)) {
     throw new Error('Invalid Stellar G... public key.');

@@ -11,7 +11,7 @@
 | `api/` | Self-contained Vercel Node.js Fluid Compute Functions (`api/package.json` + 9 Web API route handlers + `api/_lib/` shared modules) | New onboarding platform backend; zero collision with frozen `src/` or `prisma/`. |
 | `api/_lib/db/` | Drizzle ORM PostgreSQL schema (`platform_*` tables incl. `platform_auth_challenges`), numbered SQL changes applied once each (`platform_schema_migrations`), dual Neon Serverless (`@neondatabase/serverless`) + local `pg` driver | Uses `platform_*` table prefix to isolate completely from legacy Prisma tables. |
 | `api/_lib/crypto/` | Envelope encryption (`AES-256-GCM` per-user DEK wrapped by versioned KEK), SEP-53 Ed25519 signature verifier, session token hashing, privacy-preserving signup commitment hashing | Never logs or returns plaintext secrets except on explicit confirmed user key export. |
-| `api/_lib/stellar/` | CAP-33 Sponsored Reserves account creator (Google) + Varial on-chain registration relayer (`submitWalletRegistrationTx`) + `Memo.hash` proof commitment, Horizon client, sequence-lock retry logic, Mainnet safety guards | Defaults strictly to Stellar Testnet; Mainnet requires `COREFLOW_ALLOW_MAINNET=1` + daily cap. |
+| `api/_lib/stellar/` | CAP-33 Sponsored Reserves account creator (Google) + Varial on-chain registration relayer (`submitWalletRegistrationTx`) + `Memo.hash` proof commitment, Horizon client, treasury lock, recovery of lost replies, balance floor, Mainnet safety guards | Defaults strictly to Stellar Testnet; Mainnet requires `COREFLOW_ALLOW_MAINNET=1`, its own explicit keys and the daily cap. |
 | `apps/workbench/` | Upgraded Vite + React 19 platform: dual Google + Varial (`@stellar/varial-sdk@7.0.0`) Sign-In Modal, Guided/Pro Compose UX, `#/workspace`, `#/account` (CRUD + Key Export + PQ ML-DSA-65 Lab + Account Erasure), Interactive 5-Step Walkthrough & Setup Checklist | Preserves zero-external-request Offline Mode on `/#/evidence` and all existing Vitest + Playwright gates. |
 | `src/`, `prisma/`, `contracts/core-flow/`, `packages/*`, `docs/kit/claim-format.md` | Frozen Instawards `v0.2.0-alpha` & legacy payroll reference app | **ZERO MODIFICATIONS.** |
 
@@ -21,7 +21,7 @@
 
 | Endpoint | Methods | Purpose |
 |---|---|---|
-| `/api/health` | `GET` | Platform status, active Stellar network (`testnet`/`mainnet`), Google OAuth, Varial SEP-53 & Sponsor readiness flags, `pqReady: true`. |
+| `/api/health` | `GET` | Platform status, active Stellar network (`testnet`/`mainnet`), Google OAuth, Varial SEP-53 & Sponsor readiness flags, `pqReady: true`. `?check=sponsor` returns only the treasury's state (`ok`, `low`, `paused`) at the last sign-up, kept for 15 minutes. |
 | `/api/auth/google/start` | `GET` | Starts Google OAuth 2.0 Authorization Code + PKCE flow (`state` + `code_verifier` signed in `HttpOnly` cookie). Supports demo sign-in on a developer's own computer only, when `COREFLOW_DEV_AUTH_MODE=1`. |
 | `/api/auth/google/callback` | `GET` | Validates PKCE + exchanges Google code → verifies email → idempotently creates user, AES-256-GCM encrypted Stellar `G...` keypair, and submits CAP-33 sponsored account + signup commitment tx → sets `HttpOnly; Secure; SameSite=Lax` cookie → redirects to `/#/workspace?welcome=1` (new) or `/#/workspace` (returning). |
 | `/api/auth/varial` | `POST` | Self-custodial Varial Wallet (`@stellar/varial-sdk`) authentication: `{ action: "challenge", address, purpose? }` issues a single-use, domain-bound, 5-minute expiring SEP-53 message challenge that works only in the browser that asked for it; `{ action: "verify", challengeId, address, signedMessage }` consumes the challenge atomically and verifies the Ed25519 SEP-53 signature. `purpose` is `login` (default), `step_up` (confirm a sensitive action) or `link_address` (add a second address to the signed-in account). Sign-in logs a Stellar registration tx (`Memo.hash`) on first signup, and sets an `HttpOnly` session cookie. |
@@ -82,6 +82,20 @@
 - The database refuses to edit or delete records, and each one includes the hash of the one before. `verifySecurityLog` finds edited or missing records. Someone with full control of the database could still rebuild the whole chain or cut off its end, so keep a copy of the latest count and hash somewhere else.
 - A sensitive action does not go ahead if its record cannot be written.
 
+**Sponsor treasury** (`api/_lib/stellar/treasury.ts`):
+
+- **Daily limit.** A place is taken in the same database step that counts it, so simultaneous sign-ups cannot pass the limit. Wallet sign-ups (Varial) may use at most half, because new wallets cost nothing to make. A place is given back only when its transaction certainly did not land.
+- **One at a time.** Stellar accepts one transaction per account per ledger. A lock in the database (`platform_locks`) lets one server send at a time and expires after 60 seconds if that server stops. A sign-up waits up to 20 seconds, then asks the person to try again.
+- **Lost replies.** The signed transaction is saved before it is sent. If the reply is lost, the next attempt follows [Stellar's guide](https://developers.stellar.org/docs/data/apis/horizon/api-reference/errors/error-handling): it asks the ledger what happened, sends the same transaction again while it could still land, and builds a new one only when the first never will.
+- **Balance floor.** New accounts pause when the spendable balance reaches `SPONSOR_BALANCE_FLOOR_XLM`, and the status turns `low` at twice that. Spendable means after the reserves the treasury must keep: each sponsored account holds 1 XLM. Sign-in still works while sign-ups are paused, and the account is set up on a later retry.
+
+**Changing the wallet key:**
+
+1. Move the current `WALLET_ENCRYPTION_KEY` value to `WALLET_ENCRYPTION_KEYS_PREVIOUS`. Set a new `WALLET_ENCRYPTION_KEY`, then redeploy. If no key was set before, leave the previous list empty and keep the older secret it was derived from unchanged.
+2. Run `npm --prefix api run keys:check` with the production settings. It prints counts, never keys.
+3. Run `npm --prefix api run keys:move`. It can be stopped and repeated. Each new copy is opened and compared with its address before it replaces the old one.
+4. Only when it reports that everything opens with the current key alone, remove the previous key. Database backups made before the move still need it, so keep an offline copy for as long as you keep those backups.
+
 ---
 
 ## 3. Environment Variables (`.env.workbench.example`)
@@ -92,11 +106,13 @@ Never commit real values. Copy `.env.workbench.example` to `.env.local` for loca
 - `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET` — Google Cloud OAuth 2.0 Web Client credentials (Authorized redirect URI: `https://coreflow.asia/api/auth/google/callback` and `http://localhost:5173/api/auth/google/callback`; Authorized JavaScript origins: `https://coreflow.asia` and `http://localhost:5173`). Both sign-in modes need the origins: with a client secret, sign-in uses the redirect, but confirming a sensitive action always uses Google's popup button.
 - `APP_BASE_URL` — Public origin (`https://coreflow.asia` in production; `http://localhost:5173` locally).
 - `SESSION_SECRET` — 32+ byte hex secret for signing OAuth state cookies and session integrity.
-- `WALLET_ENCRYPTION_KEY` — 64 hex chars (32-byte AES-256-GCM KEK) for envelope-encrypting embedded Stellar seeds (`WALLET_ENCRYPTION_KEY_VERSION=v1`). If it is unset on Testnet, the key is derived from another server secret (`AUTH_SECRET`, `ORACLE_SECRET_KEY`, `CRON_SECRET` or `DATABASE_URL`, in that order). Setting it later is safe: older wallets are still opened with the derived key, so keep that older secret unchanged.
+- `WALLET_ENCRYPTION_KEY` — 64 hex chars (32-byte AES-256-GCM KEK) for envelope-encrypting embedded Stellar seeds (`WALLET_ENCRYPTION_KEY_VERSION=v1`). If it is unset on Testnet, the key is derived from another server secret (`AUTH_SECRET`, `ORACLE_SECRET_KEY`, `CRON_SECRET` or `DATABASE_URL`, in that order). Setting it later is safe: older wallets are still opened with the derived key, so keep that older secret unchanged until `keys:move` has finished.
+- `WALLET_ENCRYPTION_KEYS_PREVIOUS` — Optional. Earlier wallet keys, separated by commas, kept while wallets move to the current one. See "Changing the wallet key".
 - `STELLAR_NETWORK` — `testnet` (default) or `mainnet`.
 - `STELLAR_SPONSOR_SECRET` — Funded Stellar `S...` Sponsor Treasury key paying CAP-33 reserves & fees (on Testnet, fund free via Friendbot).
-- `COREFLOW_ALLOW_MAINNET` — Must explicitly be set to `1` alongside `STELLAR_NETWORK=mainnet` to unlock Mainnet sponsoring.
-- `MAX_DAILY_SPONSORED_SIGNUPS` — Daily sponsor budget guardrail (default `200`). Counted in `platform_sponsored_signups`, which keeps no user data and is not reduced by account deletion.
+- `COREFLOW_ALLOW_MAINNET` — Must explicitly be set to `1` alongside `STELLAR_NETWORK=mainnet` to unlock Mainnet. `SESSION_SECRET`, `WALLET_ENCRYPTION_KEY` and `STELLAR_SPONSOR_SECRET` must be set too: nothing is derived there, and sign-in is refused if one is missing.
+- `MAX_DAILY_SPONSORED_SIGNUPS` — Daily sponsor budget guardrail (default `200`). Counted in `platform_sponsored_signups`, which keeps no user data and is not reduced by account deletion. Wallet sign-ups may use at most half.
+- `SPONSOR_BALANCE_FLOOR_XLM` — Spendable XLM at which new sponsored accounts pause (default `25`).
 - `ADMIN_PROOF_EMAILS` — Comma-separated Google accounts that may become the first admin. There is no default. Once an active admin exists, roles in the database decide and this list does nothing.
 - `ADMIN_PROOF_SECRET` — Optional bearer secret for the same export without email addresses. No other secret is accepted in its place.
 - `RATE_LIMITS` — Optional. Replaces single limits as `name=count/seconds`, separated by commas (periods up to 86400 seconds). Entries it cannot read are ignored and the default stays.
