@@ -17,14 +17,16 @@ import {
   logApiEvent,
   OAUTH_STATE_COOKIE_NAME,
   parseCookies,
+  readJsonBody,
   redirectResponse,
+  rejectCrossSite,
   serializeCookie,
 } from '../../_lib/http.js';
 
 const gisCallbackSchema = z.object({
   credential: z.string().min(20),
   returnTo: z.string().optional(),
-});
+}).strict();
 
 /**
  * Verifies a Google Identity Services (GIS) RS256 OIDC ID Token directly against Google's
@@ -33,6 +35,8 @@ const gisCallbackSchema = z.object({
  */
 export async function POST(request: Request): Promise<Response> {
   const config = getPlatformConfig();
+  const refused = rejectCrossSite(request, config.appBaseUrl);
+  if (refused) return refused;
   const clearNonceCookie = serializeCookie(GIS_NONCE_COOKIE_NAME, '', {
     httpOnly: true,
     secure: isSecureOrigin(config.appBaseUrl, request),
@@ -49,8 +53,9 @@ export async function POST(request: Request): Promise<Response> {
     jsonResponse({ ok: false, error: { code, message } }, { status, cookies: [clearNonceCookie] });
 
   try {
-    const raw = await request.json().catch(() => null);
-    const parsed = gisCallbackSchema.safeParse(raw);
+    const body = await readJsonBody(request);
+    if (!body.ok) return body.response;
+    const parsed = gisCallbackSchema.safeParse(body.value);
     if (!parsed.success) {
       return errorResponse(400, 'INVALID_CREDENTIAL', 'Missing Google ID token credential.');
     }

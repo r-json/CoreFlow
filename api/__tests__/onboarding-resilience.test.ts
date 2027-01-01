@@ -244,7 +244,7 @@ describe('Onboarding resilience: retries, races, partial signups and error hygie
       return googleCallback.POST(
         new Request(`${ORIGIN}/api/auth/google/callback`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', cookie: `cf_gis_nonce=${signedNonceCookie}` },
+          headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin', cookie: `cf_gis_nonce=${signedNonceCookie}` },
           body: JSON.stringify({ credential: 'x'.repeat(40) }),
         }),
       );
@@ -295,6 +295,7 @@ describe('Onboarding resilience: retries, races, partial signups and error hygie
     const res = await varialRoute.POST(
       new Request(`${ORIGIN}/api/auth/varial`, {
         method: 'POST',
+        headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({ action: 'challenge', address }),
       }),
     );
@@ -312,7 +313,11 @@ describe('Onboarding resilience: retries, races, partial signups and error hygie
     const res = await accountRoute.PATCH(
       new Request(`${ORIGIN}/api/account`, {
         method: 'PATCH',
-        headers: { cookie: cookieHeader.split(';')[0]! },
+        headers: {
+          cookie: cookieHeader.split(';')[0]!,
+          'content-type': 'application/json',
+          'sec-fetch-site': 'same-origin',
+        },
         body: JSON.stringify({ linkExternalAddress: contract }),
       }),
     );

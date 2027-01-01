@@ -22,14 +22,20 @@
 | Endpoint | Methods | Purpose |
 |---|---|---|
 | `/api/health` | `GET` | Platform status, active Stellar network (`testnet`/`mainnet`), Google OAuth, Varial SEP-53 & Sponsor readiness flags, `pqReady: true`. |
-| `/api/auth/google/start` | `GET` | Starts Google OAuth 2.0 Authorization Code + PKCE flow (`state` + `code_verifier` signed in `HttpOnly` cookie). Supports non-production local demo sign-in only when `COREFLOW_DEV_AUTH_MODE=1`. |
+| `/api/auth/google/start` | `GET` | Starts Google OAuth 2.0 Authorization Code + PKCE flow (`state` + `code_verifier` signed in `HttpOnly` cookie). Supports demo sign-in on a developer's own computer only, when `COREFLOW_DEV_AUTH_MODE=1`. |
 | `/api/auth/google/callback` | `GET` | Validates PKCE + exchanges Google code → verifies email → idempotently creates user, AES-256-GCM encrypted Stellar `G...` keypair, and submits CAP-33 sponsored account + signup commitment tx → sets `HttpOnly; Secure; SameSite=Lax` cookie → redirects to `/#/workspace?welcome=1` (new) or `/#/workspace` (returning). |
 | `/api/auth/varial` | `POST` | Self-custodial Varial Wallet (`@stellar/varial-sdk`) authentication: `{ action: "challenge", publicKey }` issues a single-use, domain-bound, 5-minute expiring SEP-53 message challenge; `{ action: "verify", challengeId, publicKey, signatureBase64 }` consumes the challenge atomically, verifies the Ed25519 SEP-53 signature, logs a Stellar registration tx (`Memo.hash`) on first signup, and sets an `HttpOnly` session cookie. |
 | `/api/auth/session` | `GET`, `POST` | `GET`: returns authenticated user profile, wallets, signup proof receipt, active sessions, and draft count. `POST`: `{ action: "logout" }` revokes current session and clears cookie. |
 | `/api/account` | `GET`, `PATCH`, `DELETE` | `GET ?export=1`: full JSON data portability export. `PATCH`: update display name, handle, bio, `experienceMode` (`guided`/`pro`), `preferredPreset`, tutorial/checklist progress, or link optional external `G...`/`C...` wallet. `DELETE`: requires `{ confirmation: "DELETE" }`, hard-deletes user/sessions/drafts/audit logs and **cryptographically shreds** encrypted wallet keys & signup salt. |
 | `/api/account/wallet` | `POST` | Authenticated wallet & security actions: `export_secret` (explicit confirmation required → returns decrypted `S...` seed for Varial/Freighter import + logs audit event), `retry_sponsor` (idempotently retries CAP-33 provisioning if pending/failed), `register_pq_preview` (persists client-generated Protocol 30 ML-DSA-65 public key hash + context + lifecycle stage without touching server custody), `revoke_other_sessions`. |
 | `/api/drafts` | `GET`, `POST`, `PATCH`, `DELETE` | Full CRUD for saved claim drafts scoped strictly to `session.userId`. |
-| `/api/admin/onboarding-proof` | `GET` | Founder/auditor proof export (`?format=json\|csv`, optional `?includeEmail=1` for private internal audit; default exports anonymized user ID, email domain, Stellar `G...` address, confirmed `signupTxHash`, ledger, network, and Stellar Expert URL). Gated by `Authorization: Bearer $ADMIN_PROOF_SECRET` or allowlisted `ADMIN_PROOF_EMAILS` session. |
+| `/api/admin/onboarding-proof` | `GET` | Founder/auditor proof export (`?format=json\|csv`, optional `?includeEmail=1` for private internal audit, signed-in admins only; default exports anonymized user ID, email domain, Stellar `G...` address, confirmed `signupTxHash`, ledger, network, and Stellar Expert URL). Gated by `Authorization: Bearer $ADMIN_PROOF_SECRET` or allowlisted `ADMIN_PROOF_EMAILS` Google session. |
+
+**Rules for every route that changes something:**
+
+- The request must come from CoreFlow's own pages (`Sec-Fetch-Site: same-origin`, or a matching `Origin` in older browsers). Anything else gets `403 CROSS_SITE_REQUEST`. Scripts that call these routes directly must send a matching `Origin`.
+- Bodies must be `application/json` (`415`), at most 8 KB, or 64 KB for drafts (`413`), with no unknown fields (`400`).
+- Each account keeps the sign-in method it was created with. Varial sign-in with an address that belongs to a Google account gets `409 ADDRESS_USES_GOOGLE_SIGN_IN`.
 
 ---
 
@@ -46,8 +52,9 @@ Never commit real values. Copy `.env.workbench.example` to `.env.local` for loca
 - `STELLAR_SPONSOR_SECRET` — Funded Stellar `S...` Sponsor Treasury key paying CAP-33 reserves & fees (on Testnet, fund free via Friendbot).
 - `COREFLOW_ALLOW_MAINNET` — Must explicitly be set to `1` alongside `STELLAR_NETWORK=mainnet` to unlock Mainnet sponsoring.
 - `MAX_DAILY_SPONSORED_SIGNUPS` — Daily sponsor budget guardrail (default `200`). Counted in `platform_sponsored_signups`, which keeps no user data and is not reduced by account deletion.
-- `ADMIN_PROOF_SECRET` & `ADMIN_PROOF_EMAILS` — Guards `GET /api/admin/onboarding-proof`.
-- `COREFLOW_DEV_AUTH_MODE` — Optional `1` for local development/E2E testing without Google Cloud credentials (strictly refused when `VERCEL_ENV === 'production'` or `NODE_ENV === 'production'`).
+- `ADMIN_PROOF_EMAILS` — Comma-separated Google accounts allowed to open `GET /api/admin/onboarding-proof`, including email addresses. There is no default: if it is empty, no account is an admin.
+- `ADMIN_PROOF_SECRET` — Optional bearer secret for the same export without email addresses. No other secret is accepted in its place.
+- `COREFLOW_DEV_AUTH_MODE` — Optional `1` for local development/E2E testing without Google Cloud credentials (works only when `APP_BASE_URL` is `localhost`, `127.0.0.1` or `[::1]`; refused on every Vercel deployment, previews included, and when `NODE_ENV === 'production'`).
 
 ---
 

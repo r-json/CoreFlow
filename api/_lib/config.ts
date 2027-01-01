@@ -13,7 +13,14 @@ export type GoogleAuthMode = 'pkce' | 'gis' | 'disabled';
 export const DEFAULT_PUBLIC_GOOGLE_CLIENT_ID =
   '573775814914-gjgeov29itc7dm1773bov72tni5oouq7.apps.googleusercontent.com';
 
-const DEFAULT_FOUNDER_PROOF_EMAILS = ['arjaynrosel@gmail.com'];
+/** True only when the site itself is served from this computer. */
+function isLoopbackUrl(url: string): boolean {
+  try {
+    return ['localhost', '127.0.0.1', '[::1]'].includes(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
 
 function deriveTestnetHex32(seedMaterial: string, info: string): string {
   const derived = crypto.hkdfSync(
@@ -65,14 +72,10 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
   const maxDailyRaw = Number.parseInt(env.MAX_DAILY_SPONSORED_SIGNUPS ?? '200', 10);
   const maxDailySponsoredSignups = Number.isFinite(maxDailyRaw) && maxDailyRaw > 0 ? maxDailyRaw : 200;
 
-  const explicitAdminEmails = (env.ADMIN_PROOF_EMAILS ?? '')
+  const adminProofEmails = (env.ADMIN_PROOF_EMAILS ?? '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
-  const adminProofEmails = explicitAdminEmails.length > 0 ? explicitAdminEmails : DEFAULT_FOUNDER_PROOF_EMAILS;
-
-  // Dev auth mode is strictly forbidden in production deployments.
-  const devAuthMode = !isProduction && env.COREFLOW_DEV_AUTH_MODE === '1';
 
   const derivedVercelBaseUrl =
     env.VERCEL_ENV === 'production' && env.VERCEL_PROJECT_PRODUCTION_URL
@@ -80,6 +83,17 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
       : env.VERCEL_URL
         ? `https://${env.VERCEL_URL.trim()}`
         : '';
+
+  const appBaseUrl = (env.APP_BASE_URL?.trim() || derivedVercelBaseUrl || 'http://localhost:5173').replace(/\/+$/, '');
+
+  // Developer sign-in skips Google, so it exists only on a developer's own computer: never in
+  // production, never on any Vercel deployment (previews included), never on a public address.
+  const devAuthMode =
+    env.COREFLOW_DEV_AUTH_MODE === '1' &&
+    !isProduction &&
+    !env.VERCEL &&
+    !env.VERCEL_ENV &&
+    isLoopbackUrl(appBaseUrl);
 
   const databaseUrl =
     env.DATABASE_URL?.trim() || env.DATABASE_URL_POOLED?.trim() || env.POSTGRES_URL?.trim() || '';
@@ -117,7 +131,7 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
 
   return {
     databaseUrl,
-    appBaseUrl: (env.APP_BASE_URL?.trim() || derivedVercelBaseUrl || 'http://localhost:5173').replace(/\/+$/, ''),
+    appBaseUrl,
     googleClientId,
     googleClientSecret,
     googleAuthMode,
@@ -132,8 +146,7 @@ export function getPlatformConfig(env: NodeJS.ProcessEnv = process.env): Platfor
     stellarHorizonUrl,
     stellarNetworkPassphrase,
     maxDailySponsoredSignups,
-    adminProofSecret:
-      env.ADMIN_PROOF_SECRET?.trim() || env.INDEXER_SECRET?.trim() || env.CRON_SECRET?.trim() || '',
+    adminProofSecret: env.ADMIN_PROOF_SECRET?.trim() ?? '',
     adminProofEmails,
     devAuthMode,
     isProduction,

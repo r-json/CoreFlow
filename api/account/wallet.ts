@@ -11,37 +11,47 @@ import { generateId } from '../_lib/crypto/envelope.js';
 import { openWalletSeed } from '../_lib/crypto/wallet-key.js';
 import { ensurePlatformSchema } from '../_lib/db/client.js';
 import { DEFAULT_CHECKLIST, platformUsers, platformWallets } from '../_lib/db/schema.js';
-import { errorResponse, jsonResponse, logApiError, logApiEvent } from '../_lib/http.js';
+import {
+  errorResponse,
+  jsonResponse,
+  logApiError,
+  logApiEvent,
+  readJsonBody,
+  rejectCrossSite,
+} from '../_lib/http.js';
 import { keypairFromRawSeed } from '../_lib/stellar/sponsor.js';
 
 const walletActionSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('export_secret'),
     acknowledgeCustodyRisk: z.literal(true),
-  }),
+  }).strict(),
   z.object({
     action: z.literal('retry_sponsor'),
-  }),
+  }).strict(),
   z.object({
     action: z.literal('register_pq_preview'),
     keyScheme: z.enum(['ML_DSA_65', 'ML_DSA_87']),
     publicKeyHash: z.string().regex(/^[0-9a-fA-F]{64}$/, 'publicKeyHash must be a 64-char SHA-256 hex digest.'),
     mlDsaContext: z.string().max(255).default('coreflow-pq/v1'),
     testedSignatureInBrowser: z.boolean().default(false),
-  }),
+  }).strict(),
   z.object({
     action: z.literal('revoke_other_sessions'),
-  }),
+  }).strict(),
 ]);
 
 export async function POST(request: Request): Promise<Response> {
   const config = getPlatformConfig();
+  const refused = rejectCrossSite(request, config.appBaseUrl);
+  if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
     if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to manage wallet security.');
 
-    const raw = await request.json().catch(() => null);
-    const parsed = walletActionSchema.safeParse(raw);
+    const json = await readJsonBody(request);
+    if (!json.ok) return json.response;
+    const parsed = walletActionSchema.safeParse(json.value);
     if (!parsed.success) {
       return errorResponse(400, 'INVALID_WALLET_ACTION', 'Invalid wallet action payload.', parsed.error.flatten());
     }

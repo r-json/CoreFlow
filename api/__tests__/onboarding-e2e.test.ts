@@ -140,7 +140,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const patchRes = await accountRoute.PATCH(
       new Request('http://localhost:5173/api/account', {
         method: 'PATCH',
-        headers: { cookie: cookiePair, 'content-type': 'application/json' },
+        headers: { cookie: cookiePair, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({
           displayName: 'Alice S. (PH Builder)',
           experienceMode: 'pro',
@@ -163,7 +163,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const createDraftRes = await draftsRoute.POST(
       new Request('http://localhost:5173/api/drafts', {
         method: 'POST',
-        headers: { cookie: cookiePair, 'content-type': 'application/json' },
+        headers: { cookie: cookiePair, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({
           title: 'Anchor KYC Gate #1',
           scenarioPreset: 'kyc',
@@ -180,7 +180,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const patchDraftRes = await draftsRoute.PATCH(
       new Request('http://localhost:5173/api/drafts', {
         method: 'PATCH',
-        headers: { cookie: cookiePair, 'content-type': 'application/json' },
+        headers: { cookie: cookiePair, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({ id: createdDraft.id, title: 'Anchor KYC Gate (Updated)' }),
       }),
     );
@@ -197,7 +197,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const exportKeyRes = await walletRoute.POST(
       new Request('http://localhost:5173/api/account/wallet', {
         method: 'POST',
-        headers: { cookie: cookiePair, 'content-type': 'application/json' },
+        headers: { cookie: cookiePair, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({ action: 'export_secret', acknowledgeCustodyRisk: true }),
       }),
     );
@@ -211,7 +211,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const pqRes = await walletRoute.POST(
       new Request('http://localhost:5173/api/account/wallet', {
         method: 'POST',
-        headers: { cookie: cookiePair, 'content-type': 'application/json' },
+        headers: { cookie: cookiePair, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({
           action: 'register_pq_preview',
           keyScheme: 'ML_DSA_65',
@@ -269,7 +269,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const badDelete = await accountRoute.DELETE(
       new Request('http://localhost:5173/api/account', {
         method: 'DELETE',
-        headers: { cookie: cookiePair, 'content-type': 'application/json' },
+        headers: { cookie: cookiePair, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({ confirmation: 'NOPE' }),
       }),
     );
@@ -278,7 +278,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const delRes = await accountRoute.DELETE(
       new Request('http://localhost:5173/api/account', {
         method: 'DELETE',
-        headers: { cookie: cookiePair, 'content-type': 'application/json' },
+        headers: { cookie: cookiePair, 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({ confirmation: 'DELETE' }),
       }),
     );
@@ -301,7 +301,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const chRes = await varialRoute.POST(
       new Request('http://localhost:5173/api/auth/varial', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({ action: 'challenge', address: varialKp.publicKey() }),
       }),
     );
@@ -314,7 +314,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const badSigRes = await varialRoute.POST(
       new Request('http://localhost:5173/api/auth/varial', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({
           action: 'verify',
           address: varialKp.publicKey(),
@@ -329,7 +329,7 @@ describe('Full Postgres onboarding (Google + Varial SEP-53), data sovereignty & 
     const replayRes = await varialRoute.POST(
       new Request('http://localhost:5173/api/auth/varial', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
         body: JSON.stringify({
           action: 'verify',
           address: varialKp.publicKey(),

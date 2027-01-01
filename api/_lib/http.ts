@@ -67,6 +67,73 @@ export function errorResponse(status: number, code: string, message: string, det
   return jsonResponse({ ok: false, error: { code, message, ...(details ? { details } : {}) } }, { status });
 }
 
+/**
+ * Refuses requests that change something unless they come from our own pages.
+ *
+ * Every current browser sends Sec-Fetch-Site and page scripts cannot change it. Older browsers
+ * still send Origin on these methods. A request with neither is refused, because we cannot tell
+ * where it came from. The request's own origin is accepted so preview deployments keep working.
+ */
+export function rejectCrossSite(request: Request, appBaseUrl: string): Response | null {
+  const fetchSite = request.headers.get('sec-fetch-site');
+  const origin = request.headers.get('origin');
+  const sameOrigin = fetchSite
+    ? fetchSite === 'same-origin'
+    : origin !== null && (origin === originOf(appBaseUrl) || origin === originOf(request.url));
+  return sameOrigin
+    ? null
+    : errorResponse(403, 'CROSS_SITE_REQUEST', 'This request must come from the CoreFlow site. Reload the page and try again.');
+}
+
+function originOf(url: string): string | null {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
+/** Large enough for every form except claim drafts, which pass their own limit. */
+const DEFAULT_MAX_BODY_BYTES = 8 * 1024;
+
+export type JsonBody = { ok: true; value: unknown } | { ok: false; response: Response };
+
+/**
+ * Reads a JSON body, stopping as soon as it passes the limit. Missing or malformed JSON comes back
+ * as null, so each route's schema answers with its own message.
+ */
+export async function readJsonBody(request: Request, maxBytes = DEFAULT_MAX_BODY_BYTES): Promise<JsonBody> {
+  const mediaType = request.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+  if (mediaType !== 'application/json') {
+    return { ok: false, response: errorResponse(415, 'JSON_REQUIRED', 'Send this request as application/json.') };
+  }
+  const tooLarge = (): JsonBody => ({
+    ok: false,
+    response: errorResponse(413, 'REQUEST_TOO_LARGE', 'This request is too large.'),
+  });
+  if (Number(request.headers.get('content-length') ?? 0) > maxBytes) return tooLarge();
+  if (!request.body) return { ok: true, value: null };
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      return tooLarge();
+    }
+    chunks.push(value);
+  }
+  try {
+    return { ok: true, value: JSON.parse(Buffer.concat(chunks).toString('utf8')) };
+  } catch {
+    return { ok: true, value: null };
+  }
+}
+
 export function redirectResponse(location: string, cookies: string[] = []): Response {
   const headers = new Headers({
     Location: location,
