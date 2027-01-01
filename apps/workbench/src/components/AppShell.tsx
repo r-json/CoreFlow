@@ -1,4 +1,13 @@
-import { ChartNoAxesColumn, CircleCheck, Code2, GraduationCap, Search, Settings, type LucideIcon } from 'lucide-react';
+import {
+  ChartNoAxesColumn,
+  CircleCheck,
+  Code2,
+  GraduationCap,
+  Search,
+  Settings,
+  ShieldCheck,
+  type LucideIcon,
+} from 'lucide-react';
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '../auth';
 import { countOf } from '../lib/programs';
@@ -16,6 +25,8 @@ const PLACES: { route: Route; label: string; icon: LucideIcon }[] = [
   { route: 'report', label: 'Report', icon: ChartNoAxesColumn },
   { route: 'account', label: 'Settings', icon: Settings },
 ];
+
+const ADMIN: (typeof PLACES)[number] = { route: 'admin', label: 'Admin', icon: ShieldCheck };
 
 export const TOOLS: { route: Route; label: string; focus?: 'xray' | 'diff' }[] = [
   { route: 'developers', label: 'Overview' },
@@ -78,12 +89,13 @@ function DeveloperBar({ route }: { route: Route }) {
 /** Sidebar on wide screens, tab bar on phones. The same five places in both. */
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
   const { programs } = usePrograms();
-  const { authenticated, user, openSignInModal } = useAuth();
+  const { authenticated, user, permissions, openSignInModal } = useAuth();
   const waiting = programs.reduce((n, p) => n + countOf(p, 'waiting'), 0);
   const place = placeOf(route);
 
   const link = (p: (typeof PLACES)[number], tab: boolean) => {
-    const active = place === p.route;
+    // On phones the admin pages are reached through Settings.
+    const active = place === p.route || (tab && place === 'admin' && p.route === 'account');
     const badge = p.route === 'confirm' && waiting > 0 ? waiting : null;
     const Icon = p.icon;
     return (
@@ -138,6 +150,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
               {link(p, false)}
             </Fragment>
           ))}
+          {permissions.includes('overview:read') ? link(ADMIN, false) : null}
         </nav>
         <div className="mt-auto grid gap-1">
           <button

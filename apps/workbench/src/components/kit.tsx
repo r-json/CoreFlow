@@ -3,12 +3,14 @@ import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import type { PersonStatus } from '../lib/programs';
 
 /** Shared controls: capsule buttons, grouped lists and status labels. */
-type Look = 'primary' | 'secondary' | 'plain';
+type Look = 'primary' | 'secondary' | 'plain' | 'danger';
 
 const LOOKS: Record<Look, string> = {
   primary: 'bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]',
   secondary: 'bg-[var(--fill)] text-[var(--text)] hover:bg-[var(--fill-hover)]',
   plain: 'text-[var(--accent-text)] hover:underline',
+  // White text passes on this red in both themes.
+  danger: 'bg-[#c5001a] text-white hover:bg-[#a30016]',
 };
 
 export const buttonClass = (look: Look = 'primary', large = false): string =>

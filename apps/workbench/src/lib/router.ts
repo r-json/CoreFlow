@@ -16,6 +16,7 @@ export const ROUTES = [
   'errors',
   'evidence',
   'account',
+  'admin',
 ] as const;
 export type Route = (typeof ROUTES)[number];
 

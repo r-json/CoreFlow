@@ -52,7 +52,7 @@ export function dispatchOpenCommandPalette(): void {
 }
 
 export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onThemeChange: (next: Theme) => void }) {
-  const { authenticated, experienceMode, setExperienceMode, openSignInModal, openTutorial } = useAuth();
+  const { authenticated, permissions, experienceMode, setExperienceMode, openSignInModal, openTutorial } = useAuth();
   const { openInCompose } = useHandoff();
   const { toast } = useToast();
 
@@ -238,6 +238,19 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
         icon: User,
         run: () => navigate('account'),
       },
+      ...(permissions.includes('overview:read')
+        ? [
+            {
+              id: 'nav-admin',
+              group: 'Navigate' as const,
+              label: 'Admin',
+              hint: '#/admin',
+              keywords: 'admin console accounts security log treasury sponsorship',
+              icon: ShieldCheck,
+              run: () => navigate('admin'),
+            },
+          ]
+        : []),
 
       // Load Pattern in Compose
       {
@@ -339,6 +352,7 @@ export function CommandPalette({ theme, onThemeChange }: { theme: Theme; onTheme
       openInCompose,
       openSignInModal,
       openTutorial,
+      permissions,
       setExperienceMode,
       theme,
       toast,

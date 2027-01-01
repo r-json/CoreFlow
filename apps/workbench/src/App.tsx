@@ -1,8 +1,9 @@
 import { motion, MotionConfig } from 'framer-motion';
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { AuthProvider } from './auth';
 import { AppShell } from './components/AppShell';
 import { CommandPalette } from './components/CommandPalette';
+import { Button, Title } from './components/kit';
 import { SiteNav } from './components/landing/SiteNav';
 import { OnboardingTour } from './components/OnboardingTour';
 import { SignInModal } from './components/SignInModal';
@@ -28,6 +29,23 @@ import { Verify } from './pages/Verify';
 import { Workspace } from './pages/Workspace';
 import { ProgramsProvider } from './programsStore';
 
+/** Downloaded only when someone opens it, because almost nobody does. */
+const Admin = lazy(() => import('./pages/Admin').catch(() => ({ default: AdminNotLoaded })));
+
+/** A release replaces the file, so a tab opened before it asks for one that is gone. */
+function AdminNotLoaded() {
+  return (
+    <div className="mx-auto grid max-w-[920px] gap-6 px-4 py-8 sm:px-8">
+      <Title lede="CoreFlow may have been updated since you opened it, or you may be offline.">
+        This page did not load
+      </Title>
+      <div>
+        <Button onClick={() => window.location.reload()}>Reload</Button>
+      </div>
+    </div>
+  );
+}
+
 const PAGES: Record<Route, () => ReactNode> = {
   overview: () => <Overview />,
   programs: () => <Programs />,
@@ -44,6 +62,11 @@ const PAGES: Record<Route, () => ReactNode> = {
   errors: () => <Errors />,
   evidence: () => <Evidence />,
   account: () => <Account />,
+  admin: () => (
+    <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+      <Admin />
+    </Suspense>
+  ),
 };
 
 function readTheme(): Theme {
