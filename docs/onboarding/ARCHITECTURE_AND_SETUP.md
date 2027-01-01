@@ -57,6 +57,16 @@ All `/api/admin/*` addresses are one function, `api/admin/[resource].ts`.
 - Bodies must be `application/json` (`415`), at most 8 KB, or 64 KB for drafts (`413`), with no unknown fields (`400`).
 - Each account keeps the sign-in method it was created with. Varial sign-in with an address that belongs to a Google account gets `409 ADDRESS_USES_GOOGLE_SIGN_IN`.
 
+**Browser security headers** (`vercel.json`, sent with every page and API reply):
+
+- `Content-Security-Policy-Report-Only` lists what a page may load: CoreFlow's own files and Google's sign-in button. Nothing is blocked while it is in report-only mode. To enforce it, rename the key to `Content-Security-Policy`. To go back, rename it again.
+- `X-Frame-Options: DENY` stops other sites from showing CoreFlow inside their pages.
+- `Strict-Transport-Security` keeps browsers on HTTPS for two years. It does not cover subdomains.
+- `Cross-Origin-Opener-Policy: same-origin-allow-popups` is what Google's sign-in window needs.
+- `Permissions-Policy` turns off camera, microphone, location, payment and USB access.
+
+`vite preview` reads the same file and always enforces the policy, so the browser tests (`e2e/headers.spec.ts`) fail if a page needs something it does not allow. Inline styles are allowed because the animations and Google's button use them. Inline scripts are not. The copy on GitHub Pages does not read `vercel.json` and has no sign-in service.
+
 **Roles and account status** (`api/_lib/auth/permissions.ts`, `api/_lib/auth/access.ts`):
 
 | | User | Auditor | Admin |
