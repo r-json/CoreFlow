@@ -1,13 +1,13 @@
-# Sprint 3 report: RPC inspection and property tests
+# Sprint 3 engineering report: RPC inspection and property tests
 
-**Date:** 1 January 2027 · **Milestone:** M3 · **Scope:** Week 3 of the approved statement of work
+**Date:** 1 January 2027 · **Milestone:** M3 · **Scope:** the planned Week 3 work ([release notes](release-notes-sprint3.md) cover the whole sprint)
 
 Every Week 3 deliverable is built and tested. The seeded encoder fault (`US-13`), planned for Week 4 but
 required by Milestone M3, is included.
 
 ## Deliverables
 
-| Statement of work | Story | Where it is | How it is proven |
+| Planned deliverable | Story | Where it is | How it is proven |
 |---|---|---|---|
 | Ledger keys for `CfaIssuer`, `CfaSeq`, `CfaUsed` | US-09 | `packages/sdk/src/rpc.ts` | Rust and TypeScript both match `vectors/storage-v1.json`, written by a third encoder |
 | `readIssuerStatus`, `readNextNonce`, `isClaimUsed`, `simulateAct` | US-09 | `@coreflow/sdk/rpc` | `packages/sdk/test/rpc-fixtures.test.ts` |
@@ -35,7 +35,7 @@ issuer key that was deliberately thrown away. The Week 4 Testnet runs will add a
 
 | ID | Severity | Defect | Status |
 |---|---|---|---|
-| **DEF-S3-001** | Medium | New issuer, nonce and used-claim entries were archived after 7 days on Testnet, not kept for 90 days as documented. The crate only extended entries with less than 1 day of rent left, and Testnet starts new entries with 7. | Fixed in this branch |
+| **DEF-S3-001** | Medium | New issuer, nonce and used-claim entries were archived after 7 days on Testnet, not kept for 90 days as documented. The crate only extended entries with less than 1 day of rent left, and Testnet starts new entries with 7. | Fixed in [PR #30](https://github.com/r-json/CoreFlow/pull/30) |
 
 - **Effect.** The first transaction after a week also paid to restore the entries. No claim could be replayed,
   because an archived entry keeps its value.
@@ -49,7 +49,7 @@ issuer key that was deliberately thrown away. The Week 4 Testnet runs will add a
 | Item | Needed for |
 |---|---|
 | npm `0.1.1` is not published; the Trusted Publisher must be added on npmjs.com first | Milestone M1 |
-| The statement of work promises a *configurable* TTL threshold; it is still fixed in the crate | Decide before `v0.2.0-alpha` |
+| The plan promises a *configurable* TTL threshold; it is still fixed in the crate | Decide before `v0.2.0-alpha` |
 | Sprint 1 and Sprint 2 sign-offs are not signed | Closure of both sprints |
 | Two Testnet runs from a scaffolded project, the guides and the `v0.2.0-alpha` release | Week 4, Milestone M4 |
 

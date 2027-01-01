@@ -28,7 +28,7 @@ Your backend signs a **256-byte** event — *"SEP-12 KYC approved"*, *"fiat tran
 
 <p align="center">
   <a href="https://coreflow.asia">
-    <img src="docs/assets/landing-hero.png" alt="CoreFlow landing page and interactive live claim preview at coreflow.asia" width="100%" />
+    <img src="docs/assets/landing-hero.png" alt="The CoreFlow landing page: a signed fact, and the answer a contract gives to it" width="100%" />
   </a>
 </p>
 
@@ -59,7 +59,7 @@ Calling Ed25519 takes one line. Getting cross-language byte layout, contract/net
 
 ### Engineering Proof at a Glance
 
-| `256 B` | `16 / 16` | `8 / 8` | `16` |
+| `256 B` | `16 / 16` | `13 / 13` | `16` |
 | --- | --- | --- | --- |
 | **Fixed claim layout** — zero variable-length serialization drift | **Rust mutants killed** in `coreflow-attest` (+ `12/12` in `marketplace-hold`) | **TypeScript mutants killed** in `@coreflow/sdk` | **Shared canonical vectors** (6 valid, 10 invalid) across Rust, TS, CLI & Workbench |
 
@@ -186,8 +186,9 @@ npx @coreflow/cli doctor --json
   </a>
 </p>
 
+- **The first page** signs a real claim in your browser. Try to fool the contract: use the claim twice, change it, send it to another contract, or send it late.
 - **Programs, Confirm and Report** are an example app built on the kit: hold scholarships, medical aid or stipends until the school, clinic or trainer confirms, then pay each person once. This is practice mode. No money moves, but every confirmation is a real signed claim, checked by `@coreflow/sdk`.
-- **Developers** holds the claim tools. **Compose** builds, signs and tries to break a claim. **Verify** shows which check fails and why. **Inspect** reads or compares the 256 signed bytes. The rest are error codes (`1101–1109`), the 16 shared test vectors and recorded Testnet runs.
+- **Developers** lists the claim tools, which are also in the sidebar. **Compose** builds, signs and tries to break a claim. **Verify** shows which check fails and why. **Inspect** reads or compares the 256 signed bytes. The rest are error codes (`1101–1109`), the 16 shared test vectors and recorded Testnet runs.
 
 Run locally with Node.js 20+:
 
@@ -207,7 +208,19 @@ Sign in at [coreflow.asia](https://coreflow.asia) to save claim drafts and follo
 - **Google** creates a Stellar Testnet account for you, with its reserve sponsored through CAP-33. The key is stored encrypted, and you can export it or delete the account.
 - **Varial wallet** signs a one-time SEP-53 message. Your key stays in your wallet.
 
-Each new account records a registration transaction on Testnet. Failed sign-ups are retried at the next sign-in, and a transaction whose response was lost is found on-chain instead of being sent twice ([PR #26](https://github.com/r-json/CoreFlow/pull/26)). The API code is in [`api`](api).
+Each new account records a registration transaction on Testnet, with a link to Stellar Expert. A sign-up that failed can be finished later, and a transaction whose reply was lost is looked up on the ledger before anything is sent again.
+
+**How accounts are protected**
+
+- Showing a secret key or deleting an account needs a fresh sign-in.
+- Roles are User, Auditor (read-only, emails hidden) and Admin. The server checks them on every request.
+- A security log records sensitive actions without names, emails or wallet addresses, and shows if it was changed.
+- Sign-ups, sign-ins and exports have rate limits. Sponsored sign-ups also have a daily limit.
+- The browser blocks anything a page loads that is not CoreFlow's own or Google's sign-in button.
+
+CoreFlow holds the key of accounts made with Google, so treat them as Testnet accounts only. None of this has been audited independently.
+
+The API code is in [`api`](api). Read the [decision records](docs/adr/README.md), the [threat model](docs/onboarding/THREAT_MODEL.md), the [admin runbook](docs/onboarding/ADMIN_RUNBOOK.md) and the [launch checklist](docs/onboarding/LAUNCH_CHECKLIST.md).
 
 ---
 
@@ -216,12 +229,12 @@ Each new account records a registration transaction on Testnet. Failed sign-ups 
 | Package | Role | Status |
 | --- | --- | --- |
 | [`coreflow-attest`](packages/attest) | Rust verifier crate (`verify_claim`, `CfaIssuer` registry with atomic `rotate`, `CfaSeq`/`CfaUsed` Persistent replay protection, `MockIssuer` `testutils`, `soroban-sdk = "=29.0.1"`, `wasm32v1-none`) | Live on [crates.io `0.1.1`](https://crates.io/crates/coreflow-attest) |
-| [`@coreflow/sdk`](packages/sdk) | TypeScript SDK (Node & browser): 256-byte encode/decode, Ed25519 sign, pre-verify, preimage diff, and contract error mapping (`1101–1109`) | [`0.1.0-alpha` on npm](https://www.npmjs.com/package/@coreflow/sdk) (`0.1.1` / `0.2.0-alpha` OIDC pipeline ready) |
-| [`@coreflow/cli`](packages/cli) | Deterministic CLI (`sign`, `verify`, `inspect`, `diff`, `explain`, `doctor`, `create`) with `--json`, strict secret hygiene, Workbench golden-file parity, and SEP-55 scaffold | Shipped on `main` (CI tarball; npm publish with `v0.2.0-alpha`) |
+| [`@coreflow/sdk`](packages/sdk) | TypeScript SDK (Node & browser): 256-byte encode/decode, Ed25519 sign, pre-verify, preimage diff, contract error mapping (`1101–1109`), and read-only Testnet inspection (`@coreflow/sdk/rpc`) | [`0.1.0-alpha` on npm](https://www.npmjs.com/package/@coreflow/sdk) (`0.1.1` / `0.2.0-alpha` OIDC pipeline ready) |
+| [`@coreflow/cli`](packages/cli) | Deterministic CLI (`sign`, `verify`, `inspect`, `diff`, `explain`, `doctor`, `create`, `state`, `simulate`) with `--json`, strict secret hygiene, Workbench golden-file parity, and SEP-55 scaffold | Shipped on `main` (CI tarball; npm publish with `v0.2.0-alpha`) |
 | [`@coreflow/test-vectors`](packages/test-vectors) | Independent reference encoder and 16 canonical vectors (6 valid, 10 invalid) | [`0.1.0-alpha` on npm](https://www.npmjs.com/package/@coreflow/test-vectors) |
-| [`apps/workbench`](apps/workbench) | React/Vite site and claim tools (`coreflow.asia`) with 89 unit/page tests and 19 Playwright E2E tests | Live & CI-verified |
-| [`api`](api) | Testnet onboarding API: Google and Varial sign-in, sponsored accounts, saved drafts, and account export and deletion | Live & CI-verified (29 tests) |
-| [`examples/marketplace-hold`](examples/marketplace-hold) | Complete delivery-gated payment hold contract + Testnet E2E harness + archived Horizon evidence | CI-verified (`23` contract tests, `12/12` mutants killed) |
+| [`apps/workbench`](apps/workbench) | React/Vite site and claim tools (`coreflow.asia`) with 136 unit/page tests and 47 Playwright E2E tests | Live & CI-verified |
+| [`api`](api) | Testnet onboarding API: Google and Varial sign-in, sponsored accounts, saved drafts, account export and deletion, roles, and the Admin Console's data | Live & CI-verified (192 tests) |
+| [`examples/marketplace-hold`](examples/marketplace-hold) | Complete delivery-gated payment hold contract + Testnet E2E harness + archived Horizon evidence | CI-verified (`24` contract tests, `12/12` mutants killed) |
 | [`docs/kit`](docs/kit) | [Claim format spec](docs/kit/claim-format.md) · [Security model](docs/kit/security-model.md) · [Key rotation runbook](docs/kit/key-rotation.md) · [When not to use this](docs/kit/when-not-to-use.md) · [Releasing](docs/kit/releasing.md) | Normative |
 
 ---
@@ -323,10 +336,13 @@ CoreFlow is built by [Arjay Rosel](https://github.com/r-json), a computer scienc
 | **CoreFlow `v0.1.1` OIDC crates.io release** | [`coreflow-attest 0.1.1`](https://crates.io/crates/coreflow-attest/0.1.1) published automatically via GitHub OIDC (`rust-lang/crates-io-auth-action`) |
 | **`@coreflow/cli` + `coreflow create` scaffold + SEP-55 CI (PR #18)** | [PR #18](https://github.com/r-json/CoreFlow/pull/18) — 19/19 GitHub Actions checks green, 16-vector Workbench golden parity, `scaffold-e2e` matrix (`sequence` & `unique-id`, zero `mock_all_auths`) |
 | **CoreFlow `v0.1.0-alpha` core verifier & SDK** | [Tag `v0.1.0-alpha`](https://github.com/r-json/CoreFlow/tree/v0.1.0-alpha) · [Testnet run](examples/marketplace-hold/evidence/testnet-e2e-20261018T020314Z.json) · 36/36 mutants killed (`16` Rust + `8` TS + `12` example) |
-| **Browser Workbench (`coreflow.asia`)** | [`apps/workbench`](apps/workbench) · 89 unit/page tests + 19 Playwright desktop/mobile E2E tests |
+| **Browser Workbench (`coreflow.asia`)** | [`apps/workbench`](apps/workbench) · 136 unit/page tests + 47 Playwright desktop/mobile E2E tests |
 | **Live Testnet onboarding (PRs #22–#24, audited in #26)** | [PR #26](https://github.com/r-json/CoreFlow/pull/26) fixed 11 sign-up and recovery bugs · [Sponsored sign-up transaction](https://stellar.expert/explorer/testnet/tx/34cf674c44a217336031aecbb4facf6e6fc185fe0173e954662d661037923e5f) from development testing |
+| **Testnet inspection and property tests (PR #30)** | [PR #30](https://github.com/r-json/CoreFlow/pull/30) · 16 recorded Testnet answers and 10,000 generated claims per language on every CI run |
+| **Launch readiness (PRs #32–#42)** | [Release notes](docs/sprint-3/release-notes-sprint3.md) · [threat model](docs/onboarding/THREAT_MODEL.md) |
+| **Sprint 3 closure documents** | [Closure pack (PDF)](docs/sprint-3/CoreFlow-Sprint-3-Closure-Pack.pdf) · [test cases and defect log](docs/sprint-3/test-case-report.md) |
 | **Sprint 2 closure documents** | [Closure pack (PDF)](docs/sprint-2/CoreFlow-Sprint-2-Closure-Pack.pdf) · [test cases and defect log](docs/sprint-2/test-case-report.md) |
-| **Stellar Monthly Builder Program winner** | Earlier reference application preserved frozen in this repository ([`docs/README.md`](docs/README.md)) |
+| **Earlier reference application** | Preserved frozen in this repository ([`docs/README.md`](docs/README.md)) |
 
 ---
 
@@ -341,6 +357,7 @@ CoreFlow is built by [Arjay Rosel](https://github.com/r-json), a computer scienc
   - `@coreflow/sdk/rpc`, `coreflow state` and `coreflow simulate`: read a Testnet contract's issuers, nonces, used claims and storage rent, and dry-run a claim
   - Property tests with 10,000 generated claims per language on every CI run (`proptest` and `fast-check`), byte-equal on a shared corpus
   - Testnet onboarding with Google and Varial sign-in, sponsored accounts, and a guided workspace
+  - Roles, security log, rate limits and an Admin Console for the Testnet platform
 - **In Progress (`v0.2.0-alpha` — see [roadmap](docs/kit/roadmap.md)):**
   - Full 4-package `v0.2.0-alpha` trusted publishing release (`coreflow-attest`, `@coreflow/sdk`, `@coreflow/test-vectors`, `@coreflow/cli`) with SEP-55 Testnet deployment evidence
 - **Later (Post-`0.2`):**
@@ -357,6 +374,7 @@ Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and
 (cd packages/sdk && npm ci && npm run typecheck && npm test && npm run build && npm run mutation)
 (cd packages/test-vectors && npm ci && npm run check && npm test)
 (cd packages/cli && npm run setup && npm run typecheck && npm test && npm run build)
+(cd api && npm ci && npm run typecheck && npm test)
 (cd apps/workbench && npm run setup && npm run typecheck && npm run format:check && npm test && npm run build && npm run e2e)
 (cd examples/marketplace-hold/contracts/marketplace-hold && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cd ../.. && bash scripts/mutation-check.sh)
 ```

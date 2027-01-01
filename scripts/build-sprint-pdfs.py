@@ -309,6 +309,28 @@ def split_md_table_row(line: str) -> list[str]:
     return cells
 
 
+# Column widths for tables whose long text is not where the defaults below expect it.
+TABLE_SPECS = {
+    ("story id", "story title", "priority", "planned sp", "acceptance criteria summary",
+     "pr / commit ref", "execution status", "completed sp"):
+        "Q[l,wd=1.4cm] X[1.5,l] Q[c,wd=1.3cm] Q[c,wd=1.5cm] X[2.6,l] X[1.3,l] Q[c,wd=2.0cm] Q[c,wd=1.9cm]",
+    ("story id", "as a", "i want", "proven by", "ref", "status"):
+        "Q[l,wd=1.4cm] X[1,l] X[2.8,l] X[1.5,l] X[1.1,l] Q[c,wd=1.5cm]",
+    ("id", "severity", "what was wrong", "fixed in", "status"):
+        "Q[l,wd=2.0cm] Q[l,wd=1.5cm] X[1,l] Q[l,wd=1.5cm] Q[c,wd=1.5cm]",
+    ("id", "severity", "defect", "status"):
+        "Q[l,wd=2.0cm] Q[l,wd=1.5cm] X[1,l] Q[c,wd=2.4cm]",
+    ("id", "level", "what is checked", "steps", "expected", "actual", "status"):
+        "Q[l,wd=2.0cm] Q[l,wd=1.9cm] X[1.5,l] X[1.5,l] X[1.1,l] X[1.1,l] Q[c,wd=1.7cm]",
+    ("wbs / story", "task description", "planned effort", "planned completion", "actual completion", "result"):
+        "Q[l,wd=1.6cm] X[1.6,l] X[1.3,l] X[1,l] X[1.2,l] X[1.1,l]",
+    ("action id", "improvement", "owner", "done when"):
+        "Q[l,wd=1.9cm] X[1.6,l] Q[l,wd=2.0cm] X[1.2,l]",
+    ("action", "result"): "X[1,l] X[1.1,l]",
+    ("item", "needed for"): "X[1.9,l] X[1,l]",
+}
+
+
 def choose_table_spec(headers: list[str], in_landscape: bool) -> tuple[str, bool, str, set[int]]:
     """
     Determine (colspec, needs_landscape, font_size_cmd, status_col_indices)
@@ -321,6 +343,10 @@ def choose_table_spec(headers: list[str], in_landscape: bool) -> tuple[str, bool
         for i, h in enumerate(lower_headers)
         if any(k in h for k in ["status", "severity"])
     }
+
+    if tuple(lower_headers) in TABLE_SPECS:
+        wide = n >= 6 and not in_landscape
+        return TABLE_SPECS[tuple(lower_headers)], wide, r"\fontsize{7.8}{10}\selectfont", status_cols
 
     # 9-column tables: Test Case Matrix OR User Story Report
     if n == 9:
@@ -720,7 +746,12 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
         "status_sub": "GitHub Actions CI Green",
         "branch": "kit/v0.2.0-alpha",
         "scope": "CoreFlow v0.2.0-alpha (Payroll App Out of Scope)",
+        "month": "December 2026",
+        "reviewer": "Nelson Tung Lumbres (Stellar Philippines Instawards)",
     }
+    if num_str == "3":
+        kpis["month"] = "January 2027"
+        kpis["reviewer"] = "Nelson Tung Lumbres (Stellar Philippines)"
 
     doc_map = {key: path.read_text(encoding="utf-8") for key, path in ordered_docs}
 
@@ -769,11 +800,18 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
         var_str = var_pct.group(1) if var_pct else m_pva.group(3).strip()
         kpis["hours_sub"] = f"of {m_pva.group(1)} h planned ({var_str} var.)"
 
+    if "Actual hours were not tracked" in pva:
+        kpis["hours_val"] = "Not tracked"
+        kpis["hours_sub"] = "40.0 h planned"
+
     # CI / Release status from sprint-sign-off.md
     so = doc_map.get("sprint-sign-off", "")
     if "PENDING npm PUBLISH" in so:
         kpis["status_val"] = "crates.io Live"
         kpis["status_sub"] = "PR #17 merged · npm pending"
+    elif "#31 to #42" in so:
+        kpis["status_val"] = "coreflow.asia Live"
+        kpis["status_sub"] = "PRs #28–#42 merged"
     elif "PR #26" in so:
         kpis["status_val"] = "coreflow.asia Live"
         kpis["status_sub"] = "PRs #18–#28 merged"
@@ -832,7 +870,7 @@ def build_bound_tex(sprint_dir: Path, docs: list[tuple[str, str, Path]]) -> str:
         r"\vspace{6pt}",
         rf"{{\fontsize{{12}}{{17}}\selectfont\color{{cfStone}}{format_inline(kpis['subtitle'])}}}\par",
         r"\vspace{14pt}",
-        r"{\fontsize{8.8}{12}\selectfont\color{cfMuted}Arjay Rosel \textperiodcentered{} December 2026 \textperiodcentered{} \href{https://github.com/r-json/CoreFlow}{github.com/r-json/CoreFlow} \textperiodcentered{} \cfcode{kit/v0.2.0-alpha}}\par",
+        r"{\fontsize{8.8}{12}\selectfont\color{cfMuted}Arjay Rosel \textperiodcentered{} " + kpis["month"] + r" \textperiodcentered{} \href{https://github.com/r-json/CoreFlow}{github.com/r-json/CoreFlow} \textperiodcentered{} \cfcode{kit/v0.2.0-alpha}}\par",
         r"\vspace{20pt}",
         "",
         r"% === UNBOXED EDITORIAL METRIC STRIP ===",
@@ -859,7 +897,7 @@ def build_bound_tex(sprint_dir: Path, docs: list[tuple[str, str, Path]]) -> str:
         r"}",
         r"  Scope & CoreFlow \cfcode{v0.2.0-alpha} (Stellar Testnet; reference payroll app out of scope) \\",
         r"  Maintainer & Arjay Rosel (\cfcode{@r-json}) \\",
-        r"  Reviewer & Nelson Tung Lumbres (Stellar Philippines Instawards) \\",
+        r"  Reviewer & " + kpis["reviewer"] + r" \\",
         r"  Source & \cfcode{docs/" + escape_latex_code(sprint_dir.name) + r"/*.md} (typeset via XeLaTeX) \\",
         r"\end{tblr}",
         r"}",
