@@ -337,7 +337,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ? 'Sign-in session expired. Please click Continue with Google again.'
           : err === 'email_already_registered'
             ? 'This email already belongs to another CoreFlow account. Use the Google account you signed up with.'
-            : 'Google Sign-In could not complete. Please try again.',
+            : err === 'account_suspended'
+              ? 'This account is suspended.'
+              : 'Google Sign-In could not complete. Please try again.',
       );
     }
     if (params.get('signin') === 'google') {

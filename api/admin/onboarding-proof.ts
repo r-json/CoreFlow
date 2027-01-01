@@ -1,7 +1,8 @@
 import { desc, eq } from 'drizzle-orm';
-import { getAdminProofAccess } from '../_lib/auth/session.js';
-import { explorerAccountUrl, explorerTxUrl, getPlatformConfig } from '../_lib/config.js';
-import { sha256Hex } from '../_lib/crypto/envelope.js';
+import { recordSecurityEvent, requestIdOf } from '../_lib/audit.js';
+import { permissionsFor, requirePermission } from '../_lib/auth/permissions.js';
+import { explorerAccountUrl, explorerTxUrl, getPlatformConfig, type PlatformConfig } from '../_lib/config.js';
+import { sha256Hex, timingSafeEqualsString } from '../_lib/crypto/envelope.js';
 import { ensurePlatformSchema } from '../_lib/db/client.js';
 import { platformUsers, platformWallets } from '../_lib/db/schema.js';
 import { errorResponse, jsonResponse, logApiError } from '../_lib/http.js';
@@ -18,34 +19,39 @@ function csvEscape(val: unknown): string {
   return str;
 }
 
+/** The shared secret opens the masked export only, because it does not say who used it. */
+function holdsProofSecret(request: Request, config: PlatformConfig): boolean {
+  const header = request.headers.get('authorization') ?? '';
+  return (
+    config.adminProofSecret !== '' &&
+    header.startsWith('Bearer ') &&
+    timingSafeEqualsString(header.slice('Bearer '.length).trim(), config.adminProofSecret)
+  );
+}
+
 /**
  * Verifiable Founder / Ecosystem Auditor Onboarding Proof Manifest.
  * Exports every Google account creation paired with its unique Stellar G... address
  * and confirmed CAP-33 sponsored on-chain signup transaction hash + Explorer link.
  *
  * Defaults to anonymized email hashes/domains (safe for Stellar PH / grant reports);
- * ?includeEmail=1 is for private internal audits and needs a signed-in admin, not the secret.
+ * ?includeEmail=1 is for private internal audits and needs a signed-in admin. Every export is
+ * written to the security log before it is sent.
  */
 export async function GET(request: Request): Promise<Response> {
   const config = getPlatformConfig();
   try {
-    const access = await getAdminProofAccess(request, config);
-    if (!access) {
-      return errorResponse(
-        401,
-        'ADMIN_UNAUTHORIZED',
-        'Provide Authorization: Bearer <ADMIN_PROOF_SECRET> or sign in with an allowlisted ADMIN_PROOF_EMAILS account.',
-      );
-    }
+    const check = holdsProofSecret(request, config) ? null : await requirePermission(request, 'proof:export', config);
+    if (check && !check.ok) return check.response;
 
     const url = new URL(request.url);
-    const format = (url.searchParams.get('format') ?? 'json').toLowerCase();
+    const format = (url.searchParams.get('format') ?? 'json').toLowerCase() === 'csv' ? 'csv' : 'json';
     const includeEmail = url.searchParams.get('includeEmail') === '1';
-    if (includeEmail && access !== 'admin') {
+    if (includeEmail && !(check && permissionsFor(check.user.role).includes('users:reveal_pii'))) {
       return errorResponse(
         403,
         'EMAIL_EXPORT_REQUIRES_ADMIN_SESSION',
-        'Sign in with a listed admin account to include email addresses.',
+        'Sign in with an admin account to include email addresses.',
       );
     }
 
@@ -100,6 +106,17 @@ export async function GET(request: Request): Promise<Response> {
         provisionedAt: r.provisionedAt.toISOString(),
       };
     });
+
+    await recordSecurityEvent(
+      {
+        action: 'proof.exported',
+        outcome: 'ALLOWED',
+        ...(check ? { actor: check.user } : {}),
+        requestId: requestIdOf(request),
+        metadata: { format, includeEmail, recordCount: records.length, access: check ? 'session' : 'secret' },
+      },
+      config,
+    );
 
     const confirmedCount = records.filter((r) => r.provisioningStatus === 'CONFIRMED' && r.signupTxHash).length;
 

@@ -9,7 +9,7 @@
 | Path | Role | Scope Rule |
 |---|---|---|
 | `api/` | Self-contained Vercel Node.js Fluid Compute Functions (`api/package.json` + 9 Web API route handlers + `api/_lib/` shared modules) | New onboarding platform backend; zero collision with frozen `src/` or `prisma/`. |
-| `api/_lib/db/` | Drizzle ORM PostgreSQL schema (`platform_*` tables incl. `platform_auth_challenges`), idempotent SQL bootstrap migration, dual Neon Serverless (`@neondatabase/serverless`) + local `pg` driver | Uses `platform_*` table prefix to isolate completely from legacy Prisma tables. |
+| `api/_lib/db/` | Drizzle ORM PostgreSQL schema (`platform_*` tables incl. `platform_auth_challenges`), numbered SQL changes applied once each (`platform_schema_migrations`), dual Neon Serverless (`@neondatabase/serverless`) + local `pg` driver | Uses `platform_*` table prefix to isolate completely from legacy Prisma tables. |
 | `api/_lib/crypto/` | Envelope encryption (`AES-256-GCM` per-user DEK wrapped by versioned KEK), SEP-53 Ed25519 signature verifier, session token hashing, privacy-preserving signup commitment hashing | Never logs or returns plaintext secrets except on explicit confirmed user key export. |
 | `api/_lib/stellar/` | CAP-33 Sponsored Reserves account creator (Google) + Varial on-chain registration relayer (`submitWalletRegistrationTx`) + `Memo.hash` proof commitment, Horizon client, sequence-lock retry logic, Mainnet safety guards | Defaults strictly to Stellar Testnet; Mainnet requires `COREFLOW_ALLOW_MAINNET=1` + daily cap. |
 | `apps/workbench/` | Upgraded Vite + React 19 platform: dual Google + Varial (`@stellar/varial-sdk@7.0.0`) Sign-In Modal, Guided/Pro Compose UX, `#/workspace`, `#/account` (CRUD + Key Export + PQ ML-DSA-65 Lab + Account Erasure), Interactive 5-Step Walkthrough & Setup Checklist | Preserves zero-external-request Offline Mode on `/#/evidence` and all existing Vitest + Playwright gates. |
@@ -25,17 +25,38 @@
 | `/api/auth/google/start` | `GET` | Starts Google OAuth 2.0 Authorization Code + PKCE flow (`state` + `code_verifier` signed in `HttpOnly` cookie). Supports demo sign-in on a developer's own computer only, when `COREFLOW_DEV_AUTH_MODE=1`. |
 | `/api/auth/google/callback` | `GET` | Validates PKCE + exchanges Google code → verifies email → idempotently creates user, AES-256-GCM encrypted Stellar `G...` keypair, and submits CAP-33 sponsored account + signup commitment tx → sets `HttpOnly; Secure; SameSite=Lax` cookie → redirects to `/#/workspace?welcome=1` (new) or `/#/workspace` (returning). |
 | `/api/auth/varial` | `POST` | Self-custodial Varial Wallet (`@stellar/varial-sdk`) authentication: `{ action: "challenge", publicKey }` issues a single-use, domain-bound, 5-minute expiring SEP-53 message challenge; `{ action: "verify", challengeId, publicKey, signatureBase64 }` consumes the challenge atomically, verifies the Ed25519 SEP-53 signature, logs a Stellar registration tx (`Memo.hash`) on first signup, and sets an `HttpOnly` session cookie. |
-| `/api/auth/session` | `GET`, `POST` | `GET`: returns authenticated user profile, wallets, signup proof receipt, active sessions, and draft count. `POST`: `{ action: "logout" }` revokes current session and clears cookie. |
-| `/api/account` | `GET`, `PATCH`, `DELETE` | `GET ?export=1`: full JSON data portability export. `PATCH`: update display name, handle, bio, `experienceMode` (`guided`/`pro`), `preferredPreset`, tutorial/checklist progress, or link optional external `G...`/`C...` wallet. `DELETE`: requires `{ confirmation: "DELETE" }`, hard-deletes user/sessions/drafts/audit logs and **cryptographically shreds** encrypted wallet keys & signup salt. |
+| `/api/auth/session` | `GET`, `POST` | `GET`: returns authenticated user profile, wallets, signup proof receipt, active sessions, and draft count. `POST`: `{ action: "logout" }` revokes current session and clears cookie. `GET` also returns `role` and `permissions`, which only decide what the site shows. |
+| `/api/account` | `GET`, `PATCH`, `DELETE` | `GET ?export=1`: full JSON data portability export. `PATCH`: update display name, handle, bio, `experienceMode` (`guided`/`pro`), `preferredPreset`, tutorial/checklist progress, or link optional external `G...`/`C...` wallet. `DELETE`: requires `{ confirmation: "DELETE" }`, hard-deletes user/sessions/drafts/activity history and **cryptographically shreds** encrypted wallet keys & signup salt. |
 | `/api/account/wallet` | `POST` | Authenticated wallet & security actions: `export_secret` (explicit confirmation required → returns decrypted `S...` seed for Varial/Freighter import + logs audit event), `retry_sponsor` (idempotently retries CAP-33 provisioning if pending/failed), `register_pq_preview` (persists client-generated Protocol 30 ML-DSA-65 public key hash + context + lifecycle stage without touching server custody), `revoke_other_sessions`. |
 | `/api/drafts` | `GET`, `POST`, `PATCH`, `DELETE` | Full CRUD for saved claim drafts scoped strictly to `session.userId`. |
-| `/api/admin/onboarding-proof` | `GET` | Founder/auditor proof export (`?format=json\|csv`, optional `?includeEmail=1` for private internal audit, signed-in admins only; default exports anonymized user ID, email domain, Stellar `G...` address, confirmed `signupTxHash`, ledger, network, and Stellar Expert URL). Gated by `Authorization: Bearer $ADMIN_PROOF_SECRET` or allowlisted `ADMIN_PROOF_EMAILS` Google session. |
+| `/api/admin/onboarding-proof` | `GET` | Founder/auditor proof export (`?format=json\|csv`, optional `?includeEmail=1` for private internal audit, signed-in admins only; default exports anonymized user ID, email domain, Stellar `G...` address, confirmed `signupTxHash`, ledger, network, and Stellar Expert URL). Gated by `Authorization: Bearer $ADMIN_PROOF_SECRET` or a signed-in `AUDITOR` or `ADMIN`. Every export is recorded in the security log. |
 
 **Rules for every route that changes something:**
 
 - The request must come from CoreFlow's own pages (`Sec-Fetch-Site: same-origin`, or a matching `Origin` in older browsers). Anything else gets `403 CROSS_SITE_REQUEST`. Scripts that call these routes directly must send a matching `Origin`.
 - Bodies must be `application/json` (`415`), at most 8 KB, or 64 KB for drafts (`413`), with no unknown fields (`400`).
 - Each account keeps the sign-in method it was created with. Varial sign-in with an address that belongs to a Google account gets `409 ADDRESS_USES_GOOGLE_SIGN_IN`.
+
+**Roles and account status** (`api/_lib/auth/permissions.ts`, `api/_lib/auth/access.ts`):
+
+| | User | Auditor | Admin |
+|---|---|---|---|
+| Own workspace, drafts and account | Yes | Yes | Yes |
+| View the overview, masked accounts, masked proof export and security log | No | Yes | Yes |
+| Reveal emails, retry wallet setup, change roles or status, pause sponsorship | No | No | Yes |
+
+- The server reads role and status from the database on every request. Not signed in gets `401`; signed in without permission gets `403`.
+- **First admin:** while there is no active admin, the first verified Google sign-in from `ADMIN_PROOF_EMAILS` becomes one.
+- Admins cannot change their own role or status, and the only active admin cannot delete their account (`409 LAST_ADMIN`).
+- Suspending an account ends its sessions and refuses new sign-ins (`403 ACCOUNT_SUSPENDED`).
+- Nobody, admins included, can export another person's key.
+
+**Security log** (`platform_security_events`, written through `api/_lib/audit.ts`):
+
+- It records the first admin, role and status changes, key exports, account erasures, proof exports and refused sign-ins of suspended accounts.
+- It holds a random reference for each account, never an email, name, Stellar address or IP address. Erasing an account erases the link and keeps the record.
+- The database refuses to edit or delete records, and each one includes the hash of the one before. `verifySecurityLog` finds edited or missing records. Someone with full control of the database could still rebuild the whole chain or cut off its end, so keep a copy of the latest count and hash somewhere else.
+- A sensitive action does not go ahead if its record cannot be written.
 
 ---
 
@@ -52,7 +73,7 @@ Never commit real values. Copy `.env.workbench.example` to `.env.local` for loca
 - `STELLAR_SPONSOR_SECRET` — Funded Stellar `S...` Sponsor Treasury key paying CAP-33 reserves & fees (on Testnet, fund free via Friendbot).
 - `COREFLOW_ALLOW_MAINNET` — Must explicitly be set to `1` alongside `STELLAR_NETWORK=mainnet` to unlock Mainnet sponsoring.
 - `MAX_DAILY_SPONSORED_SIGNUPS` — Daily sponsor budget guardrail (default `200`). Counted in `platform_sponsored_signups`, which keeps no user data and is not reduced by account deletion.
-- `ADMIN_PROOF_EMAILS` — Comma-separated Google accounts allowed to open `GET /api/admin/onboarding-proof`, including email addresses. There is no default: if it is empty, no account is an admin.
+- `ADMIN_PROOF_EMAILS` — Comma-separated Google accounts that may become the first admin. There is no default. Once an active admin exists, roles in the database decide and this list does nothing.
 - `ADMIN_PROOF_SECRET` — Optional bearer secret for the same export without email addresses. No other secret is accepted in its place.
 - `COREFLOW_DEV_AUTH_MODE` — Optional `1` for local development/E2E testing without Google Cloud credentials (works only when `APP_BASE_URL` is `localhost`, `127.0.0.1` or `[::1]`; refused on every Vercel deployment, previews included, and when `NODE_ENV === 'production'`).
 
@@ -66,7 +87,7 @@ npm --prefix packages/sdk ci && npm --prefix packages/sdk run build
 npm --prefix api ci
 npm --prefix apps/workbench ci
 
-# 2. Apply idempotent platform_* schema to Postgres (Neon or local Postgres)
+# 2. Apply any platform_* changes this database has not had yet (servers also do this at start)
 npm --prefix api run db:migrate
 
 # 3. Run local API server (port 8787) + Workbench Vite dev server (port 5173, proxies /api -> 8787)
