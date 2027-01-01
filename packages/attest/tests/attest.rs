@@ -4,7 +4,8 @@
 mod common;
 
 use common::{outcome, Failure, Host, HostClient};
-use coreflow_attest::testutils::{hash, issuer_ttl, used_ttl, MockIssuer, FRESH_TTL};
+use coreflow_attest::rent;
+use coreflow_attest::testutils::{hash, issuer_ttl, sequence_ttl, used_ttl, MockIssuer, FRESH_TTL};
 use coreflow_attest::{AttestError, Claim, ReplayMode};
 use soroban_sdk::testutils::{Events, Ledger};
 use soroban_sdk::{Address, BytesN, Env};
@@ -256,6 +257,104 @@ fn new_entries_are_extended_under_testnet_rent_settings() {
     fx.client().register_issuer(&fx.pk());
     let ttl = fx.env.as_contract(&fx.id, || issuer_ttl(&fx.env, &fx.pk()));
     assert_eq!(ttl, Some(FRESH_TTL));
+}
+
+// ---------- rent threshold ----------
+
+/// Remaining rent of the test issuer's registry entry.
+fn issuer_rent(fx: &Fx) -> u32 {
+    fx.env
+        .as_contract(&fx.id, || issuer_ttl(&fx.env, &fx.pk()))
+        .unwrap()
+}
+
+/// Accept one sequence claim with `remaining` ledgers of rent left on the
+/// scope's counter, and return the rent it has afterwards.
+fn counter_rent_after_claim(fx: &Fx, remaining: u32) -> u32 {
+    fx.submit(&fx.seq(0)).unwrap();
+    let passed = FRESH_TTL - remaining;
+    fx.env.ledger().with_mut(|l| l.sequence_number += passed);
+    fx.submit(&fx.seq(1)).unwrap();
+    let claim = fx.seq(1);
+    fx.env
+        .as_contract(&fx.id, || {
+            sequence_ttl(&fx.env, &claim.issuer, &claim.claim_type, &claim.subject)
+        })
+        .unwrap()
+}
+
+#[test]
+fn rent_threshold_defaults_to_30_days() {
+    let fx = Fx::new();
+    assert_eq!(fx.client().rent_threshold(), 30 * rent::DAY);
+    assert_eq!(rent::DEFAULT_THRESHOLD, 30 * rent::DAY);
+    assert_eq!(
+        counter_rent_after_claim(&fx, 31 * rent::DAY),
+        31 * rent::DAY
+    );
+
+    let fx = Fx::new();
+    assert_eq!(counter_rent_after_claim(&fx, 30 * rent::DAY), FRESH_TTL);
+}
+
+#[test]
+fn a_chosen_rent_threshold_decides_when_entries_are_extended() {
+    let fx = Fx::new();
+    assert!(fx.client().set_rent_threshold(&(60 * rent::DAY)));
+    assert_eq!(fx.client().rent_threshold(), 60 * rent::DAY);
+    assert_eq!(counter_rent_after_claim(&fx, 59 * rent::DAY), FRESH_TTL);
+
+    let fx = Fx::new();
+    assert!(fx.client().set_rent_threshold(&(10 * rent::DAY)));
+    assert_eq!(
+        counter_rent_after_claim(&fx, 29 * rent::DAY),
+        29 * rent::DAY
+    );
+}
+
+/// Below the minimum, a new Testnet entry would never be extended. Above the
+/// target, `extend_ttl` fails and the contract could accept no claim at all.
+#[test]
+fn rent_threshold_outside_the_range_is_refused_and_changes_nothing() {
+    let fx = Fx::new();
+    let set = |ledgers: u32| fx.client().set_rent_threshold(&ledgers);
+    for bad in [
+        0,
+        1,
+        rent::MIN_THRESHOLD - 1,
+        rent::MAX_THRESHOLD + 1,
+        u32::MAX,
+    ] {
+        assert!(!set(bad), "{bad} was accepted");
+        assert_eq!(fx.client().rent_threshold(), rent::DEFAULT_THRESHOLD);
+    }
+    assert_eq!(fx.submit(&fx.seq(0)), Ok(()));
+}
+
+#[test]
+fn both_ends_of_the_range_work_under_testnet_rent_settings() {
+    for threshold in [rent::MIN_THRESHOLD, rent::MAX_THRESHOLD] {
+        let fx = Fx::bare();
+        fx.env.ledger().set_min_persistent_entry_ttl(120_960);
+        fx.env.ledger().set_max_entry_ttl(3_110_400);
+        assert!(fx.client().set_rent_threshold(&threshold));
+        fx.client().register_issuer(&fx.pk());
+        assert_eq!(issuer_rent(&fx), FRESH_TTL);
+        assert_eq!(fx.submit(&fx.seq(0)), Ok(()));
+    }
+}
+
+/// Validators can lower the network maximum. Entries then get that maximum, and
+/// claims are still accepted.
+#[test]
+fn a_network_maximum_below_the_target_caps_rent_without_failing() {
+    let fx = Fx::bare();
+    fx.env.ledger().set_max_entry_ttl(20 * rent::DAY);
+    assert!(fx.client().set_rent_threshold(&rent::MAX_THRESHOLD));
+    fx.client().register_issuer(&fx.pk());
+    assert!(issuer_rent(&fx) <= 20 * rent::DAY);
+    assert!(issuer_rent(&fx) >= 20 * rent::DAY - 1);
+    assert_eq!(fx.submit(&fx.seq(0)), Ok(()));
 }
 
 // ---------- window and expiry ----------

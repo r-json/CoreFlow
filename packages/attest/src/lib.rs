@@ -14,6 +14,7 @@
 mod claim;
 mod error;
 pub mod registry;
+pub mod rent;
 pub mod replay;
 mod storage;
 mod verify;

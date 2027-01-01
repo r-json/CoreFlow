@@ -93,6 +93,22 @@ pub(crate) fn consume(env: &Env, claim: &Claim) -> Result<(), AttestError> {
     Ok(())
 }
 
+/// Remaining rent of a scope's counter, or `None` if absent. Test helper only.
+#[cfg(any(test, feature = "testutils"))]
+pub(crate) fn nonce_ttl(
+    env: &Env,
+    issuer: &BytesN<32>,
+    claim_type: &BytesN<32>,
+    subject: &BytesN<32>,
+) -> Option<u32> {
+    use soroban_sdk::testutils::storage::Persistent as _;
+    let key = StorageKey::CfaSeq(scope_key(env, issuer, claim_type, subject));
+    env.storage()
+        .persistent()
+        .has(&key)
+        .then(|| env.storage().persistent().get_ttl(&key))
+}
+
 /// Overwrite the stored next nonce for a scope. Test helper only.
 #[cfg(any(test, feature = "testutils"))]
 pub(crate) fn force_next_nonce(

@@ -13,6 +13,8 @@ change the API between minor versions).
   extended and the entry was archived after a week. Archived entries keep their value, so no claim could be replayed.
 
 ### Added
+- `rent` module: the host can choose the threshold at which entries are extended, from 8 to 90 days. The default is still
+  30 days, and contracts that do not use it behave as before.
 - 10,000-claim property tests with `proptest`, byte equality with `@coreflow/sdk` on a shared corpus, pinned storage keys,
   and `scripts/encoder-fault-check.sh`, which proves that the suite catches seeded encoder bugs.
 

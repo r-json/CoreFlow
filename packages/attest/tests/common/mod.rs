@@ -3,7 +3,7 @@
 //! exposes the crate's functions so tests can call them through the client.
 #![allow(dead_code)]
 
-use coreflow_attest::{registry, replay, testutils, verify_claim, AttestError, Claim};
+use coreflow_attest::{registry, rent, replay, testutils, verify_claim, AttestError, Claim};
 use soroban_sdk::{contract, contractimpl, Bytes, BytesN, Env};
 
 #[contract]
@@ -46,6 +46,15 @@ impl Host {
 
     pub fn is_used(env: Env, issuer: BytesN<32>, claim_id: BytesN<32>) -> bool {
         replay::is_used(&env, &issuer, &claim_id)
+    }
+
+    /// Returns whether the threshold was accepted.
+    pub fn set_rent_threshold(env: Env, ledgers: u32) -> bool {
+        rent::set_threshold(&env, ledgers).is_ok()
+    }
+
+    pub fn rent_threshold(env: Env) -> u32 {
+        rent::threshold(&env)
     }
 
     /// Test hook: force a scope's counter.
