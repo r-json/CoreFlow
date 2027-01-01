@@ -9,6 +9,12 @@ This repository holds two things, documented separately:
 
 | Document | What it covers |
 |---|---|
+| [kit/getting-started.md](kit/getting-started.md) | **Start here.** Install, sign a claim, check it, generate a contract and run it on Testnet. |
+| [kit/cli.md](kit/cli.md) | The nine commands, JSON output and exit codes. |
+| [kit/rpc.md](kit/rpc.md) | Reading a deployed contract and trying a claim without paying. |
+| [kit/encoding.md](kit/encoding.md) | What gets signed, and finding the field that differs. |
+| [kit/replay.md](kit/replay.md) | Choosing a replay mode, and how expiry differs from storage rent. |
+| [kit/troubleshooting.md](kit/troubleshooting.md) | Errors, causes and fixes. |
 | [kit/claim-format.md](kit/claim-format.md) | The signed claim format, v0.1 (wire version 1). Normative. |
 | [kit/security-model.md](kit/security-model.md) | What CoreFlow guarantees, what it leaves to you, and how to test an integration. |
 | [kit/key-rotation.md](kit/key-rotation.md) | Registering, rotating and revoking issuer keys. |

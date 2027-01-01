@@ -301,6 +301,34 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  # Runs every command in the guides under docs/kit, in a clean folder.
+  guides:
+    name: Guides run as written
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.97.1'
+          targets: wasm32v1-none
+
+      - name: Install Stellar CLI 30.1.0
+        uses: stellar/stellar-cli@v30.1.0
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Testnet commands run only when started by hand: a Testnet reset or
+      # outage must not fail a pull request.
+      - name: Run the guides
+        run: node scripts/check-guides.mjs ${{ github.event_name == 'workflow_dispatch' && '--testnet' || '' }}
+
   scaffold-e2e:
     name: 'scaffold-e2e (${{ matrix.replay }})'
     needs: [cli]
