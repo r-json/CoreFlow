@@ -59,7 +59,7 @@ All `/api/admin/*` addresses are one function, `api/admin/[resource].ts`.
 
 **Browser security headers** (`vercel.json`, sent with every page and API reply):
 
-- `Content-Security-Policy-Report-Only` lists what a page may load: CoreFlow's own files and Google's sign-in button. Nothing is blocked while it is in report-only mode. To enforce it, rename the key to `Content-Security-Policy`. To go back, rename it again.
+- `Content-Security-Policy` lists what a page may load: CoreFlow's own files and Google's sign-in button. The browser blocks everything else. If it ever blocks something it should not, rename the key to `Content-Security-Policy-Report-Only`: the browser then only reports, and blocks nothing.
 - `X-Frame-Options: DENY` stops other sites from showing CoreFlow inside their pages.
 - `Strict-Transport-Security` keeps browsers on HTTPS for two years. It does not cover subdomains.
 - `Cross-Origin-Opener-Policy: same-origin-allow-popups` is what Google's sign-in window needs.
