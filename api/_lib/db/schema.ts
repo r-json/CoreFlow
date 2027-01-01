@@ -1,7 +1,10 @@
-import { boolean, integer, jsonb, pgTable, text, timestamp, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { bigint, boolean, integer, jsonb, pgTable, text, timestamp, index, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import type { EncryptedSeedBlob } from '../crypto/envelope.js';
 
 export type AuthProvider = 'google' | 'varial';
+export type PlatformRole = 'USER' | 'AUDITOR' | 'ADMIN';
+export type AccountStatus = 'ACTIVE' | 'SUSPENDED';
+export type SecurityOutcome = 'ALLOWED' | 'DENIED' | 'FAILED';
 export type ExperienceMode = 'guided' | 'pro';
 export type ScenarioPreset = 'kyc' | 'settlement' | 'quote';
 export type WalletAccountType = 'CLASSIC_G' | 'SOROBAN_SMART_C';
@@ -48,6 +51,13 @@ export const platformUsers = pgTable(
     tutorialCompletedAt: timestamp('tutorial_completed_at', { withTimezone: true }),
     checklistJson: jsonb('checklist_json').$type<ChecklistState>().notNull().default(DEFAULT_CHECKLIST),
     signupCommitmentSalt: text('signup_commitment_salt').notNull(),
+    role: text('role').$type<PlatformRole>().notNull().default('USER'),
+    status: text('status').$type<AccountStatus>().notNull().default('ACTIVE'),
+    /** For admins only. May name people, so it never goes into the security log. */
+    statusReason: text('status_reason'),
+    statusChangedAt: timestamp('status_changed_at', { withTimezone: true }),
+    /** Random name for this account in the security log. Erasing the account erases the link. */
+    auditRef: uuid('audit_ref').notNull().defaultRandom(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -55,6 +65,7 @@ export const platformUsers = pgTable(
     uniqueIndex('platform_users_google_sub_idx').on(t.googleSub),
     uniqueIndex('platform_users_email_idx').on(t.email),
     uniqueIndex('platform_users_stellar_addr_idx').on(t.primaryStellarAddress),
+    uniqueIndex('platform_users_audit_ref_idx').on(t.auditRef),
   ],
 );
 
@@ -168,6 +179,24 @@ export const platformAuditEvents = pgTable(
   },
   (t) => [index('platform_audit_events_user_id_idx').on(t.userId)],
 );
+
+/**
+ * Security log, kept after an account is erased. Accounts appear only as their random `auditRef`.
+ * For reading: write through `recordSecurityEvent` or the database functions in migrate-sql.ts.
+ */
+export const platformSecurityEvents = pgTable('platform_security_events', {
+  seq: bigint('seq', { mode: 'number' }).primaryKey(),
+  occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+  action: text('action').notNull(),
+  outcome: text('outcome').$type<SecurityOutcome>().notNull(),
+  actorRef: uuid('actor_ref'),
+  actorRole: text('actor_role'),
+  targetRef: uuid('target_ref'),
+  requestId: text('request_id').notNull(),
+  metadata: jsonb('metadata').$type<Record<string, string | number | boolean>>().notNull(),
+  prevHash: text('prev_hash').notNull(),
+  hash: text('hash').notNull(),
+});
 
 export const platformSystemConfig = pgTable('platform_system_config', {
   key: text('key').primaryKey(),

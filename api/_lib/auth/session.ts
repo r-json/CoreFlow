@@ -4,7 +4,6 @@ import {
   generateId,
   generateOpaqueToken,
   hashSessionToken,
-  timingSafeEqualsString,
 } from '../crypto/envelope.js';
 import { ensurePlatformSchema } from '../db/client.js';
 import {
@@ -104,6 +103,7 @@ export async function getAuthenticatedContext(
         eq(platformSessions.tokenHash, tokenHash),
         isNull(platformSessions.revokedAt),
         gt(platformSessions.expiresAt, now),
+        eq(platformUsers.status, 'ACTIVE'),
       ),
     )
     .limit(1);
@@ -172,28 +172,4 @@ export async function listActiveSessions(userId: string, currentSessionId: strin
     expiresAt: s.expiresAt.toISOString(),
     isCurrent: s.id === currentSessionId,
   }));
-}
-
-/**
- * Who is asking for the onboarding proof: a signed-in admin, or a holder of the shared secret.
- * They differ because a shared secret does not say who used it, so it never unlocks emails.
- */
-export async function getAdminProofAccess(
-  request: Request,
-  config: PlatformConfig,
-): Promise<'admin' | 'secret' | null> {
-  const authHeader = request.headers.get('authorization') ?? '';
-  if (config.adminProofSecret && authHeader.startsWith('Bearer ')) {
-    const candidate = authHeader.slice('Bearer '.length).trim();
-    if (timingSafeEqualsString(candidate, config.adminProofSecret)) return 'secret';
-  }
-  if (config.adminProofEmails.length === 0) return null;
-
-  const user = (await getAuthenticatedContext(request, config))?.user;
-  const listed =
-    user?.authProvider === 'google' &&
-    user.emailVerified &&
-    user.email !== null &&
-    config.adminProofEmails.includes(user.email.toLowerCase());
-  return listed ? 'admin' : null;
 }

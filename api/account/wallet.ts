@@ -1,5 +1,6 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { recordSecurityEvent, requestIdOf } from '../_lib/audit.js';
 import {
   provisionSponsoredAccountForWallet,
   recordAuditEvent,
@@ -82,6 +83,17 @@ export async function POST(request: Request): Promise<Response> {
       const secretSeed = kp.secret();
       rawSeed.fill(0);
 
+      await recordSecurityEvent(
+        {
+          action: 'wallet.key_exported',
+          outcome: 'ALLOWED',
+          actor: ctx.user,
+          target: ctx.user,
+          requestId: requestIdOf(request),
+          metadata: { network: primary.network },
+        },
+        config,
+      );
       await recordAuditEvent(
         ctx.user.id,
         'SECRET_KEY_EXPORTED',

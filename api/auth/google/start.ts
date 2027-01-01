@@ -1,5 +1,5 @@
 import { createGisNonceChallenge, createGoogleOAuthStart } from '../../_lib/auth/google.js';
-import { onboardOrLoginGoogleUser } from '../../_lib/auth/onboarding.js';
+import { onboardOrLoginGoogleUser, OnboardingError } from '../../_lib/auth/onboarding.js';
 import { createUserSession } from '../../_lib/auth/session.js';
 import { getPlatformConfig } from '../../_lib/config.js';
 import {
@@ -90,6 +90,7 @@ export async function GET(request: Request): Promise<Response> {
     logApiEvent('google_oauth_started', { returnTo });
     return redirectResponse(authUrl, [stateCookie]);
   } catch (err) {
+    if (err instanceof OnboardingError) return errorResponse(err.status, err.code, err.message);
     logApiError('google_oauth_start_failed', err);
     return errorResponse(500, 'OAUTH_START_FAILED', 'Unable to start Google Sign-In.');
   }

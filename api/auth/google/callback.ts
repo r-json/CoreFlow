@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { requestIdOf } from '../../_lib/audit.js';
 import {
   exchangeGoogleCodeForIdentity,
   parseAndVerifyGisNonce,
@@ -75,7 +76,12 @@ export async function POST(request: Request): Promise<Response> {
       logApiError('google_gis_token_rejected', err);
       return fail(401, 'GOOGLE_SIGNIN_FAILED', 'Google Sign-In could not be verified. Please try again.');
     }
-    const { user, primaryWallet, isNewUser } = await onboardOrLoginGoogleUser(identity, config);
+    const { user, primaryWallet, isNewUser } = await onboardOrLoginGoogleUser(
+      identity,
+      config,
+      undefined,
+      requestIdOf(request),
+    );
     const { cookieHeader } = await createUserSession(user.id, request, config);
 
     logApiEvent('google_gis_completed', {
@@ -136,7 +142,12 @@ export async function GET(request: Request): Promise<Response> {
 
   try {
     const identity = await exchangeGoogleCodeForIdentity(code, verifiedState.codeVerifier, config);
-    const { user, primaryWallet, isNewUser } = await onboardOrLoginGoogleUser(identity, config);
+    const { user, primaryWallet, isNewUser } = await onboardOrLoginGoogleUser(
+      identity,
+      config,
+      undefined,
+      requestIdOf(request),
+    );
     const { cookieHeader } = await createUserSession(user.id, request, config);
 
     logApiEvent('google_oauth_completed', {

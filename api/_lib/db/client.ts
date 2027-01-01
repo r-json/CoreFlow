@@ -4,7 +4,7 @@ import { drizzle as drizzleNodePg } from 'drizzle-orm/node-postgres';
 import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import * as schema from './schema.js';
-import { PLATFORM_SCHEMA_STATEMENTS } from './migrate-sql.js';
+import { migrationSql, PLATFORM_MIGRATIONS } from './migrate-sql.js';
 
 export type PlatformDb = ReturnType<typeof drizzleNodePg<typeof schema>> | ReturnType<typeof drizzleNeon<typeof schema>>;
 
@@ -62,8 +62,8 @@ export function getDb(databaseUrl: string): DbHolder {
 export async function ensurePlatformSchema(databaseUrl: string): Promise<PlatformDb> {
   const holder = getDb(databaseUrl);
   if (!holder.schemaEnsured) {
-    for (const stmt of PLATFORM_SCHEMA_STATEMENTS) {
-      await holder.db.execute(sql.raw(stmt));
+    for (const migration of PLATFORM_MIGRATIONS) {
+      await holder.db.execute(sql.raw(migrationSql(migration)));
     }
     if (testOverride) testOverride.schemaEnsured = true;
     else if (cached) cached.schemaEnsured = true;

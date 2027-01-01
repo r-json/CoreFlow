@@ -1,6 +1,7 @@
 import { count, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { sanitizeUserForClient, sanitizeWalletForClient } from '../_lib/auth/onboarding.js';
+import { permissionsFor } from '../_lib/auth/permissions.js';
 import {
   buildClearSessionCookie,
   getAuthenticatedContext,
@@ -55,6 +56,9 @@ export async function GET(request: Request): Promise<Response> {
       authenticated: true,
       capabilities: authCapabilities,
       user: sanitizeUserForClient(ctx.user),
+      // For showing or hiding screens. Every admin action checks again on the server.
+      role: ctx.user.role,
+      permissions: permissionsFor(ctx.user.role),
       wallets: wallets.map(sanitizeWalletForClient),
       draftCount: draftCountRow?.total ?? 0,
       sessions,

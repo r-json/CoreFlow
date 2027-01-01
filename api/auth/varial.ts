@@ -1,6 +1,7 @@
 import { StrKey } from '@stellar/stellar-sdk';
 import { and, eq, gt, isNull, lt } from 'drizzle-orm';
 import { z } from 'zod';
+import { requestIdOf } from '../_lib/audit.js';
 import {
   onboardOrLoginVarialUser,
   OnboardingError,
@@ -149,7 +150,12 @@ export async function POST(request: Request): Promise<Response> {
       return errorResponse(401, 'INVALID_SEP53_SIGNATURE', 'SEP-53 signature verification failed for this Stellar address.');
     }
 
-    const { user, primaryWallet, isNewUser } = await onboardOrLoginVarialUser(body.address, config);
+    const { user, primaryWallet, isNewUser } = await onboardOrLoginVarialUser(
+      body.address,
+      config,
+      undefined,
+      requestIdOf(request),
+    );
     const { cookieHeader } = await createUserSession(user.id, request, config);
 
     logApiEvent('varial_sep53_auth_completed', {

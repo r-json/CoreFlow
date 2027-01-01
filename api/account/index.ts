@@ -1,5 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { requestIdOf } from '../_lib/audit.js';
+import { eraseAccount } from '../_lib/auth/access.js';
 import {
   recordAuditEvent,
   sanitizeUserForClient,
@@ -280,16 +282,14 @@ export async function DELETE(request: Request): Promise<Response> {
       );
     }
 
-    const db = await ensurePlatformSchema(config.databaseUrl);
-
-    // Explicitly nullify encrypted seed blobs before cascading hard delete
-    // so both DEK and ciphertext are overwritten/removed cleanly.
-    await db
-      .update(platformWallets)
-      .set({ encryptedSeedBlob: null, keyVersion: null, updatedAt: new Date() })
-      .where(eq(platformWallets.userId, ctx.user.id));
-
-    await db.delete(platformUsers).where(eq(platformUsers.id, ctx.user.id));
+    const result = await eraseAccount(ctx.user.id, requestIdOf(request), config);
+    if (result === 'LAST_ADMIN') {
+      return errorResponse(
+        409,
+        'LAST_ADMIN',
+        'You are the only admin. Make someone else an admin before you delete this account.',
+      );
+    }
 
     // Logs outlive the account, so this line must not say whose it was.
     logApiEvent('account_deleted_and_keys_shredded');

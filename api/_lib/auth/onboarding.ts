@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { Keypair, StrKey } from '@stellar/stellar-sdk';
 import { and, count, eq, gte, inArray, lt, ne, or } from 'drizzle-orm';
+import { recordSecurityEvent } from '../audit.js';
 import { explorerAccountUrl, type PlatformConfig } from '../config.js';
 import {
   computeSignupCommitment,
@@ -26,6 +28,7 @@ import {
   resolveEffectiveSponsorSecret,
   type SponsorTransport,
 } from '../stellar/sponsor.js';
+import { bootstrapAdmin } from './access.js';
 
 export interface VerifiedGoogleIdentity {
   googleSub: string;
@@ -409,6 +412,23 @@ async function ensurePrimaryWallet(
   return { user: updated ?? user, wallet };
 }
 
+/** Suspended accounts stop here, before any wallet work or sponsor spending. */
+async function refuseSuspended(user: PlatformUser, requestId: string, config: PlatformConfig): Promise<void> {
+  if (user.status === 'ACTIVE') return;
+  await recordSecurityEvent(
+    {
+      action: 'sign_in.refused',
+      outcome: 'DENIED',
+      actor: user,
+      target: user,
+      requestId,
+      metadata: { reason: 'suspended' },
+    },
+    config,
+  );
+  throw new OnboardingError('ACCOUNT_SUSPENDED', 403, 'This account is suspended.');
+}
+
 /** Shared tail of every sign-in: one primary wallet, with its signup transaction (re)tried. */
 async function completeSignIn(
   signedInUser: PlatformUser,
@@ -443,6 +463,7 @@ export async function onboardOrLoginGoogleUser(
   identity: VerifiedGoogleIdentity,
   config: PlatformConfig,
   transport: SponsorTransport = liveHorizonSponsorTransport,
+  requestId: string = randomUUID(),
 ): Promise<{ user: PlatformUser; primaryWallet: PlatformWallet; isNewUser: boolean }> {
   const db = await ensurePlatformSchema(config.databaseUrl);
   const findUser = async () => {
@@ -454,14 +475,22 @@ export async function onboardOrLoginGoogleUser(
     return rows[0];
   };
 
+  const emailNormalized = identity.email.trim().toLowerCase();
+  const finish = async (user: PlatformUser, isNewUser: boolean) => {
+    await refuseSuspended(user, requestId, config);
+    // Judged by the address Google verified for this sign-in, not one saved earlier.
+    const listed = identity.emailVerified && config.adminProofEmails.includes(emailNormalized);
+    const promoted = listed && user.role !== 'ADMIN' && (await bootstrapAdmin(user.id, requestId, config));
+    return completeSignIn(promoted ? { ...user, role: 'ADMIN' } : user, isNewUser, config, transport);
+  };
+
   const existing = await findUser();
-  if (existing) return completeSignIn(existing, false, config, transport);
+  if (existing) return finish(existing, false);
 
   if (!config.walletEncryptionKey) {
     throw new Error('WALLET_ENCRYPTION_KEY is not configured.');
   }
 
-  const emailNormalized = identity.email.trim().toLowerCase();
   const [created] = await db
     .insert(platformUsers)
     .values({
@@ -481,12 +510,12 @@ export async function onboardOrLoginGoogleUser(
     })
     .onConflictDoNothing()
     .returning();
-  if (created) return completeSignIn(created, true, config, transport);
+  if (created) return finish(created, true);
 
   // Nothing inserted: either a simultaneous sign-in won the race, or another Google account has
   // this email. The two are never merged, because an email address alone does not prove ownership.
   const winner = await findUser();
-  if (winner) return completeSignIn(winner, false, config, transport);
+  if (winner) return finish(winner, false);
   throw new OnboardingError(
     'EMAIL_ALREADY_REGISTERED',
     409,
@@ -505,6 +534,7 @@ export async function onboardOrLoginVarialUser(
   stellarPublicKey: string,
   config: PlatformConfig,
   transport: SponsorTransport = liveHorizonSponsorTransport,
+  requestId: string = randomUUID(),
 ): Promise<{ user: PlatformUser; primaryWallet: PlatformWallet; isNewUser: boolean }> {
   const normalizedAddr = stellarPublicKey.trim();
   if (!StrKey.isValidEd25519PublicKey(normalizedAddr)) {
@@ -532,6 +562,7 @@ export async function onboardOrLoginVarialUser(
         'This address belongs to an account that signs in with Google.',
       );
     }
+    if (user) await refuseSuspended(user, requestId, config);
     return user;
   };
 

@@ -270,7 +270,7 @@ describe('Security boundaries: sign-in identity, request origin and admin access
       expect((await proof('', { authorization: 'Bearer cron-value' })).status).toBe(401);
       expect((await proof('', { authorization: 'Bearer ' })).status).toBe(401);
       const { cookie } = await signUp();
-      expect((await proof('', { cookie })).status).toBe(401);
+      expect((await proof('', { cookie })).status).toBe(403);
       vi.stubEnv('CRON_SECRET', '');
     });
 
