@@ -15,10 +15,11 @@ import * as draftsRoute from '../drafts/index.js';
 import { onboardOrLoginGoogleUser, onboardOrLoginVarialUser } from '../_lib/auth/onboarding.js';
 import { createUserSession } from '../_lib/auth/session.js';
 import { getPlatformConfig } from '../_lib/config.js';
-import { sha256Hex, signSep53Message } from '../_lib/crypto/envelope.js';
+import { sha256Hex } from '../_lib/crypto/envelope.js';
 import { closeDb, ensurePlatformSchema, setTestDbOverride, type PlatformDb } from '../_lib/db/client.js';
 import * as schema from '../_lib/db/schema.js';
 import type { SponsorProvisionResult, SponsorTransport } from '../_lib/stellar/sponsor.js';
+import { varialProof } from './_harness.js';
 
 const ORIGIN = 'https://app.example.com';
 const ADMIN = 'admin@example.com';
@@ -68,17 +69,9 @@ describe('Security boundaries: sign-in identity, request origin and admin access
     const res = await walletRoute.POST(send('POST', '/api/account/wallet', EXPORT_KEY, { ...SAME_ORIGIN, cookie }));
     return Keypair.fromSecret(((await res.json()) as { secretKey: string }).secretKey);
   };
-  const varialVerifyBody = async (kp: Keypair) => {
-    const res = await varialRoute.POST(
-      send('POST', '/api/auth/varial', { action: 'challenge', address: kp.publicKey() }, SAME_ORIGIN),
-    );
-    const { challengeId, message } = (await res.json()) as { challengeId: string; message: string };
-    return {
-      action: 'verify',
-      address: kp.publicKey(),
-      challengeId,
-      signedMessage: signSep53Message(message, kp),
-    };
+  const varialVerify = async (kp: Keypair) => {
+    const { body, cookie } = await varialProof(kp);
+    return varialRoute.POST(send('POST', '/api/auth/varial', body, { ...SAME_ORIGIN, cookie }));
   };
   const proof = (query: string, headers: Headers_) =>
     adminProofRoute.GET(new Request(`${ORIGIN}/api/admin/onboarding-proof${query}`, { headers }));
@@ -118,9 +111,7 @@ describe('Security boundaries: sign-in identity, request origin and admin access
       const owner = await signUp();
       const leaked = await exportKey(owner.cookie);
 
-      const res = await varialRoute.POST(
-        send('POST', '/api/auth/varial', await varialVerifyBody(leaked), SAME_ORIGIN),
-      );
+      const res = await varialVerify(leaked);
       expect(res.status).toBe(409);
       expect(res.headers.get('set-cookie')).toBeNull();
       expect(await errorCode(res)).toBe('ADDRESS_USES_GOOGLE_SIGN_IN');
@@ -144,9 +135,7 @@ describe('Security boundaries: sign-in identity, request origin and admin access
       const varial = Keypair.random();
       const config = getPlatformConfig();
       const first = await onboardOrLoginVarialUser(varial.publicKey(), config, transport);
-      const again = await varialRoute.POST(
-        send('POST', '/api/auth/varial', await varialVerifyBody(varial), SAME_ORIGIN),
-      );
+      const again = await varialVerify(varial);
       expect(again.status).toBe(200);
       expect(((await again.json()) as { user: { id: string } }).user.id).toBe(first.user.id);
 
@@ -211,9 +200,10 @@ describe('Security boundaries: sign-in identity, request origin and admin access
     });
 
     it('refuses a sign-in posted by a plain HTML form', async () => {
-      const body = JSON.stringify(await varialVerifyBody(Keypair.random()));
+      const { body: proofBody, cookie } = await varialProof(Keypair.random());
+      const body = JSON.stringify(proofBody);
       const res = await varialRoute.POST(
-        send('POST', '/api/auth/varial', body, { ...SAME_ORIGIN, 'content-type': 'text/plain' }),
+        send('POST', '/api/auth/varial', body, { ...SAME_ORIGIN, cookie, 'content-type': 'text/plain' }),
       );
       expect(res.status).toBe(415);
       expect(res.headers.get('set-cookie')).toBeNull();

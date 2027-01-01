@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { hashQueryParams, navigate, routeFromHash } from './lib/router';
 import { connectVarialWallet, signVarialSep53Challenge } from './lib/varial';
 
@@ -104,7 +104,6 @@ export interface AccountPatchInput {
   tutorialStep?: number;
   tutorialCompleted?: boolean;
   checklistPatch?: Partial<Omit<ChecklistState, 'accountConnected'>>;
-  linkExternalAddress?: string;
   unlinkExternalWalletId?: string;
 }
 
@@ -216,13 +215,21 @@ interface AuthContextValue {
   signInWithGoogle: (returnTo?: string) => void;
   completeGoogleGisLogin: (credential: string, returnTo?: string) => Promise<{ ok: boolean; error?: string }>;
   signInWithVarial: () => Promise<{ ok: boolean; notInstalled?: boolean; error?: string }>;
+  /** Why the person is being asked to sign in again, or null when they are not. */
+  stepUpReason: string | null;
+  finishStepUp: (confirmed: boolean) => void;
+  confirmWithGoogle: (credential: string) => Promise<{ ok: boolean; error?: string }>;
+  confirmWithVarial: () => Promise<{ ok: boolean; error?: string }>;
+  linkVarialWallet: () => Promise<{ ok: boolean; alreadyLinked?: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<void>;
   refreshDrafts: () => Promise<void>;
   updateAccount: (patch: AccountPatchInput) => Promise<{ ok: boolean; error?: string }>;
-  deleteAccount: () => Promise<{ ok: boolean; notice?: string; error?: string }>;
+  deleteAccount: () => Promise<{ ok: boolean; cancelled?: boolean; notice?: string; error?: string }>;
   exportSecretKey: () => Promise<{
     ok: boolean;
+    /** They closed the "Confirm it's you" dialog, which is not an error. */
+    cancelled?: boolean;
     publicKey?: string;
     secretKey?: string;
     warning?: string;
@@ -267,6 +274,53 @@ async function safeJsonFetch<T>(url: string, init?: RequestInit): Promise<{ ok: 
   } catch {
     return { ok: false, status: 0 };
   }
+}
+
+interface ApiReply {
+  ok: boolean;
+  error?: { code?: string; message?: string };
+}
+
+/** Asks Varial to sign a one-time message from our server and sends the signature back. */
+async function proveVarialAddress<T extends ApiReply>(
+  purpose: 'login' | 'step_up' | 'link_address',
+): Promise<{ ok: true; data?: T } | { ok: false; notInstalled?: boolean; error?: string }> {
+  const post = <R extends ApiReply>(body: unknown) =>
+    safeJsonFetch<R>('/api/auth/varial', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  const conn = await connectVarialWallet();
+  if (!conn.ok || !conn.address) return { ok: false, notInstalled: conn.notInstalled, error: conn.error };
+
+  const challenge = await post<ApiReply & { challengeId?: string; message?: string }>({
+    action: 'challenge',
+    address: conn.address,
+    purpose,
+  });
+  if (!challenge.ok || !challenge.data?.challengeId || !challenge.data.message) {
+    return {
+      ok: false,
+      error: challenge.data?.error?.message ?? 'Could not request a SEP-53 authentication challenge from the server.',
+    };
+  }
+
+  const signed = await signVarialSep53Challenge(challenge.data.message, conn.address);
+  if (!signed.ok || !signed.signedMessageBase64) {
+    return { ok: false, error: signed.error ?? 'Varial message signing was cancelled.' };
+  }
+
+  const verified = await post<T>({
+    action: 'verify',
+    address: conn.address,
+    challengeId: challenge.data.challengeId,
+    signedMessage: signed.signedMessageBase64,
+  });
+  return verified.ok
+    ? { ok: true, data: verified.data }
+    : { ok: false, error: verified.data?.error?.message ?? 'SEP-53 signature verification failed.' };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -339,7 +393,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             ? 'This email already belongs to another CoreFlow account. Use the Google account you signed up with.'
             : err === 'account_suspended'
               ? 'This account is suspended.'
-              : 'Google Sign-In could not complete. Please try again.',
+              : err === 'rate_limited'
+                ? 'Too many attempts. Please wait a minute and try again.'
+                : 'Google Sign-In could not complete. Please try again.',
       );
     }
     if (params.get('signin') === 'google') {
@@ -518,52 +574,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithVarial = useCallback(async (): Promise<{ ok: boolean; notInstalled?: boolean; error?: string }> => {
     setAuthError(null);
-    const conn = await connectVarialWallet();
-    if (!conn.ok || !conn.address) {
-      return { ok: false, notInstalled: conn.notInstalled, error: conn.error };
-    }
-
-    const chRes = await safeJsonFetch<{
-      ok: boolean;
-      challengeId?: string;
-      message?: string;
-      error?: { message?: string };
-    }>('/api/auth/varial', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'challenge', address: conn.address }),
-    });
-
-    if (!chRes.ok || !chRes.data?.challengeId || !chRes.data.message) {
-      return {
-        ok: false,
-        error: chRes.data?.error?.message ?? 'Could not request a SEP-53 authentication challenge from the server.',
-      };
-    }
-
-    const signed = await signVarialSep53Challenge(chRes.data.message, conn.address);
-    if (!signed.ok || !signed.signedMessageBase64) {
-      return { ok: false, error: signed.error ?? 'Varial message signing was cancelled.' };
-    }
-
-    const verifyRes = await safeJsonFetch<{
-      ok: boolean;
-      isNewUser?: boolean;
-      error?: { message?: string };
-    }>('/api/auth/varial', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'verify',
-        address: conn.address,
-        challengeId: chRes.data.challengeId,
-        signedMessage: signed.signedMessageBase64,
-      }),
-    });
-
-    if (!verifyRes.ok) {
-      return { ok: false, error: verifyRes.data?.error?.message ?? 'SEP-53 signature verification failed.' };
-    }
+    const res = await proveVarialAddress<ApiReply & { isNewUser?: boolean }>('login');
+    if (!res.ok) return res;
 
     try {
       localStorage.setItem(STORAGE_AUTH_HINT_KEY, '1');
@@ -573,8 +585,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     setSignInModalOpen(false);
     await loadSession();
-    navigate('programs', verifyRes.data?.isNewUser ? 'welcome=1' : undefined);
+    navigate('programs', res.data?.isNewUser ? 'welcome=1' : undefined);
     return { ok: true };
+  }, [loadSession]);
+
+  const [stepUpReason, setStepUpReason] = useState<string | null>(null);
+  const stepUpDone = useRef<((confirmed: boolean) => void) | null>(null);
+
+  const finishStepUp = useCallback((confirmed: boolean) => {
+    setStepUpReason(null);
+    stepUpDone.current?.(confirmed);
+    stepUpDone.current = null;
+  }, []);
+
+  /** Sends a request. If the server wants a fresh sign-in first, asks for one and sends it once more. */
+  const withFreshSignIn = useCallback(async <T extends ApiReply>(reason: string, url: string, init: RequestInit) => {
+    const res = await safeJsonFetch<T>(url, init);
+    if (res.data?.error?.code !== 'FRESH_SIGN_IN_REQUIRED') return res;
+    const confirmed = await new Promise<boolean>((resolve) => {
+      stepUpDone.current?.(false);
+      stepUpDone.current = resolve;
+      setStepUpReason(reason);
+    });
+    return confirmed ? safeJsonFetch<T>(url, init) : { ...res, closed: true };
+  }, []);
+
+  const confirmWithGoogle = useCallback(
+    async (credential: string) => {
+      const res = await safeJsonFetch<ApiReply>('/api/auth/google/callback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ credential, purpose: 'step_up' }),
+      });
+      if (!res.ok) return { ok: false, error: res.data?.error?.message ?? 'Google could not confirm it is you.' };
+      finishStepUp(true);
+      return { ok: true };
+    },
+    [finishStepUp],
+  );
+
+  const confirmWithVarial = useCallback(async () => {
+    const res = await proveVarialAddress('step_up');
+    if (res.ok) finishStepUp(true);
+    return res;
+  }, [finishStepUp]);
+
+  const linkVarialWallet = useCallback(async () => {
+    const res = await proveVarialAddress<ApiReply & { alreadyLinked?: boolean }>('link_address');
+    if (!res.ok) return res;
+    await loadSession();
+    return { ok: true, alreadyLinked: res.data?.alreadyLinked };
   }, [loadSession]);
 
   const logout = useCallback(async () => {
@@ -597,11 +657,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const deleteAccount = useCallback(async () => {
-    const res = await safeJsonFetch<{ ok: boolean; notice?: string; error?: { message?: string } }>('/api/account', {
-      method: 'DELETE',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ confirmation: 'DELETE' }),
-    });
+    const res = await withFreshSignIn<ApiReply & { notice?: string }>(
+      'Sign in again to delete your account. This cannot be undone.',
+      '/api/account',
+      {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirmation: 'DELETE' }),
+      },
+    );
     if (res.ok) {
       try {
         localStorage.removeItem(STORAGE_AUTH_HINT_KEY);
@@ -615,21 +679,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setDrafts([]);
       return { ok: true, notice: res.data?.notice };
     }
+    if ('closed' in res) return { ok: false, cancelled: true };
     return { ok: false, error: res.data?.error?.message ?? 'Account deletion failed.' };
-  }, []);
+  }, [withFreshSignIn]);
 
   const exportSecretKey = useCallback(async () => {
-    const res = await safeJsonFetch<{
-      ok: boolean;
-      publicKey?: string;
-      secretKey?: string;
-      warning?: string;
-      error?: { message?: string };
-    }>('/api/account/wallet', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'export_secret', acknowledgeCustodyRisk: true }),
-    });
+    const res = await withFreshSignIn<ApiReply & { publicKey?: string; secretKey?: string; warning?: string }>(
+      'Sign in again to show your secret key.',
+      '/api/account/wallet',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'export_secret', acknowledgeCustodyRisk: true }),
+      },
+    );
     if (res.ok && res.data?.secretKey) {
       return {
         ok: true,
@@ -638,8 +701,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         warning: res.data.warning,
       };
     }
+    if ('closed' in res) return { ok: false, cancelled: true };
     return { ok: false, error: res.data?.error?.message ?? 'Unable to export secret key.' };
-  }, []);
+  }, [withFreshSignIn]);
 
   const retrySponsor = useCallback(async () => {
     const res = await safeJsonFetch<{
@@ -781,6 +845,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       completeGoogleGisLogin,
       signInWithVarial,
+      stepUpReason,
+      finishStepUp,
+      confirmWithGoogle,
+      confirmWithVarial,
+      linkVarialWallet,
       logout,
       refreshSession,
       refreshDrafts,
@@ -822,6 +891,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       completeGoogleGisLogin,
       signInWithVarial,
+      stepUpReason,
+      finishStepUp,
+      confirmWithGoogle,
+      confirmWithVarial,
+      linkVarialWallet,
       logout,
       refreshSession,
       refreshDrafts,

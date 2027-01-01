@@ -6,7 +6,13 @@ import {
   recordAuditEvent,
   sanitizeWalletForClient,
 } from '../_lib/auth/onboarding.js';
-import { getAuthenticatedContext, revokeOtherSessions } from '../_lib/auth/session.js';
+import {
+  consumeFreshSignIn,
+  freshSignInRequired,
+  getAuthenticatedContext,
+  isFreshSignIn,
+  revokeOtherSessions,
+} from '../_lib/auth/session.js';
 import { getPlatformConfig } from '../_lib/config.js';
 import { generateId } from '../_lib/crypto/envelope.js';
 import { openWalletSeed } from '../_lib/crypto/wallet-key.js';
@@ -20,6 +26,7 @@ import {
   readJsonBody,
   rejectCrossSite,
 } from '../_lib/http.js';
+import { rejectOverLimit } from '../_lib/rate-limit.js';
 import { keypairFromRawSeed } from '../_lib/stellar/sponsor.js';
 
 const walletActionSchema = z.discriminatedUnion('action', [
@@ -77,6 +84,13 @@ export async function POST(request: Request): Promise<Response> {
         return errorResponse(404, 'WALLET_SECRET_UNAVAILABLE', 'No embedded encrypted Stellar key is stored for this account.');
       }
 
+      // Checked first so being asked to sign in again does not count as an export, then used up in
+      // one step so two requests at once cannot both pass.
+      if (!isFreshSignIn(ctx.session)) return freshSignInRequired();
+      const limited = await rejectOverLimit('export_key', ctx.user.id, config);
+      if (limited) return limited;
+      if (!(await consumeFreshSignIn(ctx.session, config))) return freshSignInRequired();
+
       const aad = `${primary.userId}:${primary.publicKey}`;
       const rawSeed = openWalletSeed(primary.encryptedSeedBlob, aad, config);
       const kp = keypairFromRawSeed(rawSeed);
@@ -113,6 +127,8 @@ export async function POST(request: Request): Promise<Response> {
     }
 
     if (body.action === 'retry_sponsor') {
+      const limited = await rejectOverLimit('retry_sponsorship', ctx.user.id, config);
+      if (limited) return limited;
       const [primary] = await db
         .select()
         .from(platformWallets)

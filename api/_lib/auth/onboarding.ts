@@ -22,6 +22,7 @@ import {
   type PlatformWallet,
 } from '../db/schema.js';
 import { logApiError, logApiEvent, redactDbParams } from '../http.js';
+import { countHit, overLimit, RATE_LIMITED_MESSAGE } from '../rate-limit.js';
 import {
   keypairFromRawSeed,
   liveHorizonSponsorTransport,
@@ -322,6 +323,8 @@ export class OnboardingError extends Error {
     readonly code: string,
     readonly status: number,
     message: string,
+    /** Seconds to wait, when the refusal is a rate limit. */
+    readonly retryAfter?: number,
   ) {
     super(message);
     this.name = 'OnboardingError';
@@ -415,7 +418,9 @@ async function ensurePrimaryWallet(
 /** Suspended accounts stop here, before any wallet work or sponsor spending. */
 async function refuseSuspended(user: PlatformUser, requestId: string, config: PlatformConfig): Promise<void> {
   if (user.status === 'ACTIVE') return;
-  await recordSecurityEvent(
+  // Once an hour is enough to show it happened, and trying again cannot fill the log.
+  const { hits } = await countHit('refused_sign_in_log', user.id, config);
+  if (hits === 1) await recordSecurityEvent(
     {
       action: 'sign_in.refused',
       outcome: 'DENIED',
@@ -427,6 +432,13 @@ async function refuseSuspended(user: PlatformUser, requestId: string, config: Pl
     config,
   );
   throw new OnboardingError('ACCOUNT_SUSPENDED', 403, 'This account is suspended.');
+}
+
+/** Each new account spends sponsor funds, so one network can only open so many an hour. */
+async function limitNewAccounts(network: string | undefined, config: PlatformConfig): Promise<void> {
+  if (!network) return;
+  const retryAfter = await overLimit('new_account', network, config);
+  if (retryAfter !== null) throw new OnboardingError('RATE_LIMITED', 429, RATE_LIMITED_MESSAGE, retryAfter);
 }
 
 /** Shared tail of every sign-in: one primary wallet, with its signup transaction (re)tried. */
@@ -464,6 +476,7 @@ export async function onboardOrLoginGoogleUser(
   config: PlatformConfig,
   transport: SponsorTransport = liveHorizonSponsorTransport,
   requestId: string = randomUUID(),
+  network?: string,
 ): Promise<{ user: PlatformUser; primaryWallet: PlatformWallet; isNewUser: boolean }> {
   const db = await ensurePlatformSchema(config.databaseUrl);
   const findUser = async () => {
@@ -490,6 +503,7 @@ export async function onboardOrLoginGoogleUser(
   if (!config.walletEncryptionKey) {
     throw new Error('WALLET_ENCRYPTION_KEY is not configured.');
   }
+  await limitNewAccounts(network, config);
 
   const [created] = await db
     .insert(platformUsers)
@@ -535,6 +549,7 @@ export async function onboardOrLoginVarialUser(
   config: PlatformConfig,
   transport: SponsorTransport = liveHorizonSponsorTransport,
   requestId: string = randomUUID(),
+  network?: string,
 ): Promise<{ user: PlatformUser; primaryWallet: PlatformWallet; isNewUser: boolean }> {
   const normalizedAddr = stellarPublicKey.trim();
   if (!StrKey.isValidEd25519PublicKey(normalizedAddr)) {
@@ -568,6 +583,7 @@ export async function onboardOrLoginVarialUser(
 
   const existing = await findUser();
   if (existing) return completeSignIn(existing, false, config, transport);
+  await limitNewAccounts(network, config);
 
   const [created] = await db
     .insert(platformUsers)

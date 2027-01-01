@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLink, KeyRound, Loader2, ShieldCheck, UserCheck, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../auth';
-import { loadGoogleIdentityServices } from '../lib/googleGis';
 import { MODAL_BACKDROP_VARIANTS, MODAL_CARD_VARIANTS, TRANSITION_FAST } from '../lib/motion';
+import { GoogleButton } from './GoogleButton';
 
 export function SignInModal() {
   const {
@@ -17,12 +17,8 @@ export function SignInModal() {
   } = useAuth();
   const [varialBusy, setVarialBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
-  const [gisReady, setGisReady] = useState(false);
-  const [gisLoading, setGisLoading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [varialMissing, setVarialMissing] = useState(false);
-  const [gisAttempt, setGisAttempt] = useState(0);
-  const gisContainerRef = useRef<HTMLDivElement | null>(null);
 
   const useGis = capabilities.googleAuthMode === 'gis';
 
@@ -32,8 +28,6 @@ export function SignInModal() {
       setVarialMissing(false);
       setVarialBusy(false);
       setGoogleBusy(false);
-      setGisReady(false);
-      setGisLoading(false);
       return;
     }
     const onKeyDown = (e: KeyboardEvent) => {
@@ -43,73 +37,12 @@ export function SignInModal() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [signInModalOpen, closeSignInModal]);
 
-  useEffect(() => {
-    if (!signInModalOpen || !useGis) return;
-    let cancelled = false;
-    setGisLoading(true);
-    setGisReady(false);
-
-    (async () => {
-      try {
-        const res = await fetch('/api/auth/google/start?mode=nonce', { credentials: 'same-origin' });
-        const data = (await res.json()) as {
-          ok?: boolean;
-          clientId?: string;
-          nonce?: string;
-          error?: { message?: string };
-        };
-        if (!res.ok || !data.clientId || !data.nonce) {
-          throw new Error(data.error?.message ?? 'Could not initialize Google Sign-In challenge.');
-        }
-
-        const gis = await loadGoogleIdentityServices();
-        if (cancelled || !gisContainerRef.current) return;
-
-        gisContainerRef.current.innerHTML = '';
-        gis.initialize({
-          client_id: data.clientId,
-          nonce: data.nonce,
-          ux_mode: 'popup',
-          callback: (resp) => {
-            if (!resp.credential) {
-              setLocalError('Google Sign-In did not return a credential.');
-              return;
-            }
-            setLocalError(null);
-            setGoogleBusy(true);
-            void completeGoogleGisLogin(resp.credential, '/#/programs').then((result) => {
-              setGoogleBusy(false);
-              if (!result.ok) {
-                setLocalError(result.error ?? 'Google Sign-In verification failed.');
-                // The server consumed this nonce, so the current button can only fail again.
-                setGisAttempt((n) => n + 1);
-              }
-            });
-          },
-        });
-
-        gis.renderButton(gisContainerRef.current, {
-          type: 'standard',
-          theme: 'outline',
-          size: 'large',
-          text: 'continue_with',
-          shape: 'pill',
-          width: 340,
-        });
-        setGisReady(true);
-      } catch (err) {
-        if (!cancelled) {
-          setLocalError(err instanceof Error ? err.message : 'Unable to initialize Google Sign-In.');
-        }
-      } finally {
-        if (!cancelled) setGisLoading(false);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [signInModalOpen, useGis, completeGoogleGisLogin, gisAttempt]);
+  async function handleGoogle(credential: string) {
+    setGoogleBusy(true);
+    const result = await completeGoogleGisLogin(credential, '/#/programs');
+    setGoogleBusy(false);
+    return result;
+  }
 
   async function handleVarial() {
     setLocalError(null);
@@ -182,15 +115,7 @@ export function SignInModal() {
                     Automatically provisions an encrypted Testnet Stellar account and records a CAP-33 registration
                     transaction. Export your key or delete your account at any time.
                   </p>
-                  <div className="flex min-h-[44px] items-center justify-center pt-1">
-                    <div ref={gisContainerRef} className={googleBusy ? 'pointer-events-none opacity-60' : ''} />
-                    {gisLoading && !gisReady ? (
-                      <span className="inline-flex items-center gap-2 text-xs text-[var(--text-muted)]">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent-text)]" aria-hidden="true" />
-                        Loading Google Sign-In…
-                      </span>
-                    ) : null}
-                  </div>
+                  <GoogleButton onCredential={handleGoogle} onError={setLocalError} />
                 </div>
               ) : (
                 <button

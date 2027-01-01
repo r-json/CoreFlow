@@ -12,10 +12,19 @@ import { onboardOrLoginVarialUser } from '../_lib/auth/onboarding.js';
 import { PERMISSIONS, permissionsFor, requirePermission, type Permission } from '../_lib/auth/permissions.js';
 import { createUserSession } from '../_lib/auth/session.js';
 import { getPlatformConfig } from '../_lib/config.js';
-import { signSep53Message } from '../_lib/crypto/envelope.js';
 import type { PlatformDb } from '../_lib/db/client.js';
 import * as schema from '../_lib/db/schema.js';
-import { ADMIN, errorCode, ORIGIN, send, signInGoogle, signUp, startPlatform, transport } from './_harness.js';
+import {
+  ADMIN,
+  errorCode,
+  ORIGIN,
+  send,
+  signInGoogle,
+  signUp,
+  startPlatform,
+  transport,
+  varialProof,
+} from './_harness.js';
 
 const { platformSecurityEvents, platformSessions, platformUsers, platformWallets } = schema;
 
@@ -272,17 +281,8 @@ describe('Roles, suspension and the first admin', () => {
       const kp = Keypair.random();
       const { user } = await onboardOrLoginVarialUser(kp.publicKey(), getPlatformConfig(), transport);
       await setUser(user.id, { status: 'SUSPENDED' });
-      const challenge = (await (
-        await varialRoute.POST(send('POST', '/api/auth/varial', { action: 'challenge', address: kp.publicKey() }))
-      ).json()) as { challengeId: string; message: string };
-      const res = await varialRoute.POST(
-        send('POST', '/api/auth/varial', {
-          action: 'verify',
-          address: kp.publicKey(),
-          challengeId: challenge.challengeId,
-          signedMessage: signSep53Message(challenge.message, kp),
-        }),
-      );
+      const { body, cookie } = await varialProof(kp);
+      const res = await varialRoute.POST(send('POST', '/api/auth/varial', body, { cookie }));
       expect(res.status).toBe(403);
       expect(res.headers.get('set-cookie')).toBeNull();
       expect(await errorCode(res)).toBe('ACCOUNT_SUSPENDED');

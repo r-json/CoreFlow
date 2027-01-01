@@ -7,9 +7,13 @@ import {
   sanitizeUserForClient,
   sanitizeWalletForClient,
 } from '../_lib/auth/onboarding.js';
-import { buildClearSessionCookie, getAuthenticatedContext } from '../_lib/auth/session.js';
+import {
+  buildClearSessionCookie,
+  freshSignInRequired,
+  getAuthenticatedContext,
+  isFreshSignIn,
+} from '../_lib/auth/session.js';
 import { getPlatformConfig } from '../_lib/config.js';
-import { generateId, sha256Hex } from '../_lib/crypto/envelope.js';
 import { ensurePlatformSchema } from '../_lib/db/client.js';
 import {
   DEFAULT_CHECKLIST,
@@ -26,7 +30,6 @@ import {
   readJsonBody,
   rejectCrossSite,
 } from '../_lib/http.js';
-import { validateStellarAddress } from '../_lib/stellar/sponsor.js';
 
 export async function GET(request: Request): Promise<Response> {
   const config = getPlatformConfig();
@@ -136,7 +139,6 @@ const patchAccountSchema = z.object({
     })
     .strict()
     .optional(),
-  linkExternalAddress: z.string().trim().min(56).max(56).optional(),
   unlinkExternalWalletId: z.string().trim().min(4).max(64).optional(),
 }).strict();
 
@@ -176,46 +178,6 @@ export async function PATCH(request: Request): Promise<Response> {
         ...(ctx.user.checklistJson ?? {}),
         ...data.checklistPatch,
       };
-    }
-
-    // Optional external Freighter/Varial/Soroban wallet link
-    if (data.linkExternalAddress) {
-      const check = validateStellarAddress(data.linkExternalAddress);
-      if (!check.valid || !check.accountType) {
-        return errorResponse(
-          400,
-          'INVALID_STELLAR_ADDRESS',
-          'Address must be a valid Stellar G... public key or C... Soroban contract address.',
-        );
-      }
-      const existingLinked = await db
-        .select()
-        .from(platformWallets)
-        .where(and(eq(platformWallets.userId, ctx.user.id), eq(platformWallets.publicKey, data.linkExternalAddress)))
-        .limit(1);
-
-      if (!existingLinked[0]) {
-        await db.insert(platformWallets).values({
-          id: generateId('wal'),
-          userId: ctx.user.id,
-          accountType: check.accountType,
-          // Only the address format was checked, so claim nothing about a contract's signers.
-          keyScheme: 'ED25519',
-          custodyMode: 'EXTERNAL_LINKED',
-          publicKey: data.linkExternalAddress,
-          publicKeyHash: sha256Hex(data.linkExternalAddress),
-          pqLifecycleState: 'CLASSIC_ONLY',
-          network: config.stellarNetwork,
-          provisioningStatus: 'EXTERNAL',
-          isPrimary: false,
-        });
-        await recordAuditEvent(
-          ctx.user.id,
-          'EXTERNAL_WALLET_LINKED',
-          { publicKey: data.linkExternalAddress, accountType: check.accountType },
-          config,
-        );
-      }
     }
 
     if (data.unlinkExternalWalletId) {
@@ -281,6 +243,8 @@ export async function DELETE(request: Request): Promise<Response> {
         'To permanently delete your account and shred your embedded keys, send { "confirmation": "DELETE" }.',
       );
     }
+
+    if (!isFreshSignIn(ctx.session)) return freshSignInRequired();
 
     const result = await eraseAccount(ctx.user.id, requestIdOf(request), config);
     if (result === 'LAST_ADMIN') {

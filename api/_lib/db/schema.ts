@@ -1,4 +1,16 @@
-import { bigint, boolean, integer, jsonb, pgTable, text, timestamp, index, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import type { EncryptedSeedBlob } from '../crypto/envelope.js';
 
 export type AuthProvider = 'google' | 'varial';
@@ -69,6 +81,8 @@ export const platformUsers = pgTable(
   ],
 );
 
+export type ChallengePurpose = 'login' | 'step_up' | 'link_address' | 'google_nonce';
+
 export const platformAuthChallenges = pgTable(
   'platform_auth_challenges',
   {
@@ -76,6 +90,7 @@ export const platformAuthChallenges = pgTable(
     stellarAddress: text('stellar_address').notNull(),
     nonce: text('nonce').notNull(),
     message: text('message').notNull(),
+    purpose: text('purpose').$type<ChallengePurpose>().notNull().default('login'),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
     consumedAt: timestamp('consumed_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -135,6 +150,8 @@ export const platformSessions = pgTable(
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
+    /** When this person last proved who they are. Key export uses it up. */
+    stepUpAt: timestamp('step_up_at', { withTimezone: true }),
   },
   (t) => [
     uniqueIndex('platform_sessions_token_hash_idx').on(t.tokenHash),
@@ -225,3 +242,17 @@ export type PlatformClaimDraft = typeof platformClaimDrafts.$inferSelect;
 export type PlatformAuditEvent = typeof platformAuditEvents.$inferSelect;
 export type PlatformAuthChallenge = typeof platformAuthChallenges.$inferSelect;
 export type PlatformSystemConfigRow = typeof platformSystemConfig.$inferSelect;
+
+/** Request counts per period. `bucket` holds a limit name and a keyed hash, never an address or user ID. */
+export const platformRateLimits = pgTable(
+  'platform_rate_limits',
+  {
+    bucket: text('bucket').notNull(),
+    windowStart: timestamp('window_start', { withTimezone: true }).notNull(),
+    hits: integer('hits').notNull().default(1),
+  },
+  (t) => [
+    primaryKey({ columns: [t.bucket, t.windowStart] }),
+    index('platform_rate_limits_window_idx').on(t.windowStart),
+  ],
+);

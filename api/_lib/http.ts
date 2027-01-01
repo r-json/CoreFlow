@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+
 export interface CookieOptions {
   httpOnly?: boolean;
   secure?: boolean;
@@ -9,6 +11,7 @@ export interface CookieOptions {
 export const SESSION_COOKIE_NAME = 'cf_session';
 export const OAUTH_STATE_COOKIE_NAME = 'cf_oauth_state';
 export const GIS_NONCE_COOKIE_NAME = 'cf_gis_nonce';
+export const VARIAL_CHALLENGE_COOKIE_NAME = 'cf_varial_challenge';
 
 export function serializeCookie(name: string, value: string, opts: CookieOptions = {}): string {
   const parts = [`${name}=${encodeURIComponent(value)}`];
@@ -156,6 +159,23 @@ export function extractIpPrefix(request: Request): string {
     return `${raw.split(':').slice(0, 3).join(':')}::/48`;
   }
   return 'unknown';
+}
+
+/**
+ * Who to count a request against before anyone is signed in. The host sets x-forwarded-for itself,
+ * so visitors cannot fake it. An IPv6 user holds a whole /64, so those count as one.
+ */
+export function clientNetwork(request: Request): string {
+  const ip = (request.headers.get('x-forwarded-for')?.split(',')[0] ?? '').trim().toLowerCase();
+  const mapped = ip.startsWith('::ffff:') ? ip.slice('::ffff:'.length) : ip;
+  if (isIP(mapped) === 4) return mapped;
+  if (isIP(ip) !== 6) return 'unknown';
+  const [head = '', tail] = ip.split('::');
+  const before = head ? head.split(':') : [];
+  const after = tail ? tail.split(':') : [];
+  const zeros = Array<string>(Math.max(0, 8 - before.length - after.length)).fill('0');
+  const network = [...before, ...zeros, ...after].slice(0, 4).map((part) => Number.parseInt(part, 16).toString(16));
+  return `${network.join(':')}::/64`;
 }
 
 /** Drizzle appends every bound value (emails, encrypted seeds, salts) to its query errors. */

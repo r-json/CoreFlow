@@ -1,7 +1,7 @@
 import type { PlatformConfig } from '../config.js';
 import type { PlatformRole } from '../db/schema.js';
 import { errorResponse } from '../http.js';
-import { getAuthenticatedContext, type AuthenticatedContext } from './session.js';
+import { freshSignInRequired, getAuthenticatedContext, isFreshSignIn, type AuthenticatedContext } from './session.js';
 
 /** Who may do what beyond their own account. Anything not listed here is refused. */
 export const PERMISSIONS = {
@@ -17,6 +17,14 @@ export const PERMISSIONS = {
 } as const satisfies Record<string, readonly PlatformRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
+
+/** These also need the admin to have signed in again in the last 10 minutes. */
+const NEEDS_FRESH_SIGN_IN: ReadonlySet<Permission> = new Set<Permission>([
+  'users:reveal_pii',
+  'users:set_status',
+  'users:set_role',
+  'sponsorship:pause',
+]);
 
 export function permissionsFor(role: PlatformRole): Permission[] {
   return (Object.keys(PERMISSIONS) as Permission[]).filter((permission) =>
@@ -41,6 +49,9 @@ export async function requirePermission(
   }
   if (!permissionsFor(ctx.user.role).includes(permission)) {
     return { ok: false, response: errorResponse(403, 'FORBIDDEN', 'Your account does not have access to this.') };
+  }
+  if (NEEDS_FRESH_SIGN_IN.has(permission) && !isFreshSignIn(ctx.session)) {
+    return { ok: false, response: freshSignInRequired() };
   }
   return { ok: true, ...ctx };
 }

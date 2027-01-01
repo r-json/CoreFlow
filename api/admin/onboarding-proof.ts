@@ -1,11 +1,13 @@
 import { desc, eq } from 'drizzle-orm';
 import { recordSecurityEvent, requestIdOf } from '../_lib/audit.js';
 import { permissionsFor, requirePermission } from '../_lib/auth/permissions.js';
+import { freshSignInRequired, isFreshSignIn } from '../_lib/auth/session.js';
 import { explorerAccountUrl, explorerTxUrl, getPlatformConfig, type PlatformConfig } from '../_lib/config.js';
 import { sha256Hex, timingSafeEqualsString } from '../_lib/crypto/envelope.js';
 import { ensurePlatformSchema } from '../_lib/db/client.js';
 import { platformUsers, platformWallets } from '../_lib/db/schema.js';
 import { errorResponse, jsonResponse, logApiError } from '../_lib/http.js';
+import { rejectOverLimit } from '../_lib/rate-limit.js';
 
 function csvEscape(val: unknown): string {
   const str = val === null || val === undefined ? '' : String(val);
@@ -53,6 +55,11 @@ export async function GET(request: Request): Promise<Response> {
         'EMAIL_EXPORT_REQUIRES_ADMIN_SESSION',
         'Sign in with an admin account to include email addresses.',
       );
+    }
+    if (includeEmail && check) {
+      if (!isFreshSignIn(check.session)) return freshSignInRequired();
+      const limited = await rejectOverLimit('reveal_email', check.user.id, config);
+      if (limited) return limited;
     }
 
     const db = await ensurePlatformSchema(config.databaseUrl);

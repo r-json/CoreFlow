@@ -6,7 +6,7 @@ import * as adminProofRoute from '../admin/onboarding-proof.js';
 import { recordSecurityEvent, requestIdOf, verifySecurityLog } from '../_lib/audit.js';
 import { getPlatformConfig } from '../_lib/config.js';
 import type { PlatformDb } from '../_lib/db/client.js';
-import { platformSecurityEvents, platformUsers, platformWallets } from '../_lib/db/schema.js';
+import { platformSecurityEvents, platformSessions, platformUsers, platformWallets } from '../_lib/db/schema.js';
 import { ADMIN, ORIGIN, send, signUp, startPlatform } from './_harness.js';
 
 // The in-memory database starts slowly on a busy machine.
@@ -23,6 +23,8 @@ describe('Security log', () => {
     walletRoute.POST(
       send('POST', '/api/account/wallet', { action: 'export_secret', acknowledgeCustodyRisk: true }, { cookie }),
     );
+  const signInAgain = (userId: string) =>
+    db.update(platformSessions).set({ stepUpAt: new Date() }).where(eq(platformSessions.userId, userId));
   const erase = (cookie: string) =>
     accountRoute.DELETE(send('DELETE', '/api/account', { confirmation: 'DELETE' }, { cookie }));
   const note = (recordCount: number) =>
@@ -57,6 +59,7 @@ describe('Security log', () => {
   it('keeps the history after the account is erased, with no way back to the person', async () => {
     const { user, wallet, cookie } = await signUp('leaving@private-domain.example');
     expect((await exportKey(cookie)).status).toBe(200);
+    await signInAgain(user.id);
     expect((await erase(cookie)).status).toBe(200);
 
     const mine = (await events()).filter((e) => e.actorRef === user.auditRef);
@@ -148,6 +151,7 @@ describe('Security log', () => {
       const exported = await exportKey(cookie);
       expect(exported.status).toBe(500);
       expect(await exported.text()).not.toMatch(/S[A-Z2-7]{55}/);
+      await signInAgain(user.id);
       expect((await erase(cookie)).status).toBe(500);
       const proof = await adminProofRoute.GET(
         new Request(`${ORIGIN}/api/admin/onboarding-proof?includeEmail=1`, { headers: { cookie: admin.cookie } }),
