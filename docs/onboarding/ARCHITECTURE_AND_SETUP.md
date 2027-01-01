@@ -37,6 +37,13 @@
 
 All `/api/admin/*` addresses are one function, `api/admin/[resource].ts`.
 
+### Admin Console
+
+`#/admin`, `#/admin/accounts` and `#/admin/audit` show what these addresses return. The link appears in the sidebar, in Settings and in ⌘K for auditors and admins. Hiding it is a courtesy: the server checks the role on every request. Auditors see the same pages marked "Read-only", without any action.
+
+- Changing a role or status and pausing ask for a confirmation that names the person and the effect, then for a fresh sign-in if the last one is too old.
+- The page is a separate file that loads when someone opens it. If a release has replaced that file, the page asks for a reload.
+
 **Rules for every route that changes something:**
 
 - The request must come from CoreFlow's own pages (`Sec-Fetch-Site: same-origin`, or a matching `Origin` in older browsers). Anything else gets `403 CROSS_SITE_REQUEST`. Scripts that call these routes directly must send a matching `Origin`.

@@ -18,7 +18,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { useAuth, type ExperienceMode, type ScenarioPreset } from '../auth';
 import { HelpTip } from '../components/HelpTip';
-import { Button } from '../components/kit';
+import { Button, Glyph, Group, Row } from '../components/kit';
 import { useToast } from '../components/Toast';
 import { Callout, CopyButton, Field, PageHeader } from '../components/ui';
 import { DURATION, EASE, SPRING } from '../lib/motion';
@@ -28,7 +28,7 @@ import {
   type MlDsa65SandboxKeypair,
   type MlDsa65VerificationDemo,
 } from '../lib/pqSandbox';
-import { navigate } from '../lib/router';
+import { hrefFor, navigate } from '../lib/router';
 
 type AccountTab = 'profile' | 'stellar' | 'pq' | 'data';
 
@@ -37,6 +37,7 @@ export function Account() {
     authenticated,
     loading,
     user,
+    permissions,
     wallets,
     primaryWallet,
     pqWallet,
@@ -255,6 +256,17 @@ export function Account() {
             Return to Home
           </button>
         </Callout>
+      ) : null}
+
+      {permissions.includes('overview:read') ? (
+        <Group>
+          <Row
+            href={hrefFor('admin')}
+            lead={<Glyph icon={ShieldCheck} color="blue" />}
+            title="Admin"
+            detail="Accounts, sponsored sign-ups and the security log"
+          />
+        </Group>
       ) : null}
 
       {/* Section Tabs with shared-element sliding pill */}

@@ -192,6 +192,8 @@ interface AuthContextValue {
   loading: boolean;
   apiAvailable: boolean;
   user: PlatformUserClient | null;
+  /** What the server lets this person do beyond their own account. Only decides what is shown. */
+  permissions: string[];
   wallets: PlatformWalletClient[];
   primaryWallet: PlatformWalletClient | null;
   pqWallet: PlatformWalletClient | null;
@@ -215,6 +217,12 @@ interface AuthContextValue {
   signInWithGoogle: (returnTo?: string) => void;
   completeGoogleGisLogin: (credential: string, returnTo?: string) => Promise<{ ok: boolean; error?: string }>;
   signInWithVarial: () => Promise<{ ok: boolean; notInstalled?: boolean; error?: string }>;
+  /** Sends an admin action, and asks for a fresh sign-in first if the server wants one. */
+  sendAdminAction: <T>(
+    resource: 'users' | 'sponsorship',
+    body: Record<string, unknown>,
+    reason: string,
+  ) => Promise<{ ok: boolean; cancelled?: boolean; data?: T; error?: string }>;
   /** Why the person is being asked to sign in again, or null when they are not. */
   stepUpReason: string | null;
   finishStepUp: (confirmed: boolean) => void;
@@ -262,7 +270,10 @@ const DEFAULT_CAPABILITIES: AuthCapabilities = {
   sponsorConfigured: false,
 };
 
-async function safeJsonFetch<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data?: T }> {
+export async function safeJsonFetch<T>(
+  url: string,
+  init?: RequestInit,
+): Promise<{ ok: boolean; status: number; data?: T }> {
   try {
     const res = await fetch(url, { credentials: 'same-origin', ...init });
     const ct = res.headers.get('content-type') ?? '';
@@ -276,7 +287,7 @@ async function safeJsonFetch<T>(url: string, init?: RequestInit): Promise<{ ok: 
   }
 }
 
-interface ApiReply {
+export interface ApiReply {
   ok: boolean;
   error?: { code?: string; message?: string };
 }
@@ -325,9 +336,10 @@ async function proveVarialAddress<T extends ApiReply>(
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [authenticated, setAuthenticated] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(shouldProbeSessionApi);
   const [apiAvailable, setApiAvailable] = useState(false);
   const [user, setUser] = useState<PlatformUserClient | null>(null);
+  const [permissions, setPermissions] = useState<string[]>([]);
   const [wallets, setWallets] = useState<PlatformWalletClient[]>([]);
   const [sessions, setSessions] = useState<ActiveSessionClient[]>([]);
   const [drafts, setDrafts] = useState<ClaimDraftClient[]>([]);
@@ -354,6 +366,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authenticated: boolean;
       capabilities?: AuthCapabilities;
       user?: PlatformUserClient;
+      permissions?: string[];
       wallets?: PlatformWalletClient[];
       sessions?: ActiveSessionClient[];
     }>('/api/auth/session');
@@ -366,6 +379,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (res.ok && res.data?.authenticated && res.data.user) {
       setAuthenticated(true);
       setUser(res.data.user);
+      setPermissions(res.data.permissions ?? []);
       setWallets(res.data.wallets ?? []);
       setSessions(res.data.sessions ?? []);
       setApiAvailable(true);
@@ -373,6 +387,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } else {
       setAuthenticated(false);
       setUser(null);
+      setPermissions([]);
       setWallets([]);
       setSessions([]);
       setDrafts([]);
@@ -406,6 +421,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // explicit VITE_API_ENABLED=1, or after OAuth redirect), preserving zero-network-call
     // offline mode on static previews and /#/evidence.
     if (!shouldProbeSessionApi()) {
+      setLoading(false);
       return;
     }
 
@@ -610,6 +626,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return confirmed ? safeJsonFetch<T>(url, init) : { ...res, closed: true };
   }, []);
 
+  const sendAdminAction = useCallback(
+    async <T,>(resource: 'users' | 'sponsorship', body: Record<string, unknown>, reason: string) => {
+      const res = await withFreshSignIn<ApiReply & T>(reason, `/api/admin/${resource}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (res.ok && res.data) return { ok: true, data: res.data };
+      if ('closed' in res) return { ok: false, cancelled: true };
+      return { ok: false, error: res.data?.error?.message ?? 'CoreFlow could not be reached. Try again.' };
+    },
+    [withFreshSignIn],
+  );
+
   const confirmWithGoogle = useCallback(
     async (credential: string) => {
       const res = await safeJsonFetch<ApiReply>('/api/auth/google/callback', {
@@ -650,6 +680,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setAuthenticated(false);
     setUser(null);
+    setPermissions([]);
     setWallets([]);
     setSessions([]);
     setDrafts([]);
@@ -674,6 +705,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setAuthenticated(false);
       setUser(null);
+      setPermissions([]);
       setWallets([]);
       setSessions([]);
       setDrafts([]);
@@ -822,6 +854,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       apiAvailable,
       user,
+      permissions,
       wallets,
       primaryWallet,
       pqWallet,
@@ -845,6 +878,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       completeGoogleGisLogin,
       signInWithVarial,
+      sendAdminAction,
       stepUpReason,
       finishStepUp,
       confirmWithGoogle,
@@ -868,6 +902,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       apiAvailable,
       user,
+      permissions,
       wallets,
       primaryWallet,
       pqWallet,
@@ -891,6 +926,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle,
       completeGoogleGisLogin,
       signInWithVarial,
+      sendAdminAction,
       stepUpReason,
       finishStepUp,
       confirmWithGoogle,

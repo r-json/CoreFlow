@@ -62,7 +62,7 @@ The Workbench reads committed repository sources directly at build time so it ca
 npm run typecheck
 npm run format:check
 npm test          # 89 unit and page tests
-npm run e2e       # 19 Playwright browser tests (desktop 1280/1366/1440 + mobile 390)
+npm run e2e       # Playwright browser tests (desktop 1280/1366/1440 + mobile 390)
 ```
 
 `npm run e2e` uses an installed Google Chrome by default. Without Chrome, run `npx playwright install chromium` and set `PW_CHANNEL=chromium`.
