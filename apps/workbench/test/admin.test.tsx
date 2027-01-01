@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider, useAuth } from '../src/auth';
 import { AppShell } from '../src/components/AppShell';
+import { HandoffProvider } from '../src/state';
 import { StepUpDialog } from '../src/components/StepUpDialog';
 import { ToastProvider } from '../src/components/Toast';
 import { Account } from '../src/pages/Account';
@@ -160,9 +161,11 @@ describe('Admin Console', () => {
         <ToastProvider>
           <ProgramsProvider>
             <Load />
-            <AppShell route="admin">
-              <Admin />
-            </AppShell>
+            <HandoffProvider>
+              <AppShell route="admin">
+                <Admin />
+              </AppShell>
+            </HandoffProvider>
             <StepUpDialog />
           </ProgramsProvider>
         </ToastProvider>

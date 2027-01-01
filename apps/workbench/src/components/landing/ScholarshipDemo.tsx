@@ -3,19 +3,19 @@ import { countOf, exampleProgram, formatUsdc } from '../../lib/programs';
 import { ConfirmCard } from '../ConfirmCard';
 import { Row, StatusLabel } from '../kit';
 
-/** The product in miniature: confirming signs and checks a real claim, in the page. */
-export function HeroDemo() {
+/** The example app in miniature: confirming signs and checks a real claim, in the page. */
+export function ScholarshipDemo() {
   const [program, setProgram] = useState(() => exampleProgram());
 
   return (
-    <div className="relative mx-auto grid max-w-4xl items-start gap-4 text-left md:grid-cols-[1.1fr_1fr] md:gap-0">
+    <div className="relative grid items-start gap-4 text-left md:grid-cols-[1.1fr_1fr] md:gap-0">
       <section
         aria-label="What the funder sees"
         className="min-w-0 rounded-3xl border border-[var(--border)] bg-[var(--surface)] pb-2 md:pr-8"
       >
         <header className="px-4 pt-5">
           <p className="text-sm text-[var(--text-muted)]">You, the funder</p>
-          <h2 className="text-lg font-bold tracking-[-0.015em]">{program.name}</h2>
+          <h3 className="text-lg font-bold tracking-[-0.015em]">{program.name}</h3>
           <p className="text-sm tabular-nums text-[var(--text-muted)]">
             {formatUsdc(countOf(program, 'waiting') * program.cents)} waiting,{' '}
             {formatUsdc(countOf(program, 'paid') * program.cents)} paid

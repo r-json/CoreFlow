@@ -1,6 +1,6 @@
 import { ConfirmCard } from '../components/ConfirmCard';
 import { Group, LinkButton, Row, Title } from '../components/kit';
-import { PAGE, PracticeNote } from '../components/Practice';
+import { PAGE, PracticeNote, TryExample } from '../components/Practice';
 import { countOf } from '../lib/programs';
 import { hrefFor, useSubpath } from '../lib/router';
 import { usePrograms } from '../programsStore';
@@ -53,10 +53,15 @@ export function Confirm() {
       ) : (
         <section className="grid justify-items-start gap-3 rounded-2xl bg-[var(--surface)] p-6 sm:p-8">
           <h2 className="text-xl font-bold tracking-[-0.018em]">Nobody to confirm</h2>
-          <p className="text-[var(--text-muted)]">People in your programs appear here until someone confirms them.</p>
-          <LinkButton href={hrefFor('programs')} look="secondary">
-            Go to programs
-          </LinkButton>
+          <p className="text-[var(--text-muted)]">
+            People in your programs appear here until someone confirms them. The example has four students waiting.
+          </p>
+          <div className="mt-1 flex flex-wrap gap-3">
+            <TryExample route="confirm" />
+            <LinkButton href={hrefFor('programs')} look="secondary">
+              Go to programs
+            </LinkButton>
+          </div>
         </section>
       )}
     </div>

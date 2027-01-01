@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useAuth } from '../auth';
 import { CoreFlowMark, Sparkle } from '../components/BrandMark';
 import { LinkButton } from '../components/kit';
+import { ClaimDemo } from '../components/landing/ClaimDemo';
 import { DeveloperSection } from '../components/landing/DeveloperSection';
-import { HeroDemo } from '../components/landing/HeroDemo';
-import { HowItWorks } from '../components/landing/HowItWorks';
 import { OnStellar } from '../components/landing/OnStellar';
+import { ScholarshipDemo } from '../components/landing/ScholarshipDemo';
 import { EVIDENCE_RUNS } from '../lib/data';
 import { hrefFor } from '../lib/router';
 
@@ -43,7 +43,7 @@ export function Overview() {
   const [replay, setReplay] = useState(0);
   return (
     <div className="overflow-x-clip">
-      <section className="relative -mt-[4.25rem] px-4 pb-24 pt-32 text-center sm:px-6 sm:pt-40">
+      <section className="relative -mt-[4.25rem] px-4 pb-24 pt-28 text-center sm:px-6 sm:pt-32">
         <div aria-hidden="true" className="blueprint absolute inset-0" />
         <div aria-hidden="true" className="dot-flank absolute left-6 top-56 hidden h-72 w-28 wide:block" />
         <div aria-hidden="true" className="dot-flank absolute right-6 top-56 hidden h-72 w-28 wide:block" />
@@ -57,16 +57,16 @@ export function Overview() {
             </p>
           ) : null}
           <div className="mx-auto w-fit" onPointerEnter={() => setReplay((n) => n + 1)}>
-            <CoreFlowMark key={replay} draw className="h-16 sm:h-20" />
+            <CoreFlowMark key={replay} draw className="h-12 sm:h-14" />
           </div>
-          <h1 className="mx-auto mt-8 max-w-4xl text-balance text-[2.75rem] font-bold leading-[1.02] tracking-[-0.042em] sm:text-[5.25rem]">
+          <h1 className="mx-auto mt-6 max-w-3xl text-balance text-[2.75rem] font-bold leading-[1.02] tracking-[-0.042em] sm:text-[4.5rem]">
             Let your contract trust the real world.
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-balance text-lg text-[var(--text-muted)] sm:text-[1.3125rem] sm:leading-normal">
+          <p className="mx-auto mt-5 max-w-2xl text-balance text-lg text-[var(--text-muted)] sm:text-xl sm:leading-normal">
             CoreFlow is an open-source toolkit for Stellar developers. Your server signs a fact, like “order 42
             arrived”. Your smart contract verifies it before it acts.
           </p>
-          <div className="mb-16 mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mb-14 mt-7 flex flex-wrap items-center justify-center gap-3">
             <LinkButton large href={hrefFor('developers')}>
               Start building
             </LinkButton>
@@ -85,8 +85,8 @@ export function Overview() {
           <div className="relative mx-auto max-w-4xl">
             <Sparkle className="absolute -left-2 -top-9 hidden sm:block" />
             <Sparkle className="absolute -right-2 -top-9 hidden sm:block" />
-            <p className="corner-tag mb-3">Example app. Tick a name and confirm.</p>
-            <HeroDemo />
+            <p className="corner-tag mb-3">Try to fool the contract.</p>
+            <ClaimDemo />
           </div>
         </div>
       </section>
@@ -142,13 +142,14 @@ export function Overview() {
       <section id="how" className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
         <h2 className={`${H2} max-w-3xl`}>See it in a scholarship fund.</h2>
         <p className="mb-10 mt-4 max-w-2xl text-lg text-[var(--text-muted)]">
-          An example app, built on the toolkit. It runs in your browser and moves no real money.{' '}
+          An example app, built on the toolkit. The school ticks who is enrolled, and each student is paid once. It runs
+          in your browser and moves no real money.{' '}
           <a href={hrefFor('research')} className="text-[var(--accent-text)]">
             Why we chose this example
           </a>
         </p>
-        <HowItWorks />
-        <LinkButton className="mt-8" look="secondary" href={hrefFor('programs')}>
+        <ScholarshipDemo />
+        <LinkButton className="mt-10" look="secondary" href={hrefFor('programs')}>
           Open the example app
         </LinkButton>
       </section>

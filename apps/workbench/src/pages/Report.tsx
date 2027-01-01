@@ -1,7 +1,7 @@
 import { CircleCheck } from 'lucide-react';
 import { useState } from 'react';
 import { Button, Glyph, LinkButton, Row, Title } from '../components/kit';
-import { formatTime, PAGE, PracticeNote } from '../components/Practice';
+import { formatTime, PAGE, PracticeNote, TryExample } from '../components/Practice';
 import { CONFIRMATION_CONTEXT, countOf, formatUsdc, toCsv, totals, type Person, type Program } from '../lib/programs';
 import { hrefFor } from '../lib/router';
 import { usePrograms } from '../programsStore';
@@ -96,9 +96,15 @@ export function Report() {
       ) : (
         <section className="grid justify-items-start gap-3 rounded-2xl bg-[var(--surface)] p-6 sm:p-8">
           <h2 className="text-xl font-bold tracking-[-0.018em]">Nothing to report yet</h2>
-          <LinkButton href={hrefFor('programs')} look="secondary">
-            Go to programs
-          </LinkButton>
+          <p className="text-[var(--text-muted)]">
+            Once someone is confirmed, this page shows who was paid, who confirmed it, and a proof anyone can check.
+          </p>
+          <div className="mt-1 flex flex-wrap gap-3">
+            <TryExample route="confirm" />
+            <LinkButton href={hrefFor('programs')} look="secondary">
+              Go to programs
+            </LinkButton>
+          </div>
         </section>
       )}
     </div>

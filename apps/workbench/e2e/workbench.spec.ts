@@ -239,3 +239,21 @@ test('command palette keyboard shortcut and prefers-reduced-motion work cleanly 
   }
   expect(errors).toEqual([]);
 });
+
+test('the dark theme is there at once for people who ask for less motion', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('./#/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const colour = await page.locator('h1').evaluate((el) => getComputedStyle(el).color);
+  expect(colour).toBe('rgb(245, 245, 247)');
+});
+
+test('visitors can try to fool the contract with the keyboard', async ({ page }) => {
+  await page.goto('./#/');
+  const contract = page.getByRole('region', { name: 'What your contract answers' });
+  await expect(contract.getByRole('status')).toContainText('Accepted');
+  await contract.getByRole('button', { name: 'Use it again' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(contract.getByRole('status')).toContainText('1106 ClaimAlreadyUsed');
+  await noHorizontalScroll(page);
+});

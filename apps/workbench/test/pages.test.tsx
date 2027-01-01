@@ -24,22 +24,33 @@ const page = (title: string | RegExp) => screen.findByRole('heading', { level: 1
 const LANDING_TITLE = 'Let your contract trust the real world.';
 
 describe('navigation', () => {
-  it('marks the current place, and keeps Developers marked inside its tools', async () => {
+  it('marks the current page in the sidebar, and Developers in the phone tabs', async () => {
     const user = await openAt('#/programs');
     await page('Programs');
     const main = screen.getByRole('navigation', { name: 'Main' });
     expect(within(main).getByRole('link', { name: 'Programs' })).toHaveAttribute('aria-current', 'page');
     await user.click(within(main).getByRole('link', { name: 'Developers' }));
     await page('Developers');
-    const tools = screen.getByRole('navigation', { name: 'Developer tools' });
-    await user.click(within(tools).getByRole('link', { name: 'Error codes' }));
+    await user.click(within(main).getByRole('link', { name: 'Error codes' }));
     await page('Error codes');
-    expect(
-      within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Developers' }),
-    ).toHaveAttribute('aria-current', 'page');
-    expect(
-      within(screen.getByRole('navigation', { name: 'Developer tools' })).getByRole('link', { name: 'Error codes' }),
-    ).toHaveAttribute('aria-current', 'page');
+    const current = (nav: string) =>
+      within(screen.getByRole('navigation', { name: nav }))
+        .getAllByRole('link')
+        .filter((a) => a.getAttribute('aria-current') === 'page')
+        .map((a) => a.textContent);
+    expect(current('Main')).toEqual(['Error codes']);
+    expect(current('Developer tools')).toEqual(['Error codes']);
+    expect(current('Main tabs')).toEqual(['Developers']);
+  });
+
+  it('tells Inspect and Compare apart, although they share a page', async () => {
+    const user = await openAt('#/developers');
+    await page('Developers');
+    const main = screen.getByRole('navigation', { name: 'Main' });
+    await user.click(within(main).getByRole('link', { name: 'Compare' }));
+    await page(/Inspect/);
+    expect(within(main).getByRole('link', { name: 'Compare' })).toHaveAttribute('aria-current', 'page');
+    expect(within(main).getByRole('link', { name: 'Inspect' })).not.toHaveAttribute('aria-current');
   });
 
   it('falls back to the home page for an unknown route', async () => {
@@ -70,13 +81,25 @@ describe('Home page', () => {
     expect(screen.getByText('300 USDC waiting, 300 USDC paid')).toBeInTheDocument();
   });
 
-  it('walks through the steps with the arrow keys', async () => {
+  it('lets a visitor try to fool the contract, and says why each try fails', async () => {
     const user = await openAt('#/');
     await page(LANDING_TITLE);
-    await user.click(screen.getByRole('tab', { name: 'Add people' }));
-    await user.keyboard('{ArrowLeft}');
-    expect(screen.getByRole('tab', { name: 'Paid once' })).toHaveFocus();
-    expect(screen.getByRole('heading', { name: 'Everyone is paid once' })).toBeInTheDocument();
+    const contract = within(screen.getByRole('region', { name: 'What your contract answers' }));
+    const answer = contract.getByRole('status');
+    expect(answer).toHaveTextContent('Accepted');
+    for (const [button, code] of [
+      ['Use it again', '1106 ClaimAlreadyUsed'],
+      ['Change the order', 'Error(Crypto, InvalidInput)'],
+      ['Send it elsewhere', 'Error(Crypto, InvalidInput)'],
+      ['Send it late', '1103 ClaimExpired'],
+    ] as const) {
+      await user.click(contract.getByRole('button', { name: button }));
+      expect(answer).toHaveTextContent('Refused');
+      expect(answer).toHaveTextContent(code);
+      expect(contract.getByRole('button', { name: button })).toHaveAttribute('aria-pressed', 'true');
+    }
+    await user.click(contract.getByRole('button', { name: 'Use it' }));
+    expect(answer).toHaveTextContent('Accepted');
   });
 
   it('states what does not work yet', async () => {
@@ -89,6 +112,14 @@ describe('Home page', () => {
 });
 
 describe('Programs', () => {
+  it('offers the example on every empty page', async () => {
+    const user = await openAt('#/report');
+    await page('Report');
+    await user.click(screen.getByRole('button', { name: 'Try an example' }));
+    await page('Confirm');
+    expect(screen.getByRole('checkbox', { name: /Maria Santos/ })).toBeInTheDocument();
+  });
+
   it('goes from a pasted list to a confirmation, a checked proof and a report', async () => {
     const user = await openAt('#/programs/new');
     await page('New program');
