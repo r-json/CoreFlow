@@ -5,30 +5,37 @@ import { LinkButton } from '../components/kit';
 import { DeveloperSection } from '../components/landing/DeveloperSection';
 import { HeroDemo } from '../components/landing/HeroDemo';
 import { HowItWorks } from '../components/landing/HowItWorks';
+import { OnStellar } from '../components/landing/OnStellar';
 import { EVIDENCE_RUNS } from '../lib/data';
 import { hrefFor } from '../lib/router';
 
 const H2 = 'text-balance text-3xl font-bold tracking-[-0.03em] sm:text-5xl sm:leading-[1.08]';
 
 const FIGURES: { figure: string; text: string }[] = [
-  { figure: '1', text: 'command to a working contract with tests' },
+  { figure: '1', text: 'command to generate a contract with tests' },
   { figure: '0', text: 'network fees for the server that signs' },
-  { figure: '256', text: 'bytes in every signed claim, always in the same order' },
-  { figure: '9', text: 'error codes, so you know why a claim failed' },
-  { figure: '9', text: 'terminal commands, all with JSON output' },
-  { figure: '16', text: 'shared test cases that Rust and TypeScript must both pass' },
-  { figure: '10,000', text: 'random claims tried in each language on every change' },
-  { figure: String(EVIDENCE_RUNS.length), text: 'recorded runs on Stellar’s test network you can check' },
+  { figure: '256', text: 'bytes in every signed claim, in one fixed order' },
+  { figure: '9', text: 'documented error codes that say why a claim failed' },
+  { figure: '9', text: 'terminal commands, each with JSON output' },
+  { figure: '16', text: 'shared test cases that Rust and TypeScript both pass' },
+  { figure: '10,000', text: 'random claims tested in each language on every change' },
+  { figure: String(EVIDENCE_RUNS.length), text: 'recorded runs on Stellar Testnet, open to anyone' },
 ];
 
 const USES = [
-  { title: 'Deliveries', body: 'A courier’s server signs that order 42 arrived. The held payment goes to the seller.' },
-  { title: 'Scholarships and aid', body: 'A school signs who is enrolled. Each student is paid once.' },
+  {
+    title: 'Deliveries',
+    body: 'A courier’s server signs that order 42 arrived. The contract releases the payment to the seller.',
+  },
+  { title: 'Scholarships and aid', body: 'A school signs who is enrolled. The contract pays each student once.' },
   {
     title: 'Storm relief',
-    body: 'A weather service signs that a typhoon passed a set strength. The relief fund opens.',
+    body: 'A weather service signs that a typhoon reached a set strength. The contract opens the relief fund.',
   },
-  { title: 'Project milestones', body: 'A reviewer’s system signs that a stage passed. The next part is released.' },
+  {
+    title: 'Project milestones',
+    body: 'A reviewer signs that a stage is complete. The contract releases the next payment.',
+  },
 ];
 
 export function Overview() {
@@ -57,7 +64,7 @@ export function Overview() {
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-balance text-lg text-[var(--text-muted)] sm:text-[1.3125rem] sm:leading-normal">
             CoreFlow is an open-source toolkit for Stellar developers. Your server signs a fact, like “order 42
-            arrived”. Your smart contract checks it before it acts.
+            arrived”. Your smart contract verifies it before it acts.
           </p>
           <div className="mb-16 mt-8 flex flex-wrap items-center justify-center gap-3">
             <LinkButton large href={hrefFor('developers')}>
@@ -87,10 +94,10 @@ export function Overview() {
       <DeveloperSection />
 
       <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
-        <h2 className={`${H2} max-w-3xl`}>The risky part, already written and tested.</h2>
+        <h2 className={`${H2} max-w-3xl`}>Verification, built and tested.</h2>
         <p className="mt-4 max-w-2xl text-lg text-[var(--text-muted)]">
-          Checking a signature is easy to get wrong. A claim can be used twice, or sent to the wrong contract. CoreFlow
-          refuses both.
+          Signature checks are easy to get wrong. A valid claim can be used twice, or sent to the wrong contract.
+          CoreFlow refuses both.
         </p>
         <dl className="m-0 mt-10 grid grid-cols-2 border-l border-t border-dashed border-[var(--border-strong)] lg:grid-cols-4">
           {FIGURES.map((f) => (
@@ -105,11 +112,13 @@ export function Overview() {
         </dl>
       </section>
 
+      <OnStellar />
+
       <section className="mx-auto grid max-w-5xl gap-12 px-4 pb-20 sm:px-6 sm:pb-28 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
         <div>
-          <h2 className={H2}>For contracts that wait on something.</h2>
+          <h2 className={H2}>Built for contracts that wait on the real world.</h2>
           <p className="mt-4 text-[var(--text-muted)]">
-            If the person confirming already has a Stellar wallet, you may not need this.{' '}
+            If the person who confirms already has a Stellar wallet, a simpler design may fit better.{' '}
             <a
               href="https://github.com/r-json/CoreFlow/blob/main/docs/kit/when-not-to-use.md"
               target="_blank"
@@ -131,9 +140,9 @@ export function Overview() {
       </section>
 
       <section id="how" className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
-        <h2 className={`${H2} max-w-3xl`}>One example: a scholarship fund.</h2>
+        <h2 className={`${H2} max-w-3xl`}>See it in a scholarship fund.</h2>
         <p className="mb-10 mt-4 max-w-2xl text-lg text-[var(--text-muted)]">
-          We built a small app on the toolkit so you can see it work. No real money moves.{' '}
+          An example app, built on the toolkit. It runs in your browser and moves no real money.{' '}
           <a href={hrefFor('research')} className="text-[var(--accent-text)]">
             Why we chose this example
           </a>
@@ -145,26 +154,30 @@ export function Overview() {
       </section>
 
       <section id="status" className="mx-auto max-w-5xl scroll-mt-24 px-4 pb-20 sm:px-6 sm:pb-28">
-        <h2 className={H2}>Where CoreFlow is today</h2>
+        <h2 className={H2}>Project status</h2>
+        <p className="mt-4 max-w-2xl text-lg text-[var(--text-muted)]">
+          CoreFlow is an early release. It is unaudited and runs on Stellar Testnet only, so do not use it with real
+          money.
+        </p>
         <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
           <div>
-            <h3 className="text-xl font-bold tracking-[-0.018em]">Working now</h3>
+            <h3 className="text-xl font-bold tracking-[-0.018em]">Available now</h3>
             <ul className="m-0 mt-3 grid list-disc gap-2 pl-5 text-[var(--text-muted)]">
-              <li>Tools to sign, check, inspect and debug claims</li>
+              <li>Tools to sign, verify, inspect and debug claims</li>
               <li>
                 A contract that holds one payment and releases it on a signed proof, with{' '}
                 <a href={hrefFor('evidence')} className="text-[var(--accent-text)]">
-                  recorded Testnet runs you can check
+                  recorded Testnet runs
                 </a>
               </li>
-              <li>An example app, with real signed proofs and pretend money</li>
+              <li>An example app with real signatures and pretend money</li>
             </ul>
           </div>
           <div>
-            <h3 className="text-xl font-bold tracking-[-0.018em]">Not yet</h3>
+            <h3 className="text-xl font-bold tracking-[-0.018em]">Not available yet</h3>
             <ul className="m-0 mt-3 grid list-disc gap-2 pl-5 text-[var(--text-muted)]">
-              <li>The terminal tool on npm. Until then, run it from the repository</li>
-              <li>Real money. That comes after an independent security audit, which has not been done</li>
+              <li>The terminal tool on npm. For now, run it from the repository</li>
+              <li>Real money. That needs an independent security audit first, and none has been done</li>
               <li>Claims that need several signers to agree</li>
               <li>A contract for the example app, which today runs only in your browser</li>
             </ul>

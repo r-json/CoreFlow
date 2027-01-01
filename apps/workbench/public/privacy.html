@@ -5,10 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Privacy Policy — CoreFlow</title>
     <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --text: #1d1d1f;
+        --muted: #63636a;
+        --link: #005ce0;
+        --fill: #ececf0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #000000;
+          --text: #f5f5f7;
+          --muted: #a1a1a8;
+          --link: #5c9fff;
+          --fill: #2a2a2d;
+        }
+      }
       body {
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        color: #111827;
-        background: #ffffff;
+        font-family: -apple-system, 'Inter Variable', Inter, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        color: var(--text);
+        background: var(--bg);
         line-height: 1.65;
         max-width: 760px;
         margin: 0 auto;
@@ -23,15 +40,16 @@
         margin-top: 1.75rem;
       }
       .meta {
-        color: #6b7280;
+        color: var(--muted);
         font-size: 0.9rem;
         margin-bottom: 2rem;
       }
       a {
-        color: #0070f3;
+        color: var(--link);
       }
       code {
-        background: #f3f4f6;
+        background: var(--fill);
+        overflow-wrap: anywhere;
         padding: 2px 6px;
         border-radius: 4px;
         font-size: 0.9em;
@@ -74,39 +92,42 @@
 
     <h2>2. Stellar Blockchain Privacy</h2>
     <p>
-      When a new account is created, CoreFlow records a registration transaction on Stellar Testnet so account
-      provisioning is verifiable.
-      <strong>We never write your raw email address or personal name onto the Stellar ledger.</strong> Instead, we embed
-      a salted SHA-256 cryptographic commitment hash in the transaction memo.
+      When you create an account, CoreFlow records one sign-up transaction on Stellar Testnet.
+      <strong>It never contains your name or email.</strong> It contains a salted SHA-256 hash, which is a code that
+      cannot be turned back into your details. Stellar is public, so anyone can see your Stellar address and its
+      transactions.
     </p>
 
     <h2>3. Key Security &amp; Custody</h2>
     <p>
-      For Google-provisioned Stellar Testnet accounts, private seeds are encrypted at rest using AES-256-GCM envelope
-      encryption. You may export your Stellar secret key from Account Settings to move to self-custody. We ask you to
-      sign in again first.
+      If you sign in with Google, CoreFlow creates a Stellar Testnet account for you and stores its key encrypted
+      (AES-256-GCM). You can copy the key out from Settings and move it to your own wallet. We ask you to sign in again
+      first. If you sign in with Varial, your key stays in your wallet and we never see it.
     </p>
 
-    <h2>4. Data Portability &amp; Permanent Deletion</h2>
+    <h2>4. Your Choices &amp; Deletion</h2>
     <p>
-      You maintain full authority over your CoreFlow data. From
-      <strong>Account &rarr; Data Export &amp; Delete</strong> inside
-      <a href="https://coreflow.asia/#/account">coreflow.asia/#/account</a>, you can:
+      In <a href="https://coreflow.asia/#/account/data">Settings, under Data and privacy</a>, you can download your
+      data, sign out other devices, or delete your account.
+    </p>
+    <p>
+      Deleting your account removes your profile, sign-in link, drafts, sessions and stored key. Three things remain:
     </p>
     <ul>
-      <li>Edit your profile, preferences, and saved claim drafts at any time.</li>
-      <li>Download a complete JSON export of your account data.</li>
-      <li>Revoke active browser sessions.</li>
       <li>
-        Permanently delete your account, which erases your profile, email linkage, drafts, commitment salt, and
-        cryptographically shreds any managed Stellar key material.
+        <strong>Your sign-up transaction.</strong> Nothing can be removed from Stellar. It shows your Stellar address,
+        not your name or email.
+      </li>
+      <li>
+        <strong>Database backups, for a limited time.</strong> They can hold an older copy of your data until they
+        expire. Stellar keys in them stay encrypted.
+      </li>
+      <li>
+        <strong>Security log entries.</strong> We record sensitive actions, such as key exports and account deletions.
+        Entries use a random reference, never your name, email or Stellar address. Deleting your account removes the
+        link between that reference and you.
       </li>
     </ul>
-    <p>
-      We keep a security log of sensitive actions, such as secret key exports and account deletions. It identifies
-      accounts by a random reference, never by name, email, or Stellar address. Deleting your account erases the link
-      between that reference and you. The log entries stay.
-    </p>
 
     <h2>5. Third-Party Sharing</h2>
     <p>

@@ -161,29 +161,38 @@ test('keyboard: skip link reaches the content and the error lookup works', async
   await expect(page.getByText('1106 ClaimAlreadyUsed')).toBeVisible();
 });
 
-test('dual Google/Varial sign-in dialog, 5-step walkthrough, and live ML-DSA-65 Post-Quantum lab work without errors', async ({
-  page,
-}) => {
+test('sign-in, the tutorial and the post-quantum lab work, and dialogs give the keyboard back', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('./#/');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByText('Sign in to CoreFlow')).toBeVisible();
-  await expect(page.getByText(/single-use SEP-53 message challenge/)).toBeVisible();
-  await page.getByRole('button', { name: 'Close sign in dialog' }).click();
+  const opener = page.getByRole('button', { name: 'Sign in' });
+  await opener.click();
+  const signIn = page.getByRole('dialog', { name: 'Sign in to CoreFlow' });
+  await expect(signIn.getByRole('button', { name: 'Continue with Varial' })).toBeVisible();
+  await expect(signIn.getByText(/It cannot move funds/)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(signIn).toBeHidden();
+  await expect(opener).toBeFocused();
 
   await page.goto('./#/compose');
   await page.keyboard.press('Control+k');
-  await page.getByRole('textbox', { name: 'Search commands' }).fill('walkthrough');
+  await page.getByRole('textbox', { name: 'Search commands' }).fill('tutorial');
   await page.keyboard.press('Enter');
-  await expect(page.getByText('Account & Stellar Registration')).toBeVisible();
-  await page.getByRole('button', { name: 'Dismiss' }).click();
+  const tutorial = page.getByRole('dialog', { name: 'Tutorial' });
+  await expect(tutorial.getByRole('heading', { name: 'What CoreFlow does' })).toBeVisible();
+  await tutorial.getByRole('button', { name: 'Next' }).click();
+  await expect(tutorial.getByRole('heading', { name: 'Pick an example' })).toBeVisible();
+  await expect(tutorial.getByRole('button', { name: 'Next' })).toBeFocused();
+  await tutorial.getByRole('button', { name: 'Close' }).click();
+  await expect(tutorial).toBeHidden();
 
   await page.goto('./#/account');
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
-  await page.getByRole('tab', { name: /Post-Quantum \(Protocol 30\)/ }).click();
-  await page.getByRole('button', { name: /Generate ML-DSA-65 Keypair & Run Live Verification/ }).click();
-  await expect(page.getByText(/PASSED \(3309 bytes/)).toBeVisible();
-  await expect(page.getByText(/REJECTED \(PASS\)/)).toHaveCount(2);
+  await page.getByRole('link', { name: 'Post-quantum lab' }).click();
+  await expect(page.getByRole('link', { name: 'Post-quantum lab' })).toBeInViewport({ ratio: 0.9 });
+  await page.getByRole('button', { name: 'Create a key and test it' }).click();
+  for (const result of ['Valid signature accepted', 'Changed message refused', 'Different context refused']) {
+    await expect(page.getByText(result)).toBeVisible();
+  }
   await noHorizontalScroll(page);
   expect(errors).toEqual([]);
 });

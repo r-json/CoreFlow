@@ -1,198 +1,101 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { ExternalLink, KeyRound, Loader2, ShieldCheck, UserCheck, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { KeyRound, Loader2 } from 'lucide-react';
+import { useState } from 'react';
 import { useAuth } from '../auth';
-import { MODAL_BACKDROP_VARIANTS, MODAL_CARD_VARIANTS, TRANSITION_FAST } from '../lib/motion';
 import { GoogleButton } from './GoogleButton';
+import { Button, LinkButton } from './kit';
+import { Modal } from './Modal';
 
 export function SignInModal() {
-  const {
-    signInModalOpen,
-    closeSignInModal,
-    signInWithGoogle,
-    completeGoogleGisLogin,
-    signInWithVarial,
-    capabilities,
-    authError,
-  } = useAuth();
-  const [varialBusy, setVarialBusy] = useState(false);
-  const [googleBusy, setGoogleBusy] = useState(false);
-  const [localError, setLocalError] = useState<string | null>(null);
+  const { signInModalOpen } = useAuth();
+  return signInModalOpen ? <SignIn /> : null;
+}
+
+function SignIn() {
+  const { capabilities, closeSignInModal, completeGoogleGisLogin, signInWithGoogle, signInWithVarial, authError } =
+    useAuth();
+  const [busy, setBusy] = useState<'google' | 'varial' | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [varialMissing, setVarialMissing] = useState(false);
+  const problem = error ?? authError;
 
-  const useGis = capabilities.googleAuthMode === 'gis';
-
-  useEffect(() => {
-    if (!signInModalOpen) {
-      setLocalError(null);
-      setVarialMissing(false);
-      setVarialBusy(false);
-      setGoogleBusy(false);
-      return;
-    }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeSignInModal();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [signInModalOpen, closeSignInModal]);
-
-  async function handleGoogle(credential: string) {
-    setGoogleBusy(true);
+  async function google(credential: string) {
+    setBusy('google');
     const result = await completeGoogleGisLogin(credential, '/#/programs');
-    setGoogleBusy(false);
+    setBusy(null);
     return result;
   }
 
-  async function handleVarial() {
-    setLocalError(null);
+  async function varial() {
+    if (busy) return;
+    setError(null);
     setVarialMissing(false);
-    setVarialBusy(true);
+    setBusy('varial');
     const res = await signInWithVarial();
-    setVarialBusy(false);
-    if (!res.ok) {
-      setLocalError(res.error ?? 'Varial authentication failed.');
-      if (res.notInstalled) setVarialMissing(true);
-    }
+    setBusy(null);
+    if (res.ok) return;
+    setError(res.error ?? 'Varial could not sign you in. Try again.');
+    setVarialMissing(Boolean(res.notInstalled));
   }
 
-  const displayedError = localError ?? authError;
-
   return (
-    <AnimatePresence>
-      {signInModalOpen ? (
-        <motion.div
-          key="signin-backdrop"
-          variants={MODAL_BACKDROP_VARIANTS}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) closeSignInModal();
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="signin-modal-title"
-        >
-          <motion.div
-            variants={MODAL_CARD_VARIANTS}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="w-full max-w-md overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl"
+    <Modal title="Sign in to CoreFlow" lede="New here? Signing in creates your account." onClose={closeSignInModal}>
+      <div className="mt-6 grid gap-6">
+        <div className="grid gap-2.5">
+          {busy === 'google' ? (
+            <p role="status" className="flex min-h-10 items-center justify-center gap-2 text-sm font-medium">
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              Signing you in…
+            </p>
+          ) : capabilities.googleAuthMode === 'gis' ? (
+            <GoogleButton onCredential={google} onError={setError} />
+          ) : (
+            <Button look="secondary" large onClick={() => signInWithGoogle('/#/programs')}>
+              Continue with Google
+            </Button>
+          )}
+          <p className="text-sm text-[var(--text-muted)]">
+            We create a Stellar Testnet account for you and store its key encrypted. You can copy the key out or delete
+            your account at any time.
+          </p>
+        </div>
+        <div className="grid gap-2.5 border-t border-[var(--border)] pt-6">
+          <Button look="secondary" large onClick={() => void varial()}>
+            {busy === 'varial' ? (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <KeyRound className="h-4 w-4" aria-hidden="true" />
+            )}
+            {busy === 'varial' ? 'Waiting for Varial…' : 'Continue with Varial'}
+          </Button>
+          <p className="text-sm text-[var(--text-muted)]">
+            Use your own Stellar wallet. You sign a one-time message to show the address is yours. It cannot move funds.
+          </p>
+        </div>
+        {problem ? (
+          <div
+            role="alert"
+            className="grid justify-items-start gap-2 rounded-xl bg-[var(--bad-soft)] p-3.5 text-sm text-[var(--bad)]"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border)] px-5 py-4">
-              <div>
-                <h2 id="signin-modal-title" className="text-base font-bold tracking-tight text-[var(--text)]">
-                  Sign in to CoreFlow
-                </h2>
-                <p className="mt-0.5 text-xs text-[var(--text-muted)]">Choose Google or your Varial Stellar wallet.</p>
-              </div>
-              <button
-                type="button"
-                onClick={closeSignInModal}
-                aria-label="Close sign in dialog"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)] cursor-pointer"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="grid gap-3 p-5">
-              {/* Option 1: Google Account (GIS RS256 OIDC when active, PKCE redirect fallback) */}
-              {useGis ? (
-                <div className="grid gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-                    {googleBusy ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-text)]" aria-hidden="true" />
-                    ) : (
-                      <UserCheck className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
-                    )}
-                    {googleBusy ? 'Verifying Google account & sponsoring Stellar address…' : 'Google Account'}
-                  </div>
-                  <p className="m-0 text-xs leading-relaxed text-[var(--text-muted)]">
-                    Automatically provisions an encrypted Testnet Stellar account and records a CAP-33 registration
-                    transaction. Export your key or delete your account at any time.
-                  </p>
-                  <GoogleButton onCredential={handleGoogle} onError={setLocalError} />
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => signInWithGoogle('/#/programs')}
-                  className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/40 cursor-pointer"
-                >
-                  <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-                    <UserCheck className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
-                    Continue with Google
-                  </span>
-                  <span className="text-xs leading-relaxed text-[var(--text-muted)]">
-                    Automatically provisions an encrypted Testnet Stellar account and records a CAP-33 registration
-                    transaction. Export your key or delete your account at any time.
-                  </span>
-                </button>
-              )}
-
-              {/* Option 2: Varial Wallet (SEP-53) */}
-              <button
-                type="button"
-                disabled={varialBusy || googleBusy}
-                onClick={() => void handleVarial()}
-                className="grid gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-left transition hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/40 cursor-pointer disabled:opacity-60"
-              >
-                <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-                  {varialBusy ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-[var(--accent-text)]" aria-hidden="true" />
-                  ) : (
-                    <KeyRound className="h-4 w-4 text-[var(--accent-text)]" aria-hidden="true" />
-                  )}
-                  {varialBusy ? 'Waiting for Varial signature…' : 'Connect Varial Wallet'}
-                </span>
-                <span className="text-xs leading-relaxed text-[var(--text-muted)]">
-                  Self-custodial sign-in via a single-use SEP-53 message challenge (proves key ownership without
-                  spending XLM). First sign-in records a verifiable Stellar registration transaction.
-                </span>
-              </button>
-
-              <AnimatePresence>
-                {displayedError ? (
-                  <motion.div
-                    key="signin-error"
-                    initial={{ opacity: 0, y: -4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={TRANSITION_FAST}
-                    role="alert"
-                    className="grid gap-1.5 rounded-xl border border-rose-500/30 bg-[var(--bad-soft)] p-3 text-xs text-[var(--bad)]"
-                  >
-                    <p className="m-0 font-medium">{displayedError}</p>
-                    {varialMissing ? (
-                      <a
-                        href="https://www.varialwallet.com/"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[var(--accent-text)] underline"
-                      >
-                        Install Varial Wallet
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </a>
-                    ) : null}
-                  </motion.div>
-                ) : null}
-              </AnimatePresence>
-
-              <div className="flex items-start gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] p-3 text-xs leading-relaxed text-[var(--text-muted)]">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--ok)]" aria-hidden="true" />
-                <span>
-                  Security note: CoreFlow never writes email addresses on-chain and never asks Varial users to sign
-                  balance-moving transactions during authentication.
-                </span>
-              </div>
-            </div>
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+            <p>{problem}</p>
+            {varialMissing ? (
+              <LinkButton look="secondary" href="https://www.varialwallet.com/" target="_blank" rel="noreferrer">
+                Get Varial
+              </LinkButton>
+            ) : null}
+          </div>
+        ) : null}
+        <p className="text-xs text-[var(--text-muted)]">
+          Signing up records one transaction on Stellar Testnet. It never contains your name or email. Read the{' '}
+          <a href="./privacy.html" className="text-[var(--accent-text)]">
+            privacy policy
+          </a>{' '}
+          and{' '}
+          <a href="./terms.html" className="text-[var(--accent-text)]">
+            terms
+          </a>
+          .
+        </p>
+      </div>
+    </Modal>
   );
 }

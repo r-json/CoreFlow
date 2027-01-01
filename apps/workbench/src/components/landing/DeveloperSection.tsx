@@ -30,11 +30,11 @@ const TRAVEL: ReactNode[] = [
     Your server signs 256 bytes with <Pill>signClaim</Pill>. It pays no network fee.
   </>,
   <>
-    Your contract calls <Pill>verify_claim</Pill>, which checks who signed, for which contract, and whether it has
-    expired.
+    Your contract calls <Pill>verify_claim</Pill>. It checks who signed, which contract the claim is for, and whether it
+    has expired.
   </>,
   <>
-    It records the claim in <Pill>CfaUsed</Pill>, so sending it again fails with <Pill>1106</Pill>.
+    The claim is recorded in <Pill>CfaUsed</Pill>, so using it again fails with error <Pill>1106</Pill>.
   </>,
 ];
 
@@ -47,7 +47,7 @@ export function DeveloperSection() {
           From an empty folder to a tested contract.
         </h2>
         <p className="mt-4 max-w-2xl text-lg text-[#a6a6ad]">
-          One command writes the contract, its tests and the signing script. The kit is free and open source.
+          One command generates the contract, its tests and the signing script. Free and open source under Apache 2.0.
         </p>
         <button
           type="button"
@@ -69,13 +69,13 @@ export function DeveloperSection() {
             <Output label="Output of coreflow create" text={CREATE_OUTPUT} />
           </div>
           <div className="oled-card min-w-0">
-            <h3 className="px-6 pt-6 text-lg font-bold">Look up a refusal</h3>
+            <h3 className="px-6 pt-6 text-lg font-bold">Explain an error</h3>
             <Output label={`Output of coreflow ${EXPLAIN_ARGS}`} text={EXPLAIN_OUTPUT} />
           </div>
         </div>
 
         <div className="mt-16 grid gap-8 md:grid-cols-[1fr_1.4fr] md:gap-16">
-          <h3 className="text-2xl font-bold tracking-[-0.025em]">How one signed fact travels</h3>
+          <h3 className="text-2xl font-bold tracking-[-0.025em]">How a signed fact reaches your contract</h3>
           <ol className="m-0 list-none p-0">
             {TRAVEL.map((t, i) => (
               <li

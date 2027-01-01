@@ -28,6 +28,7 @@ import {
   provisionSponsoredAccountForWallet,
 } from '../_lib/auth/onboarding.js';
 import { getPlatformConfig, type PlatformConfig } from '../_lib/config.js';
+import { SIGNUP_LIMIT_MESSAGE } from '../_lib/stellar/treasury.js';
 import { encryptSeedEnvelope, sha256Hex } from '../_lib/crypto/envelope.js';
 import { openWalletSeed } from '../_lib/crypto/wallet-key.js';
 import { closeDb, ensurePlatformSchema, setTestDbOverride, type PlatformDb } from '../_lib/db/client.js';
@@ -134,7 +135,7 @@ describe('Onboarding resilience: retries, races, partial signups and error hygie
 
     const second = await onboardOrLoginGoogleUser(identity(), capped, transport);
     expect(second.primaryWallet.provisioningStatus).toBe('FAILED_RETRYABLE');
-    expect(second.primaryWallet.provisioningError).toMatch(/ceiling \(1\)/);
+    expect(second.primaryWallet.provisioningError).toBe(SIGNUP_LIMIT_MESSAGE);
     expect(calls.submitted).toBe(1);
 
     // The record that outlives the account must not identify its owner.

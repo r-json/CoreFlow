@@ -141,7 +141,13 @@ export async function verifyGoogleIdToken(
   };
 }
 
-export function createGoogleOAuthStart(config: PlatformConfig, returnTo = '/#/payments'): {
+/** The page to open after signing in. Only pages of this site are accepted, and new accounts start at Programs. */
+export function pageAfterSignIn(requested: string | null | undefined, isNewUser: boolean): string {
+  if (isNewUser) return '/#/programs?welcome=1';
+  return requested?.startsWith('/#/') ? requested : '/#/programs';
+}
+
+export function createGoogleOAuthStart(config: PlatformConfig, returnTo: string | null = null): {
   authUrl: string;
   signedStateCookie: string;
 } {
@@ -154,12 +160,11 @@ export function createGoogleOAuthStart(config: PlatformConfig, returnTo = '/#/pa
   const nonce = generateOpaqueToken(24);
   const codeChallenge = pkceCodeChallenge(codeVerifier);
 
-  const safeReturnTo = returnTo.startsWith('/#/') ? returnTo : '/#/payments';
   const payload: OAuthStateCookie = {
     state,
     codeVerifier,
     nonce,
-    returnTo: safeReturnTo,
+    returnTo: pageAfterSignIn(returnTo, false),
     issuedAt: Date.now(),
   };
 

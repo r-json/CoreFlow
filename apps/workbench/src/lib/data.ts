@@ -95,5 +95,7 @@ export const EVIDENCE_RUNS: EvidenceRun[] = Object.entries(evidenceModules)
   .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 
 export const REPO_URL = 'https://github.com/r-json/CoreFlow';
+/** Where anyone can look up a Testnet transaction, contract or account. */
+export const EXPLORER_URL = 'https://stellar.expert/explorer/testnet';
 /** A link to a file on the repository's main branch. */
 export const repoLink = (path: string) => `${REPO_URL}/blob/main/${path}`;

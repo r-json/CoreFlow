@@ -1,4 +1,4 @@
-import { createGisNonceChallenge, createGoogleOAuthStart } from '../../_lib/auth/google.js';
+import { createGisNonceChallenge, createGoogleOAuthStart, pageAfterSignIn } from '../../_lib/auth/google.js';
 import { onboardOrLoginGoogleUser, OnboardingError } from '../../_lib/auth/onboarding.js';
 import { createUserSession } from '../../_lib/auth/session.js';
 import { getPlatformConfig } from '../../_lib/config.js';
@@ -19,7 +19,7 @@ import {
 export async function GET(request: Request): Promise<Response> {
   const config = getPlatformConfig();
   const url = new URL(request.url);
-  const returnTo = url.searchParams.get('returnTo') ?? '/#/payments';
+  const returnTo = url.searchParams.get('returnTo');
   const mode = url.searchParams.get('mode');
 
   try {
@@ -40,8 +40,7 @@ export async function GET(request: Request): Promise<Response> {
       );
       const { cookieHeader } = await createUserSession(user.id, request, config);
       logApiEvent('dev_auth_login', { userId: user.id, isNewUser });
-      const target = isNewUser ? '/#/payments?welcome=1' : returnTo.startsWith('/#/') ? returnTo : '/#/payments';
-      return redirectResponse(`${config.appBaseUrl}${target}`, [cookieHeader]);
+      return redirectResponse(`${config.appBaseUrl}${pageAfterSignIn(returnTo, isNewUser)}`, [cookieHeader]);
     }
 
     // Google Identity Services (GIS) RS256 ID Token nonce endpoint (no client_secret required)

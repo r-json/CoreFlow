@@ -1,7 +1,9 @@
+import { Tag } from '../kit';
 import { useId, useState } from 'react';
 import { adminFetch, usePages, type LogCheck, type SecurityEvent } from '../../lib/adminApi';
 import { Callout, CopyButton } from '../ui';
-import { ListEnd, LoadingRows, ProblemNotice, ROLE_NAMES, Tag, When } from './parts';
+import { ListEnd, ProblemNotice, ROLE_NAMES, When } from './parts';
+import { LoadingRows } from '../LoadingRows';
 
 /** Every event the server writes (api/_lib/audit.ts and migrate-sql.ts). */
 const EVENTS: Record<string, string> = {

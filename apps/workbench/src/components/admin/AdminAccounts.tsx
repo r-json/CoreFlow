@@ -3,20 +3,11 @@ import { useId, useState } from 'react';
 import { useAuth } from '../../auth';
 import { adminFetch, usePages, type AdminAccount, type AdminRole } from '../../lib/adminApi';
 import { hashQueryParams } from '../../lib/router';
-import { Button } from '../kit';
+import { Button, Tag, SETUP } from '../kit';
 import { useToast } from '../Toast';
 import { CopyButton } from '../ui';
-import {
-  ConfirmDialog,
-  ListEnd,
-  LoadingRows,
-  ProblemNotice,
-  ROLE_NAMES,
-  Tag,
-  When,
-  type Confirmation,
-  type Tone,
-} from './parts';
+import { ConfirmDialog, ListEnd, ProblemNotice, ROLE_NAMES, When, type Confirmation } from './parts';
+import { LoadingRows } from '../LoadingRows';
 
 const FILTERS = {
   all: { label: 'All accounts', query: '' },
@@ -26,14 +17,6 @@ const FILTERS = {
   auditors: { label: 'Auditors', query: 'role=AUDITOR' },
 } as const;
 type Filter = keyof typeof FILTERS;
-
-const SETUP: Record<NonNullable<AdminAccount['wallet']>['provisioningStatus'], [string, Tone]> = {
-  CONFIRMED: ['On Stellar', 'ok'],
-  PENDING: ['Not set up yet', 'warn'],
-  SUBMITTED: ['Setting up', 'neutral'],
-  FAILED_RETRYABLE: ['Set-up failed', 'bad'],
-  EXTERNAL: ['Own wallet', 'neutral'],
-};
 
 const short = (address: string) => `${address.slice(0, 4)}…${address.slice(-4)}`;
 /** What to call an account without showing who it belongs to. */

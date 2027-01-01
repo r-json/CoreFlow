@@ -367,7 +367,7 @@ export function Compose() {
       lifetimeSeconds: Math.max(1, Number.parseInt(form.lifetime, 10) || 900),
     });
     if (res.ok) {
-      setSaveStatus('Saved to your Workspace. Reopen or edit it anytime from Workspace.');
+      setSaveStatus('Saved to your Workspace.');
       toast({ title: 'Claim draft saved', description: title });
       setSaveOpen(false);
     } else {
@@ -604,7 +604,7 @@ export function Compose() {
     <div className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 sm:px-6 md:py-8">
       <PageHeader
         title="Compose & sign"
-        lede="Edit a real-world fact below, sign it off-chain with Ed25519, and run the exact same verification order as coreflow-attest on Soroban."
+        lede="Edit a fact, sign it in your browser, and run the same checks your contract will run."
       >
         <div className="flex flex-wrap items-center gap-2">
           <div
@@ -651,7 +651,7 @@ export function Compose() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)]/40 hover:text-[var(--accent-text)] active:scale-[0.985] cursor-pointer"
           >
             <BookmarkPlus className="h-3.5 w-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-            Save Draft
+            Save draft
           </button>
           <Badge kind="local" />
         </div>
@@ -670,9 +670,8 @@ export function Compose() {
             <div className="flex items-start gap-2.5">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-text)]" aria-hidden="true" />
               <p className="m-0 leading-relaxed">
-                <strong>Guided Mode:</strong> Pre-populated with a realistic Soroban attestation pattern using a local
-                ephemeral key. Edit the <strong>Subject</strong> or trigger <strong>Tamper 1 Byte</strong> below to
-                inspect verification behavior.
+                This example is ready to check, signed with a temporary key that stays in this tab. Edit the{' '}
+                <strong>Subject</strong>, or press <strong>Tamper 1 Byte</strong> to see a changed claim refused.
               </p>
             </div>
             <button
@@ -700,11 +699,7 @@ export function Compose() {
             <div className="min-w-[240px] flex-1">
               <Field
                 label="Draft name"
-                hint={
-                  authenticated
-                    ? 'Saved privately to your CoreFlow Workspace (you can edit or delete it anytime).'
-                    : 'Sign in with Google or Varial to persist drafts across sessions.'
-                }
+                hint={authenticated ? 'Saved to your Workspace. Only you can see it.' : 'Sign in to save drafts.'}
               >
                 {({ id }) => (
                   <input
@@ -723,7 +718,7 @@ export function Compose() {
               onClick={() => void handleSaveDraft()}
               className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 text-xs font-semibold text-white hover:bg-[var(--accent-hover)] cursor-pointer"
             >
-              {authenticated ? 'Save to Workspace' : 'Sign in to Save'}
+              {authenticated ? 'Save to Workspace' : 'Sign in to save'}
             </button>
           </motion.div>
         ) : null}
@@ -740,20 +735,20 @@ export function Compose() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 id="pipeline-heading" className="text-sm font-bold tracking-[-0.015em] text-[var(--text)]">
-              Live Soroban Verification Pipeline
+              The checks your contract runs
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
-              Watch how <code className="font-mono">coreflow-attest</code> enforces each check—or trigger an attack
-              below to see it caught immediately.
+              <code className="font-mono">coreflow-attest</code> runs them in this order. Press an attack below to see
+              which check stops it.
             </p>
           </div>
           {attack !== 'none' ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/40 bg-[var(--bad-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--bad)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--bad-bright)]/40 bg-[var(--bad-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--bad)]">
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               Attack Simulation Active
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-[var(--ok-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--ok)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ok-bright)]/30 bg-[var(--ok-soft)] px-3 py-1 font-mono text-xs font-semibold text-[var(--ok)]">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               Clean Claim Ready
             </span>
@@ -774,7 +769,7 @@ export function Compose() {
             onClick={() => triggerAttack('none')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
               attack === 'none'
-                ? 'border-emerald-600 bg-emerald-600 text-white '
+                ? 'border-[#1f7a35] bg-[#1f7a35] text-white '
                 : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-2)]'
             }`}
           >
@@ -788,8 +783,8 @@ export function Compose() {
             onClick={() => triggerAttack('replay')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'replay'
-                ? 'border-rose-600 bg-rose-600 text-white '
-                : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
+                ? 'border-[#c5001a] bg-[#c5001a] text-white '
+                : 'border-[var(--bad-bright)]/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-[var(--bad-bright)]/60'
             }`}
           >
             <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
@@ -802,8 +797,8 @@ export function Compose() {
             onClick={() => triggerAttack('tamper')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'tamper'
-                ? 'border-rose-600 bg-rose-600 text-white '
-                : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
+                ? 'border-[#c5001a] bg-[#c5001a] text-white '
+                : 'border-[var(--bad-bright)]/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-[var(--bad-bright)]/60'
             }`}
           >
             <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
@@ -816,8 +811,8 @@ export function Compose() {
             onClick={() => triggerAttack('wrong-contract')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'wrong-contract'
-                ? 'border-rose-600 bg-rose-600 text-white '
-                : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
+                ? 'border-[#c5001a] bg-[#c5001a] text-white '
+                : 'border-[var(--bad-bright)]/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-[var(--bad-bright)]/60'
             }`}
           >
             <Link2Off className="h-3.5 w-3.5" aria-hidden="true" />
@@ -830,8 +825,8 @@ export function Compose() {
             onClick={() => triggerAttack('expired')}
             className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer disabled:opacity-50 ${
               attack === 'expired'
-                ? 'border-rose-600 bg-rose-600 text-white '
-                : 'border-rose-500/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-rose-500/60'
+                ? 'border-[#c5001a] bg-[#c5001a] text-white '
+                : 'border-[var(--bad-bright)]/30 bg-[var(--bad-soft)]/70 text-[var(--bad)] hover:border-[var(--bad-bright)]/60'
             }`}
           >
             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1425,13 +1420,13 @@ export function Compose() {
               </div>
 
               {activeReport && !activeReport.ok && attack === 'none' ? (
-                <p className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-[var(--bad)]">
+                <p className="mt-3 rounded-lg border border-[var(--bad-bright)]/30 bg-[var(--bad-bright)]/10 px-3 py-2 text-xs text-[var(--bad)]">
                   {activeReport.failure?.message ?? activeReport.inputError?.message}. {activeReport.failure?.nextStep}
                 </p>
               ) : null}
 
               {!built.signatureHex ? (
-                <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-[var(--warn)]">
+                <div className="mt-3 rounded-lg border border-[var(--warn-bright)]/30 bg-[var(--warn-bright)]/10 px-3 py-2 text-xs text-[var(--warn)]">
                   Ed25519-sign the 256-byte preimage below on your backend (no prefix, no prehash), then paste the
                   64-byte signature on the left.
                 </div>

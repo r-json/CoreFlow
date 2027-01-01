@@ -170,7 +170,7 @@ export function Vectors() {
               <h2 id="run-title" className="text-lg font-bold tracking-[-0.02em] text-[var(--text)]">
                 {passed} of {results.length} vectors pass
               </h2>
-              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--ok)]">
+              <span className="rounded-full border border-[var(--ok-bright)]/30 bg-[var(--ok-bright)]/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--ok)]">
                 {validCount} valid · {invalidCount} invalid
               </span>
             </div>
@@ -235,7 +235,9 @@ export function Vectors() {
                       <code className="text-xs font-semibold text-[var(--text)]">{r.vector.name}</code>
                       <span
                         className={`rounded px-1.5 py-0.5 font-mono text-xs font-semibold uppercase ${
-                          r.kind === 'valid' ? 'bg-emerald-500/12 text-[var(--ok)]' : 'bg-rose-500/12 text-[var(--bad)]'
+                          r.kind === 'valid'
+                            ? 'bg-[var(--ok-bright)]/12 text-[var(--ok)]'
+                            : 'bg-[var(--bad-bright)]/12 text-[var(--bad)]'
                         }`}
                       >
                         {r.kind}

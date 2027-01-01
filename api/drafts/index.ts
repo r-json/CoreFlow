@@ -41,7 +41,7 @@ export async function GET(request: Request): Promise<Response> {
   const config = getPlatformConfig();
   try {
     const ctx = await getAuthenticatedContext(request, config);
-    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to access saved drafts.');
+    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in to access saved drafts.');
 
     const db = await ensurePlatformSchema(config.databaseUrl);
     const drafts = await db
@@ -77,7 +77,7 @@ export async function POST(request: Request): Promise<Response> {
   if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
-    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to save claim drafts.');
+    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in to save claim drafts.');
 
     const body = await readJsonBody(request, MAX_DRAFT_BODY_BYTES);
     if (!body.ok) return body.response;
@@ -159,7 +159,7 @@ export async function PATCH(request: Request): Promise<Response> {
   if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
-    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to edit saved drafts.');
+    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in to edit saved drafts.');
 
     const body = await readJsonBody(request, MAX_DRAFT_BODY_BYTES);
     if (!body.ok) return body.response;
@@ -192,7 +192,7 @@ export async function DELETE(request: Request): Promise<Response> {
   if (refused) return refused;
   try {
     const ctx = await getAuthenticatedContext(request, config);
-    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in with Google to delete saved drafts.');
+    if (!ctx) return errorResponse(401, 'UNAUTHENTICATED', 'Sign in to delete saved drafts.');
 
     const url = new URL(request.url);
     const queryId = url.searchParams.get('id');

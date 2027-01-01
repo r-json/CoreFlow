@@ -37,6 +37,13 @@
 
 All `/api/admin/*` addresses are one function, `api/admin/[resource].ts`.
 
+### Workspace and Settings
+
+- `#/workspace` shows the person's Stellar account, first steps and saved drafts. `#/account`, `#/account/stellar`, `#/account/data` and `#/account/lab` are the four Settings pages.
+- After sign-in, new accounts open `#/programs?welcome=1`. Others return to the page they asked for, if it is a page of this site. Old `#/payments` links still work.
+- A person whose Stellar set-up did not finish sees a plain reason and a "Finish set-up" button. Messages that CoreFlow did not write for them are shown to admins only.
+- The home page links the newest recorded run in `EVIDENCE_RUNS` to Stellar Expert. Testnet resets remove old transactions, so record a new run after each reset.
+
 ### Admin Console
 
 `#/admin`, `#/admin/accounts` and `#/admin/audit` show what these addresses return. The link appears in the sidebar, in Settings and in ⌘K for auditors and admins. Hiding it is a courtesy: the server checks the role on every request. Auditors see the same pages marked "Read-only", without any action.

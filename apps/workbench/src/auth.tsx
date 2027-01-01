@@ -243,7 +243,8 @@ interface AuthContextValue {
     warning?: string;
     error?: string;
   }>;
-  retrySponsor: () => Promise<{ ok: boolean; error?: string }>;
+  /** `ready` is false when it was tried again and the account is still not set up. */
+  retrySponsor: () => Promise<{ ok: boolean; ready?: boolean; error?: string }>;
   registerPqPreview: (input: {
     keyScheme: 'ML_DSA_65' | 'ML_DSA_87';
     publicKeyHash: string;
@@ -433,7 +434,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateAccount = useCallback(
     async (patch: AccountPatchInput): Promise<{ ok: boolean; error?: string }> => {
-      if (!authenticated) return { ok: false, error: 'Sign in with Google first.' };
+      if (!authenticated) return { ok: false, error: 'Sign in first.' };
       const res = await safeJsonFetch<{
         ok: boolean;
         user?: PlatformUserClient;
@@ -750,9 +751,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (res.ok && res.data?.wallet) {
       const updated = res.data.wallet;
       setWallets((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
-      return { ok: true };
+      return { ok: true, ready: Boolean(updated.signupTxHash) };
     }
-    return { ok: false, error: res.data?.error?.message ?? 'Retry failed.' };
+    return { ok: false, error: res.data?.error?.message ?? 'Could not reach CoreFlow. Try again.' };
   }, []);
 
   const registerPqPreview = useCallback(

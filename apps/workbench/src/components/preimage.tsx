@@ -136,7 +136,7 @@ export function ByteMap({
               onBlur={() => setHovered(null)}
               className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 font-mono text-xs transition cursor-pointer ${
                 isDiff
-                  ? 'border-rose-500/60 bg-rose-500/15 text-rose-400'
+                  ? 'border-[var(--bad-bright)]/60 bg-[var(--bad-bright)]/15 text-[var(--bad)]'
                   : isSelected
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text)]'
                     : 'border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)] hover:border-[var(--border-strong)]'
@@ -188,7 +188,7 @@ export function ByteMap({
               </span>
             </div>
             {tamperedByteOffset !== undefined && FIELD_FOR_BYTE[tamperedByteOffset] === spec.name ? (
-              <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-xs font-semibold text-rose-400">
+              <span className="rounded bg-[var(--bad-bright)]/20 px-1.5 py-0.5 font-mono text-xs font-semibold text-[var(--bad)]">
                 Tampered at byte {tamperedByteOffset}
               </span>
             ) : null}
@@ -214,8 +214,8 @@ export function ByteMap({
           </span>
         ))}
         {diff?.size || tamperedByteOffset !== undefined ? (
-          <span className="inline-flex items-center gap-1.5 font-semibold text-rose-500">
-            <i className="swatch-dot bg-rose-500" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--bad)]">
+            <i className="swatch-dot bg-[var(--bad-bright)]" aria-hidden="true" />
             {tamperedByteOffset !== undefined ? 'Tampered byte' : 'Differs'}
           </span>
         ) : null}
@@ -307,9 +307,9 @@ export function StepList({ steps }: { steps: VerificationStep[] }) {
         const [kind, text] = STATUS_TEXT[s.status];
         const borderClass =
           s.status === 'fail'
-            ? 'border-rose-500/60 bg-[var(--bad-soft)]'
+            ? 'border-[var(--bad-bright)]/60 bg-[var(--bad-soft)]'
             : s.status === 'pass'
-              ? 'border-emerald-500/35 bg-[var(--surface)]'
+              ? 'border-[var(--ok-bright)]/35 bg-[var(--surface)]'
               : s.status === 'contract-only'
                 ? 'border-[var(--border-strong)] bg-[var(--surface-2)]/60'
                 : 'border-[var(--border)] bg-[var(--surface)] opacity-75';
@@ -323,9 +323,9 @@ export function StepList({ steps }: { steps: VerificationStep[] }) {
             <span
               className={`grid h-6 w-6 place-items-center rounded-full border font-mono text-xs font-bold ${
                 s.status === 'fail'
-                  ? 'border-rose-500 bg-rose-500 text-white'
+                  ? 'border-[#c5001a] bg-[#c5001a] text-white'
                   : s.status === 'pass'
-                    ? 'border-emerald-500/50 bg-emerald-500/15 text-[var(--ok)]'
+                    ? 'border-[var(--ok-bright)]/50 bg-[var(--ok-bright)]/15 text-[var(--ok)]'
                     : 'border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--text-muted)]'
               }`}
               aria-hidden="true"
@@ -377,11 +377,11 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
         const IconComp = PIPELINE_ICONS[item.id];
         const tone =
           item.state === 'fail'
-            ? 'border-rose-500/70 bg-[var(--bad-soft)]'
+            ? 'border-[var(--bad-bright)]/70 bg-[var(--bad-soft)]'
             : item.state === 'pass'
-              ? 'border-emerald-500/40 bg-[var(--ok-soft)]'
+              ? 'border-[var(--ok-bright)]/40 bg-[var(--ok-soft)]'
               : item.state === 'onchain'
-                ? 'border-amber-500/45 bg-[var(--warn-soft)]/70'
+                ? 'border-[var(--warn-bright)]/45 bg-[var(--warn-soft)]/70'
                 : 'border-[var(--border)] bg-[var(--surface-2)]';
 
         const badgeColor =
@@ -431,7 +431,7 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
                   <XCircle className="h-4 w-4 text-[var(--bad)]" aria-hidden="true" />
                 </motion.span>
               ) : (
-                <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[var(--warn-bright)]" aria-hidden="true" />
               )}
             </div>
             <div>
@@ -442,10 +442,10 @@ export function VerificationPipeline5({ items }: { items: PipelineCheckItem[] })
               <span
                 className={`w-fit rounded px-1.5 py-0.5 font-mono text-xs font-semibold ${
                   item.state === 'fail'
-                    ? 'bg-rose-500/15 text-[var(--bad)]'
+                    ? 'bg-[var(--bad-bright)]/15 text-[var(--bad)]'
                     : item.state === 'onchain'
-                      ? 'bg-amber-500/15 text-[var(--warn)]'
-                      : 'bg-emerald-500/15 text-[var(--ok)]'
+                      ? 'bg-[var(--warn-bright)]/15 text-[var(--warn)]'
+                      : 'bg-[var(--ok-bright)]/15 text-[var(--ok)]'
                 }`}
               >
                 {item.code}
