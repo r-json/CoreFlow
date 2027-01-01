@@ -28,8 +28,8 @@ The npm cooldown ended on 25 December 2026 (20:14 UTC), but the release run has 
 
 ## 2. Formal Sign-Off Block
 
-| Stakeholder Role | Name | Organization / Context | Approval Decision | Signature / Handle | Date |
-| --- | --- | --- | --- | --- | --- |
-| Product Owner & Lead Developer | Arjay Rosel | CoreFlow (`@r-json`) | `[ ] Approved` `[ ] Conditional` | `_______________` | `__________` |
-| QA / Code Reviewer | Arjay Rosel (Self-Audit + CI Gate) | CoreFlow Engineering | `[ ] Approved` `[ ] Conditional` | `_______________` | `__________` |
-| Ecosystem Checkpoint Reviewer | Nelson Tung Lumbres | Stellar Philippines (Instawards) | `[ ] Reviewed` `[ ] Feedback Given` | `_______________` | `__________` |
+| Role | Name | Organization | Signature | Date |
+| --- | --- | --- | --- | --- |
+| Product Owner & Lead Developer | Arjay Rosel | CoreFlow (`@r-json`) | `_______________` | `__________` |
+
+**Noted by:** Nelson Tung Lumbres, Stellar Philippines

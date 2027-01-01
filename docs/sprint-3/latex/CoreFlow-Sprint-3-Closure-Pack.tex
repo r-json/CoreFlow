@@ -20,7 +20,7 @@
 % === UNBOXED EDITORIAL METRIC STRIP ===
 \noindent\begin{tblr}{colspec={X[1] X[1] X[1] X[1]}, colsep=8pt, leftsep=0pt, rightsep=0pt, rowsep=0pt}
   \cfmetric{Velocity}{20 / 20 SP}{100\% attainment} &
-  \cfmetric{Test Pass Rate}{100.00\%}{23 of 23 executed} &
+  \cfmetric{Test Pass Rate}{100.00\%}{24 of 24 executed} &
   \cfmetric{Effort}{Not tracked}{40.0 h planned} &
   \cfmetric{Status}{coreflow.asia Live}{PRs \#28\textendash{}\#42 merged} \\
 \end{tblr}
@@ -41,7 +41,7 @@
 }
   Scope & CoreFlow \cfcode{v0.2.0-alpha} (Stellar Testnet; reference payroll app out of scope) \\
   Maintainer & Arjay Rosel (\cfcode{@r-json}) \\
-  Reviewer & Nelson Tung Lumbres (Stellar Philippines) \\
+  Noted by & Nelson Tung Lumbres (Stellar Philippines) \\
   Source & \cfcode{docs/sprint-\allowbreak{}3/*.md} (typeset via XeLaTeX) \\
 \end{tblr}
 }
@@ -118,7 +118,7 @@ How each part is proven is in the \hyperlink{doc:sprint-3-report}{engineering re
 
 \begin{itemize}
   \item No independent audit has been done. The reviews in these pull requests are the author's own.
-  \item A complete Google sign-in and a complete Varial sign-in have not been confirmed on the live site since \href{https://github.com/r-json/CoreFlow/pull/32}{PR \#32}.
+  \item A complete Varial sign-in has not been confirmed on the live site since \href{https://github.com/r-json/CoreFlow/pull/32}{PR \#32}.
   \item \cfcode{coreflow-\allowbreak{}attest} 0.1.1 on crates.io still has \cfcode{DEF-\allowbreak{}S3-\allowbreak{}001} until the next release.
   \item npm still has \cfcode{0.\allowbreak{}1.\allowbreak{}0-\allowbreak{}alpha}, and \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} is not on npm yet.
   \item Stellar accepts one treasury transaction per ledger, so about 4 sign-ups finish every 20 seconds.
@@ -246,11 +246,11 @@ Covers \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} to \href{https
 }
   Metric & Result & Notes \\
   Designed test cases & 25 &  \\
-  Executed & 23 &  \\
-  Passed & 23 &  \\
+  Executed & 24 &  \\
+  Passed & 24 &  \\
   Failed & 0 &  \\
-  Not run & 2 & A complete Google and Varial sign-in on the live site. Both need the owner \\
-  \textbf{Test Pass Rate (passed / executed)} & \textbf{100.00\% (\cfcode{23 /\allowbreak{} 23 x 100})} & The 2 cases that were not run are not counted as passed \\
+  Not run & 1 & A complete Varial sign-in on the live site. It needs the owner's wallet \\
+  \textbf{Test Pass Rate (passed / executed)} & \textbf{100.00\% (\cfcode{24 /\allowbreak{} 24 x 100})} & The case that was not run is not counted as passed \\
 \end{longtblr}
 }
 
@@ -335,7 +335,7 @@ Covers \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} to \href{https
   \textbf{TC-S3-021} & Browser & Visitors can try to fool the contract (PL-06) & Reuse, change, redirect and delay a claim & Each is refused with its own error & As expected, also by keyboard & \cfstatuspass{\textbf{PASS}} \\
   \textbf{TC-S3-022} & Live site & Content policy does not break the site (PL-07) & Open 19 addresses and Google's sign-in window & No policy message, no error & 0 messages, 0 errors, window opens & \cfstatuspass{\textbf{PASS}} \\
   \textbf{TC-S3-023} & Live site & Admin addresses are closed to visitors (PL-04) & Call them without signing in & 401 & 401 & \cfstatuspass{\textbf{PASS}} \\
-  \textbf{TC-S3-024} & Live site & Complete Google sign-in, as admin & Needs the owner's account & Admin page opens & Not run & \cfstatuswarn{\textbf{PENDING}} \\
+  \textbf{TC-S3-024} & Live site & Complete Google sign-in, as admin & The owner signs in on coreflow.asia & Admin page opens & Opens, confirmed by the owner on 2 January 2027 & \cfstatuspass{\textbf{PASS}} \\
   \textbf{TC-S3-025} & Live site & Complete Varial sign-in & Needs the owner's wallet & Workspace opens & Not run & \cfstatuswarn{\textbf{PENDING}} \\
 \end{longtblr}
 }
@@ -473,7 +473,7 @@ The 7 defects fixed in \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28
 \begin{itemize}
   \item \textbf{Sprint period:} 4 to 9 January 2027
   \item \textbf{Under review:} the planned Week 3 work (\href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30}) and the launch readiness work (\#28, \#29, \#31 to \#42)
-  \item \textbf{Result:} 23 of 23 executed test cases pass. 2 cases wait for the owner
+  \item \textbf{Result:} 24 of 24 executed test cases pass. 1 case waits for the owner
 \end{itemize}
 
 \subsection*{1. Definition of Done}
@@ -506,28 +506,26 @@ The 7 defects fixed in \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28
   \textbf{DoD-05} & Frozen paths and the claim format are untouched, Testnet only & No change in \cfcode{src/\allowbreak{}}, \cfcode{prisma/\allowbreak{}}, \cfcode{contracts/\allowbreak{}core-\allowbreak{}flow/\allowbreak{}} or \cfcode{docs/\allowbreak{}kit/\allowbreak{}claim-\allowbreak{}format.\allowbreak{}md} & \cfstatuspass{\textbf{PASS}} \\
   \textbf{DoD-06} & Each launch change is tested, self-reviewed and live & \hyperlink{doc:release-notes}{PRs \#32 to \#42}, 16 of 16 checks each, and checks on the live site & \cfstatuspass{\textbf{PASS}} \\
   \textbf{DoD-07} & Decisions, threats, runbook and checklist are written & Decision records, threat model, runbook, checklist & \cfstatuspass{\textbf{PASS}} \\
-  \textbf{DoD-08} & One complete Google and one complete Varial sign-in on the live site & \cfcode{TC-\allowbreak{}S3-\allowbreak{}024}, \cfcode{TC-\allowbreak{}S3-\allowbreak{}025} & \cfstatuswarn{\textbf{PENDING}} \\
+  \textbf{DoD-08} & One complete Google and one complete Varial sign-in on the live site & Google: \cfcode{TC-\allowbreak{}S3-\allowbreak{}024} passes. Varial: \cfcode{TC-\allowbreak{}S3-\allowbreak{}025} is not run & \cfstatuswarn{\textbf{PENDING}} \\
 \end{longtblr}
 }
 
 Opening the site to the public is a separate decision. It follows the launch checklist, which has steps only the owner can do.
 
-\needspace{14\baselineskip}
-
 \subsection*{2. Sign-off}
 
 {
-\fontsize{7.5}{9.6}\selectfont
+\fontsize{7.8}{10}\selectfont
 \begin{longtblr}[
   caption = {},
   entry = none,
   label = none,
 ]{
-  colspec = {X[1.1,l] X[1.0,l] X[1.05,l] X[1.2,l] Q[c,wd=3.0cm] Q[c,wd=2.1cm]},
+  colspec = {X[1.2,l] X[0.8,l] X[1,l] Q[c,wd=3.6cm] Q[c,wd=2.1cm]},
   width = \linewidth,
   rowhead = 1,
   measure = vbox,
-  rowsep = 2.5pt,
+  rowsep = 3.3pt,
   colsep = 4.5pt,
   hline{1} = {0.8pt, cfInk},
   hline{2} = {0.45pt, cfStrongRule},
@@ -536,12 +534,12 @@ Opening the site to the public is a separate decision. It follows the launch che
   row{1} = {bg=cfSand, fg=cfInk, font=\cfmedium},
   cells = {valign=t},
 }
-  Stakeholder Role & Name & Organization / Context & Approval Decision & Signature / Handle & Date \\
-  Product Owner \& Lead Developer & Arjay Rosel & CoreFlow (\cfcode{@\allowbreak{}r-\allowbreak{}json}) & \cfcheckbox{} Approved \cfcheckbox{} Conditional & \cfsigline{} & \cfdateline{} \\
-  QA / Code Reviewer & Arjay Rosel (self-review and CI) & CoreFlow & \cfcheckbox{} Approved \cfcheckbox{} Conditional & \cfsigline{} & \cfdateline{} \\
-  Ecosystem Reviewer & Nelson Tung Lumbres & Stellar Philippines & \cfcheckbox{} Reviewed \cfcheckbox{} Feedback Given & \cfsigline{} & \cfdateline{} \\
+  Role & Name & Organization & Signature & Date \\
+  Product Owner \& Lead Developer & Arjay Rosel & CoreFlow (\cfcode{@\allowbreak{}r-\allowbreak{}json}) & \cfsigline{} & \cfdateline{} \\
 \end{longtblr}
 }
+
+\textbf{Noted by:} Nelson Tung Lumbres, Stellar Philippines
 \clearpage
 \hypertarget{doc:retrospective}{}
 \section{Sprint Retrospective}
@@ -760,7 +758,6 @@ template. \textbf{\cfcode{coreflow-\allowbreak{}attest} 0.1.1 on crates.io still
   Item & Needed for \\
   npm \cfcode{0.\allowbreak{}1.\allowbreak{}1} is not published; the Trusted Publisher must be added on npmjs.com first & Milestone M1 \\
   The plan promises a \textit{configurable} TTL threshold; it is still fixed in the crate & Decide before \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} \\
-  Sprint 1 and Sprint 2 sign-offs are not signed & Closure of both sprints \\
   Two Testnet runs from a scaffolded project, the guides and the \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} release & Week 4, Milestone M4 \\
 \end{longtblr}
 }

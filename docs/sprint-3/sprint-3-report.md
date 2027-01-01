@@ -50,7 +50,6 @@ issuer key that was deliberately thrown away. The Week 4 Testnet runs will add a
 |---|---|
 | npm `0.1.1` is not published; the Trusted Publisher must be added on npmjs.com first | Milestone M1 |
 | The plan promises a *configurable* TTL threshold; it is still fixed in the crate | Decide before `v0.2.0-alpha` |
-| Sprint 1 and Sprint 2 sign-offs are not signed | Closure of both sprints |
 | Two Testnet runs from a scaffolded project, the guides and the `v0.2.0-alpha` release | Week 4, Milestone M4 |
 
 ## Run the checks

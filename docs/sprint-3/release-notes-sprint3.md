@@ -38,7 +38,7 @@ How each part is proven is in the [engineering report](sprint-3-report.md).
 ## Known limits
 
 - No independent audit has been done. The reviews in these pull requests are the author's own.
-- A complete Google sign-in and a complete Varial sign-in have not been confirmed on the live site since [PR #32](https://github.com/r-json/CoreFlow/pull/32).
+- A complete Varial sign-in has not been confirmed on the live site since [PR #32](https://github.com/r-json/CoreFlow/pull/32).
 - `coreflow-attest` 0.1.1 on crates.io still has `DEF-S3-001` until the next release.
 - npm still has `0.1.0-alpha`, and `@coreflow/cli` is not on npm yet.
 - Stellar accepts one treasury transaction per ledger, so about 4 sign-ups finish every 20 seconds.

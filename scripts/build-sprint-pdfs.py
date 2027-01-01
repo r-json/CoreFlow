@@ -158,6 +158,16 @@ def shorten_bare_url(url: str) -> str:
     return label
 
 
+# Set by --signature. The image is the signer's own and stays out of the repository.
+SIGNATURE: Path | None = None
+
+
+def signature_latex() -> str:
+    if SIGNATURE is None:
+        return r"\cfsigline{}"
+    return rf"\includegraphics[width=3.2cm]{{{SIGNATURE}}}"
+
+
 def format_inline(text: str, *, internal_links: dict[str, str] | None = None) -> str:
     """Convert Markdown inline syntax (code, links, bold, italic, checkboxes) to LaTeX."""
     tokens: list[str] = []
@@ -168,7 +178,7 @@ def format_inline(text: str, *, internal_links: dict[str, str] | None = None) ->
         return f"\x00TOK{idx}\x00"
 
     # 1. Special signature/checkbox markers in sign-off tables
-    text = text.replace("`_______________`", stash(r"\cfsigline{}"))
+    text = text.replace("`_______________`", stash(signature_latex()))
     text = text.replace("`__________`", stash(r"\cfdateline{}"))
     text = text.replace("`[ ] Approved`", stash(r"\cfcheckbox{} Approved"))
     text = text.replace("`[ ] Conditional`", stash(r"\cfcheckbox{} Conditional"))
@@ -311,6 +321,8 @@ def split_md_table_row(line: str) -> list[str]:
 
 # Column widths for tables whose long text is not where the defaults below expect it.
 TABLE_SPECS = {
+    ("role", "name", "organization", "signature", "date"):
+        "X[1.2,l] X[0.8,l] X[1,l] Q[c,wd=3.6cm] Q[c,wd=2.1cm]",
     ("story id", "story title", "priority", "planned sp", "acceptance criteria summary",
      "pr / commit ref", "execution status", "completed sp"):
         "Q[l,wd=1.4cm] X[1.5,l] Q[c,wd=1.3cm] Q[c,wd=1.5cm] X[2.6,l] X[1.3,l] Q[c,wd=2.0cm] Q[c,wd=1.9cm]",
@@ -747,11 +759,10 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
         "branch": "kit/v0.2.0-alpha",
         "scope": "CoreFlow v0.2.0-alpha (Payroll App Out of Scope)",
         "month": "December 2026",
-        "reviewer": "Nelson Tung Lumbres (Stellar Philippines Instawards)",
+        "reviewer": "Nelson Tung Lumbres (Stellar Philippines)",
     }
     if num_str == "3":
         kpis["month"] = "January 2027"
-        kpis["reviewer"] = "Nelson Tung Lumbres (Stellar Philippines)"
 
     doc_map = {key: path.read_text(encoding="utf-8") for key, path in ordered_docs}
 
@@ -897,7 +908,7 @@ def build_bound_tex(sprint_dir: Path, docs: list[tuple[str, str, Path]]) -> str:
         r"}",
         r"  Scope & CoreFlow \cfcode{v0.2.0-alpha} (Stellar Testnet; reference payroll app out of scope) \\",
         r"  Maintainer & Arjay Rosel (\cfcode{@r-json}) \\",
-        r"  Reviewer & " + kpis["reviewer"] + r" \\",
+        r"  Noted by & " + kpis["reviewer"] + r" \\",
         r"  Source & \cfcode{docs/" + escape_latex_code(sprint_dir.name) + r"/*.md} (typeset via XeLaTeX) \\",
         r"\end{tblr}",
         r"}",
@@ -1042,6 +1053,15 @@ def compile_xelatex(tex_content: str, output_pdf: Path, save_tex: Path | None = 
         return pages, overfulls
 
 
+def build_signed_pack(sprint_dir: Path, out_dir: Path) -> None:
+    """Build only the bound pack, with the signature, outside the repository's docs."""
+    snum = re.sub(r"\D", "", sprint_dir.name)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pdf = out_dir / f"Sprint {snum} Closure Deliverable.pdf"
+    pages, _ = compile_xelatex(build_bound_tex(sprint_dir, discover_sprint_docs(sprint_dir)), pdf)
+    print(f"  [SIGNED] {pdf}  ({pages} pages)")
+
+
 def build_sprint(sprint_dir: Path) -> None:
     docs = discover_sprint_docs(sprint_dir)
     if not docs:
@@ -1082,7 +1102,11 @@ def main() -> int:
         "--sprint",
         help="Optional single sprint directory name (e.g., sprint-1). Defaults to all docs/sprint-*.",
     )
+    parser.add_argument("--signature", type=Path, help="PNG of the signer's signature. Needs --out.")
+    parser.add_argument("--out", type=Path, help="Folder for the signed packs.")
     args = parser.parse_args()
+    if (args.signature is None) != (args.out is None):
+        parser.error("--signature and --out go together")
 
     if args.sprint:
         targets = [DOCS_DIR / args.sprint]
@@ -1092,6 +1116,15 @@ def main() -> int:
     if not targets:
         print("No docs/sprint-* directories found.", file=sys.stderr)
         return 1
+
+    if args.signature:
+        global SIGNATURE
+        SIGNATURE = args.signature.resolve(strict=True)
+        if args.out.resolve().is_relative_to(DOCS_DIR.resolve()):
+            parser.error("--out must be outside docs/, which is public")
+        for sprint_dir in targets:
+            build_signed_pack(sprint_dir, args.out)
+        return 0
 
     for sprint_dir in targets:
         build_sprint(sprint_dir)
