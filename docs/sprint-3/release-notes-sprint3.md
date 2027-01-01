@@ -1,12 +1,13 @@
 # CoreFlow — Sprint 3 Release Notes (Testnet Inspection, Property Tests & Launch Readiness)
 
-- **Sprint window:** Week 3, 31 December 2026 to 2 January 2027
+- **Sprint period:** Week 3, 4 to 9 January 2027
+- **Finished early:** the work was merged between 31 December 2026 and 1 January 2027 (UTC), before the period began
 - **Pull requests:** #28 to #42, listed below
 - **Live on:** [coreflow.asia](https://coreflow.asia), Stellar Testnet only
 - **License and status:** Apache-2.0 · unaudited · Testnet only
 - **CI on `main`:** [all jobs green](https://github.com/r-json/CoreFlow/actions/runs/53163013522) at `51878c9`, including `rpc-fixtures` and `property-encoding`
 
-The sprint had two parts. Part A is the planned Week 3 work. Part B was added during the sprint to make the site safe to open to the public. It was not in the plan, so it is reported separately and adds no story points.
+The sprint had two parts. Part A is the planned Week 3 work. Part B was added to the sprint to make the site safe to open to the public. It was not in the plan, so it is reported separately and adds no story points.
 
 ---
 

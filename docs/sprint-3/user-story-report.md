@@ -1,7 +1,8 @@
 # CoreFlow — Sprint 3 User Story Report
 
+- **Sprint period:** 4 to 9 January 2027. The work was finished early
 - **Sprint goal:** let developers inspect a Testnet contract and dry-run a claim without signing anything, and prove that the Rust and TypeScript encoders always agree.
-- **Added during the sprint:** make the live site safe to open to the public.
+- **Added to the sprint:** make the live site safe to open to the public.
 - **Planned scope:** US-09 to US-12, 20 story points.
 
 ## Planned stories

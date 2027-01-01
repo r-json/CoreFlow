@@ -1,6 +1,6 @@
 # Sprint 3 engineering report: RPC inspection and property tests
 
-**Date:** 1 January 2027 · **Milestone:** M3 · **Scope:** the planned Week 3 work ([release notes](release-notes-sprint3.md) cover the whole sprint)
+**Sprint period:** 4 to 9 January 2027 · **Report written:** 1 January 2027 · **Milestone:** M3 · **Scope:** the planned Week 3 work ([release notes](release-notes-sprint3.md) cover the whole sprint)
 
 Every Week 3 deliverable is built and tested. The seeded encoder fault (`US-13`), planned for Week 4 but
 required by Milestone M3, is included.

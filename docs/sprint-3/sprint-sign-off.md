@@ -1,5 +1,6 @@
 # CoreFlow — Sprint 3 Sign-Off Document
 
+- **Sprint period:** 4 to 9 January 2027
 - **Under review:** the planned Week 3 work ([PR #30](https://github.com/r-json/CoreFlow/pull/30)) and the launch readiness work (#28, #29, #31 to #42)
 - **Result:** 23 of 23 executed test cases pass. 2 cases wait for the owner
 
