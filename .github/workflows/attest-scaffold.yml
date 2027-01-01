@@ -1,0 +1,72 @@
+# Builds the contract from a freshly scaffolded project on GitHub and signs a
+# statement of where it came from (SEP-55). Started by hand. Deploys nothing:
+#   scripts/scaffold-testnet-run.sh --wasm <downloaded file> puts it on Testnet.
+name: Attest scaffold WASM
+
+on:
+  workflow_dispatch:
+    inputs:
+      replay:
+        description: 'Replay mode of the generated contract'
+        type: choice
+        options: [unique-id, sequence]
+        default: unique-id
+
+permissions:
+  contents: read
+
+jobs:
+  attest:
+    name: Scaffold, test, build and attest
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.97.1'
+          targets: wasm32v1-none
+
+      - name: Install Stellar CLI 30.1.0
+        uses: stellar/stellar-cli@v30.1.0
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Scaffold a project
+        env:
+          REPLAY: ${{ inputs.replay }}
+        run: |
+          (cd packages/cli && npm run setup && npm run build)
+          node packages/cli/dist/bin.js create "$RUNNER_TEMP/demo" --replay "$REPLAY" \
+            --attest-path packages/attest --sdk-path packages/sdk
+
+      - name: Test and build
+        working-directory: ${{ runner.temp }}/demo
+        run: |
+          cargo test
+          stellar contract build --meta "source_repo=github:$GITHUB_REPOSITORY"
+          mkdir dist-wasm
+          cp target/wasm32v1-none/release/demo.wasm dist-wasm/
+          (cd dist-wasm && sha256sum demo.wasm | tee SHA256SUMS.txt)
+
+      - name: Attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/demo/dist-wasm/demo.wasm
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: attested-${{ inputs.replay }}-wasm
+          path: ${{ runner.temp }}/demo/dist-wasm/
+          if-no-files-found: error

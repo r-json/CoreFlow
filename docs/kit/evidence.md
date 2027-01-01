@@ -90,6 +90,23 @@ How these were checked on 28 Oct 2026:
 - **Offline:** the Workbench rebuilds each recorded claim's preimage byte for byte and verifies its signature for the recorded contract on Testnet. Unit test "re-verifies run … offline"; Evidence page.
 - **Aborted attempts:** `examples/marketplace-hold/evidence/aborted-runs.json` records three attempts that stopped before completing, with their causes.
 
+### Runs from a generated project
+
+Three passing runs on 1 January 2027 (UTC) with `scripts/scaffold-testnet-run.sh`.
+Each packed the SDK and the CLI, generated a project with `coreflow create`, tested
+and built it, deployed it, had one claim accepted, had the same claim refused in
+simulation, and read the contract back with `coreflow state`.
+
+| Run | Source | Contract | Accepted claim | Second use |
+|---|---|---|---|---|
+| 20270101164332-723a (unique-id) | This repository | `CCQ3QNEJSJWB7753YOIV5PWTXHFQLWEECOO5QZKL5GK7T7J7476QSRBB` | `20f676804a8583cd0aa94b04b7f66549d080d54a0fca1d1dad6b9be7f6cbe5fa` | 1106 |
+| 20270101164332-8554 (unique-id) | Fresh clone of public `main` at `4171ab9` | `CDFWU6LQYXYOQDJS6IX7SQG7HJT6GP2BLBW6OBWHO5TMGZNTAVUDLZI3` | `d4565f8e7a8afb2cddb8416b517bae79499a2faa18d256dcc4b12529d605f3fc` | 1106 |
+| 20270101164654-5d6e (sequence) | This repository | `CAVHKBVRKLWHIV63PHIROAYUH7I7HKUE3CB57FMTRMFDZJLPKXGLSD72` | `c4b192f45a0ca2bb52fdc67977aa2c511c879f138a53078976d20d75a1c9bdf7` | 1105 |
+
+- **Records:** `docs/evidence/scaffold-runs/`, one file per run, including the storage state read back.
+- **Archive:** `docs/evidence/testnet-archive/scaffold/` holds the 12 Horizon responses, with a SHA-256 for each in `manifest.json`.
+- **Not yet done:** these contracts were built on a developer's machine, so their WASM has no build attestation.
+
 ## 5. What is not claimed
 
 | Topic | Fact |
