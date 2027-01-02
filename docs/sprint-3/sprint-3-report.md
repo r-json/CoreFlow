@@ -2,7 +2,7 @@
 
 **Sprint period:** 4 to 9 January 2027 · **Report written:** 1 January 2027 · **Milestone:** M3 · **Scope:** the planned Week 3 work ([release notes](release-notes-sprint3.md) cover the whole sprint)
 
-Every Week 3 deliverable is built and tested. The seeded encoder fault (`US-13`), planned for Week 4 but
+Every planned Week 3 deliverable is built and tested. The seeded encoder fault (`US-13`), planned for Week 4 but
 required by Milestone M3, is included.
 
 ## Deliverables
@@ -29,7 +29,8 @@ Three kinds of case are built from a recording, because Testnet does not produce
 - **Mainnet refusal.** No request is sent to Mainnet, so there is nothing to record.
 
 The two successes come from read functions (`is_issuer`, `decimals`), because a successful claim needs an
-issuer key that was deliberately thrown away. The Week 4 Testnet runs will add a real `act` success.
+issuer key that was deliberately thrown away. The [generated-project runs](../evidence/scaffold-runs) include a
+real `act` success.
 
 ## Defect found
 
@@ -49,8 +50,8 @@ issuer key that was deliberately thrown away. The Week 4 Testnet runs will add a
 | Item | Needed for |
 |---|---|
 | npm `0.1.1` is not published; the Trusted Publisher must be added on npmjs.com first | Milestone M1 |
-| The plan promises a *configurable* TTL threshold; it is still fixed in the crate | Decide before `v0.2.0-alpha` |
-| Two Testnet runs from a scaffolded project, the guides and the `v0.2.0-alpha` release | Week 4, Milestone M4 |
+| A complete Varial sign-in on the live site (`TC-S3-025`) | Sign-off gate `DoD-08` |
+| A Testnet run of a contract attested on GitHub, and the `v0.2.0-alpha` release | Week 4, Milestone M4 |
 
 ## Run the checks
 

@@ -1,6 +1,8 @@
 # CoreFlow — Sprint 3 Test Case Report
 
-Covers [PR #28](https://github.com/r-json/CoreFlow/pull/28) to [PR #42](https://github.com/r-json/CoreFlow/pull/42). Results are from local runs on 1 and 2 January 2027, from CI, and from checks on the live site.
+Covers [PR #28](https://github.com/r-json/CoreFlow/pull/28) to [PR #42](https://github.com/r-json/CoreFlow/pull/42). **Sprint period:** 4 to 9 January 2027.
+
+Results are from local runs on 1 and 2 January 2027, from CI, and from checks on the live site.
 
 ---
 

@@ -1,6 +1,6 @@
 # CoreFlow — Sprint 3 Planned vs. Actual Report
 
-**Sprint period:** 4 to 9 January 2027. The planned work was merged on 31 December 2026, before the period began.
+**Sprint period:** 4 to 9 January 2027
 
 **Actual hours were not tracked in this sprint.** No hours or variance are claimed. The plan is measured by what was delivered.
 
@@ -10,8 +10,8 @@
 | **US-10** | `coreflow state` and `coreflow simulate` | Same 26h | Week 3, Day 19 | [PR #30](https://github.com/r-json/CoreFlow/pull/30) | Delivered |
 | **US-11** | At least 12 recorded RPC cases | Same 26h | Week 3, Day 19 | [PR #30](https://github.com/r-json/CoreFlow/pull/30) | 16 cases |
 | **US-12** | Property tests in both languages | Part of 20h for US-12 and US-13 | Week 3, Day 21 | [PR #30](https://github.com/r-json/CoreFlow/pull/30) | Delivered |
-| **US-13** | Malformed input and seeded faults | Same 20h | Week 4, Day 23 | [PR #30](https://github.com/r-json/CoreFlow/pull/30) | Delivered a week early |
-| **Sprint 3** | Planned scope, 20 SP | 40.0h | 9 January 2027 | 31 December 2026 | **20 / 20 SP** |
+| **US-13** | Malformed input and seeded faults | Same 20h | Week 4, Day 23 | [PR #30](https://github.com/r-json/CoreFlow/pull/30) | Delivered |
+| **Sprint 3** | Planned scope, 20 SP | 40.0h | 9 January 2027 | [PR #30](https://github.com/r-json/CoreFlow/pull/30) | **20 / 20 SP** |
 
 ## What changed from the plan
 

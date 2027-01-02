@@ -1,6 +1,6 @@
 # CoreFlow — Sprint 3 User Story Report
 
-- **Sprint period:** 4 to 9 January 2027. The work was finished early
+- **Sprint period:** 4 to 9 January 2027
 - **Sprint goal:** let developers inspect a Testnet contract and dry-run a claim without signing anything, and prove that the Rust and TypeScript encoders always agree.
 - **Added to the sprint:** make the live site safe to open to the public.
 - **Planned scope:** US-09 to US-12, 20 story points.
@@ -15,7 +15,7 @@
 | **US-12** | Property tests in both languages | Must | 5 | At least 10,000 claims per language per run; equal bytes on a shared corpus | [PR #30](https://github.com/r-json/CoreFlow/pull/30) (`9de63cc`) | **Done** | 5 / 5 |
 | **TOTAL** | **Sprint 3 planned scope** | **4 Must** | **20 SP** | **Milestone M3** | [PR #30](https://github.com/r-json/CoreFlow/pull/30) | **4 / 4 Done** | **20 / 20 SP** |
 
-**Finished early:** US-13 (malformed input and seeded encoder faults, 4 points, planned for Sprint 4) is also done in [PR #30](https://github.com/r-json/CoreFlow/pull/30). Its points stay in Sprint 4.
+**Also built:** US-13 (malformed input and seeded encoder faults, 4 points, planned for Sprint 4), in [PR #30](https://github.com/r-json/CoreFlow/pull/30). Its points stay in Sprint 4.
 
 ## Added stories
 
