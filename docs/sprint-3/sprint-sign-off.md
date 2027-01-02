@@ -2,7 +2,7 @@
 
 - **Sprint period:** 4 to 9 January 2027
 - **Under review:** the planned Week 3 work ([PR #30](https://github.com/r-json/CoreFlow/pull/30)) and the launch readiness work (#28, #29, #31 to #42)
-- **Result:** 24 of 24 executed test cases pass. 1 case waits for the owner
+- **Result:** 24 of 24 executed test cases pass. 1 case, the Varial sign-in, has not been run
 
 ## 1. Definition of Done
 

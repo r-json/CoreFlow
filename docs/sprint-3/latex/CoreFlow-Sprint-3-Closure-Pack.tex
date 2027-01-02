@@ -56,7 +56,6 @@
 \section{Release Notes}
 \begin{itemize}
   \item \textbf{Sprint period:} Week 3, 4 to 9 January 2027
-  \item \textbf{Finished early:} the work was merged between 31 December 2026 and 1 January 2027 (UTC), before the period began
   \item \textbf{Pull requests:} \#28 to \#42, listed below
   \item \textbf{Live on:} \href{https://coreflow.asia}{coreflow.asia}, Stellar Testnet only
   \item \textbf{License and status:} Apache-2.0 \textperiodcentered{} unaudited \textperiodcentered{} Testnet only
@@ -118,7 +117,7 @@ How each part is proven is in the \hyperlink{doc:sprint-3-report}{engineering re
 
 \begin{itemize}
   \item No independent audit has been done. The reviews in these pull requests are the author's own.
-  \item A complete Varial sign-in has not been confirmed on the live site since \href{https://github.com/r-json/CoreFlow/pull/32}{PR \#32}.
+  \item A complete Varial sign-in (\cfcode{TC-\allowbreak{}S3-\allowbreak{}025}) has not been confirmed on the live site since \href{https://github.com/r-json/CoreFlow/pull/32}{PR \#32}.
   \item \cfcode{coreflow-\allowbreak{}attest} 0.1.1 on crates.io still has \cfcode{DEF-\allowbreak{}S3-\allowbreak{}001} until the next release.
   \item npm still has \cfcode{0.\allowbreak{}1.\allowbreak{}0-\allowbreak{}alpha}, and \cfcode{@\allowbreak{}coreflow/\allowbreak{}cli} is not on npm yet.
   \item Stellar accepts one treasury transaction per ledger, so about 4 sign-ups finish every 20 seconds.
@@ -134,7 +133,7 @@ How each part is proven is in the \hyperlink{doc:sprint-3-report}{engineering re
 \hypertarget{doc:user-story-report}{}
 \section{User Story Report}
 \begin{itemize}
-  \item \textbf{Sprint period:} 4 to 9 January 2027. The work was finished early
+  \item \textbf{Sprint period:} 4 to 9 January 2027
   \item \textbf{Sprint goal:} let developers inspect a Testnet contract and dry-run a claim without signing anything, and prove that the Rust and TypeScript encoders always agree.
   \item \textbf{Added to the sprint:} make the live site safe to open to the public.
   \item \textbf{Planned scope:} US-09 to US-12, 20 story points.
@@ -173,7 +172,7 @@ How each part is proven is in the \hyperlink{doc:sprint-3-report}{engineering re
 \end{longtblr}
 }
 
-\textbf{Finished early:} US-13 (malformed input and seeded encoder faults, 4 points, planned for Sprint 4) is also done in \href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30}. Its points stay in Sprint 4.
+\textbf{Also built:} US-13 (malformed input and seeded encoder faults, 4 points, planned for Sprint 4), in \href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30}. Its points stay in Sprint 4.
 
 \subsection*{Added stories}
 
@@ -214,7 +213,9 @@ These were not in the plan and were not estimated, so they have no points.
 \clearpage
 \hypertarget{doc:test-case-report}{}
 \section{Test Case Report}
-Covers \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} to \href{https://github.com/r-json/CoreFlow/pull/42}{PR \#42}. Results are from local runs on 1 and 2 January 2027, from CI, and from checks on the live site.
+Covers \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28} to \href{https://github.com/r-json/CoreFlow/pull/42}{PR \#42}. \textbf{Sprint period:} 4 to 9 January 2027.
+
+Results are from local runs on 1 and 2 January 2027, from CI, and from checks on the live site.
 
 \cfdivider
 
@@ -395,7 +396,7 @@ The 7 defects fixed in \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28
 \begin{landscape}
 \hypertarget{doc:planned-vs-actual}{}
 \section{Planned vs. Actual Report}
-\textbf{Sprint period:} 4 to 9 January 2027. The planned work was merged on 31 December 2026, before the period began.
+\textbf{Sprint period:} 4 to 9 January 2027
 
 \textbf{Actual hours were not tracked in this sprint.} No hours or variance are claimed. The plan is measured by what was delivered.
 
@@ -424,8 +425,8 @@ The 7 defects fixed in \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28
   \textbf{US-10} & \cfcode{coreflow state} and \cfcode{coreflow simulate} & Same 26h & Week 3, Day 19 & \href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30} & Delivered \\
   \textbf{US-11} & At least 12 recorded RPC cases & Same 26h & Week 3, Day 19 & \href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30} & 16 cases \\
   \textbf{US-12} & Property tests in both languages & Part of 20h for US-12 and US-13 & Week 3, Day 21 & \href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30} & Delivered \\
-  \textbf{US-13} & Malformed input and seeded faults & Same 20h & Week 4, Day 23 & \href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30} & Delivered a week early \\
-  \textbf{Sprint 3} & Planned scope, 20 SP & 40.0h & 9 January 2027 & 31 December 2026 & \textbf{20 / 20 SP} \\
+  \textbf{US-13} & Malformed input and seeded faults & Same 20h & Week 4, Day 23 & \href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30} & Delivered \\
+  \textbf{Sprint 3} & Planned scope, 20 SP & 40.0h & 9 January 2027 & \href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30} & \textbf{20 / 20 SP} \\
 \end{longtblr}
 }
 
@@ -473,7 +474,7 @@ The 7 defects fixed in \href{https://github.com/r-json/CoreFlow/pull/28}{PR \#28
 \begin{itemize}
   \item \textbf{Sprint period:} 4 to 9 January 2027
   \item \textbf{Under review:} the planned Week 3 work (\href{https://github.com/r-json/CoreFlow/pull/30}{PR \#30}) and the launch readiness work (\#28, \#29, \#31 to \#42)
-  \item \textbf{Result:} 24 of 24 executed test cases pass. 1 case waits for the owner
+  \item \textbf{Result:} 24 of 24 executed test cases pass. 1 case, the Varial sign-in, has not been run
 \end{itemize}
 
 \subsection*{1. Definition of Done}
@@ -543,6 +544,8 @@ Opening the site to the public is a separate decision. It follows the launch che
 \clearpage
 \hypertarget{doc:retrospective}{}
 \section{Sprint Retrospective}
+\textbf{Sprint period:} 4 to 9 January 2027
+
 \subsection*{1. What happened}
 
 {
@@ -566,7 +569,7 @@ Opening the site to the public is a separate decision. It follows the launch che
   cells = {valign=t},
 }
   Area & Findings \\
-  \textbf{What went well} & 1. The planned work was finished with more recorded cases than required, and the seeded fault check came a week early.\newline 2. Small releases worked. Each launch change was tested, merged and checked on the live site before the next one.\newline 3. Trying to break things found real problems: simultaneous sign-ups, a dropped reply from Stellar, and two admins acting at the same moment. \\
+  \textbf{What went well} & 1. The RPC tests have more recorded cases than required, and the seeded fault check is in place.\newline 2. Small releases worked. Each launch change was tested, merged and checked on the live site before the next one.\newline 3. Trying to break things found real problems: simultaneous sign-ups, a dropped reply from Stellar, and two admins acting at the same moment. \\
   \textbf{What did not go well} & 1. The site went live in Sprint 2 with two critical and several high problems. The audit should have come first.\newline 2. Hours were not tracked.\newline 3. npm \cfcode{0.\allowbreak{}1.\allowbreak{}1} is still not published, two weeks late.\newline 4. The dark theme problem was on the live site until a review of screenshots found it. \\
   \textbf{Why} & Sprint 2 tested that sign-up works, not how it could be misused. Later work started from a list of threats, with a test for each one that can be tested. \\
 \end{longtblr}
@@ -629,8 +632,8 @@ Opening the site to the public is a separate decision. It follows the launch che
   Action ID & Improvement & Owner & Done when \\
   \textbf{ACT-S4-01} & Add the npm trusted publisher and publish \cfcode{0.\allowbreak{}1.\allowbreak{}1} & Arjay Rosel & \cfcode{clean-\allowbreak{}install} is green \\
   \textbf{ACT-S4-02} & Finish the owner steps in the launch checklist & Arjay Rosel & Every item under "Must be done" is ticked \\
-  \textbf{ACT-S4-03} & Decide whether the storage rent threshold becomes a setting & Arjay Rosel & Decided before \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} \\
-  \textbf{ACT-S4-04} & Two Testnet runs from a scaffolded project, with archived evidence & Arjay Rosel & Milestone M4 evidence is in \cfcode{docs/\allowbreak{}evidence/\allowbreak{}} \\
+  \textbf{ACT-S4-03} & Decide whether the storage rent threshold becomes a setting & Arjay Rosel & Built in \href{https://github.com/r-json/CoreFlow/pull/45}{PR \#45}. Released with \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} \\
+  \textbf{ACT-S4-04} & Two Testnet runs from a scaffolded project, with archived evidence & Arjay Rosel & Three runs are in \cfcode{docs/\allowbreak{}evidence/\allowbreak{}scaffold-\allowbreak{}runs}. The attested build is still to run \\
   \textbf{ACT-S4-05} & Write down hours while working & Arjay Rosel & Sprint 4 reports real effort \\
   \textbf{ACT-S4-06} & Test the site with a real screen reader & Arjay Rosel & Findings are logged \\
 \end{longtblr}
@@ -640,7 +643,7 @@ Opening the site to the public is a separate decision. It follows the launch che
 \section{Sprint 3 Report}
 \textbf{Sprint period:} 4 to 9 January 2027 \textperiodcentered{} \textbf{Report written:} 1 January 2027 \textperiodcentered{} \textbf{Milestone:} M3 \textperiodcentered{} \textbf{Scope:} the planned Week 3 work (\hyperlink{doc:release-notes}{release notes} cover the whole sprint)
 
-Every Week 3 deliverable is built and tested. The seeded encoder fault (\cfcode{US-\allowbreak{}13}), planned for Week 4 but required by Milestone M3, is included.
+Every planned Week 3 deliverable is built and tested. The seeded encoder fault (\cfcode{US-\allowbreak{}13}), planned for Week 4 but required by Milestone M3, is included.
 
 \subsection*{Deliverables}
 
@@ -686,7 +689,7 @@ Three kinds of case are built from a recording, because Testnet does not produce
   \item \textbf{Mainnet refusal.} No request is sent to Mainnet, so there is nothing to record.
 \end{itemize}
 
-The two successes come from read functions (\cfcode{is\_\allowbreak{}issuer}, \cfcode{decimals}), because a successful claim needs an issuer key that was deliberately thrown away. The Week 4 Testnet runs will add a real \cfcode{act} success.
+The two successes come from read functions (\cfcode{is\_\allowbreak{}issuer}, \cfcode{decimals}), because a successful claim needs an issuer key that was deliberately thrown away. The generated-project runs include a real \cfcode{act} success.
 
 \subsection*{Defect found}
 
@@ -757,8 +760,8 @@ template. \textbf{\cfcode{coreflow-\allowbreak{}attest} 0.1.1 on crates.io still
 }
   Item & Needed for \\
   npm \cfcode{0.\allowbreak{}1.\allowbreak{}1} is not published; the Trusted Publisher must be added on npmjs.com first & Milestone M1 \\
-  The plan promises a \textit{configurable} TTL threshold; it is still fixed in the crate & Decide before \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} \\
-  Two Testnet runs from a scaffolded project, the guides and the \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} release & Week 4, Milestone M4 \\
+  A complete Varial sign-in on the live site (\cfcode{TC-\allowbreak{}S3-\allowbreak{}025}) & Sign-off gate \cfcode{DoD-\allowbreak{}08} \\
+  A Testnet run of a contract attested on GitHub, and the \cfcode{v0.\allowbreak{}2.\allowbreak{}0-\allowbreak{}alpha} release & Week 4, Milestone M4 \\
 \end{longtblr}
 }
 

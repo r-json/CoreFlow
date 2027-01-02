@@ -833,6 +833,14 @@ def extract_sprint_kpis(sprint_dir: Path, ordered_docs: list[tuple[str, Path]]) 
         kpis["status_val"] = "PR #18 Merged"
         kpis["status_sub"] = "19 of 19 CI checks passed"
 
+    # An open sprint never shows as complete on the cover.
+    m_open = re.search(r"\*\*Sprint status:\*\* In progress\. The sprint ends on ([^.]+)\.", so)
+    if m_open:
+        kpis["status_val"] = "In progress"
+        kpis["status_sub"] = f"Ends {m_open.group(1)}"
+        kpis["velocity_sub"] = "Built so far"
+        kpis["pass_rate_sub"] += " so far"
+
     return kpis
 
 

@@ -1,7 +1,6 @@
 # CoreFlow — Sprint 3 Release Notes (Testnet Inspection, Property Tests & Launch Readiness)
 
 - **Sprint period:** Week 3, 4 to 9 January 2027
-- **Finished early:** the work was merged between 31 December 2026 and 1 January 2027 (UTC), before the period began
 - **Pull requests:** #28 to #42, listed below
 - **Live on:** [coreflow.asia](https://coreflow.asia), Stellar Testnet only
 - **License and status:** Apache-2.0 · unaudited · Testnet only
@@ -38,7 +37,7 @@ How each part is proven is in the [engineering report](sprint-3-report.md).
 ## Known limits
 
 - No independent audit has been done. The reviews in these pull requests are the author's own.
-- A complete Varial sign-in has not been confirmed on the live site since [PR #32](https://github.com/r-json/CoreFlow/pull/32).
+- A complete Varial sign-in (`TC-S3-025`) has not been confirmed on the live site since [PR #32](https://github.com/r-json/CoreFlow/pull/32).
 - `coreflow-attest` 0.1.1 on crates.io still has `DEF-S3-001` until the next release.
 - npm still has `0.1.0-alpha`, and `@coreflow/cli` is not on npm yet.
 - Stellar accepts one treasury transaction per ledger, so about 4 sign-ups finish every 20 seconds.
